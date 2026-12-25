@@ -115,7 +115,7 @@ function card(p, { alert = false } = {}) {
   const design = p.design && p.design !== 'Other' ? ` · ${esc(p.design)}` : '';
   return `<article class="${alert ? 'alert' : ''}">
     ${alert && p.alert ? `<p class="reason">${esc(p.alert)}</p>` : ''}
-    <p class="meta"><b>${esc(p.topic)}</b>${design}${p.n ? ` · ${esc(p.n)}` : ''}</p>
+    <p class="meta"><b>${esc(label(p.topic))}</b>${design}${p.n ? ` · ${esc(p.n)}` : ''}</p>
     <h3><a href="${link(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
     <p class="src">${p.authors?.length ? esc(p.authors.join(', ').replace(/\.$/, '')) + '. ' : ''}${esc(recall || news ? p.journal : p.journal_abbr || p.journal)}, ${esc(day(p.pub_date))}${recall && p.entered !== p.pub_date ? ` (posted ${esc(day(p.entered))})` : ''}</p>
     ${p.why ? `<p class="why">${esc(p.why)}</p>` : ''}
@@ -128,13 +128,16 @@ function card(p, { alert = false } = {}) {
       <a class="btn" href="${link(p.doi ? 'https://doi.org/' + p.doi : p.url)}" target="_blank" rel="noopener">${recall ? 'FDA notice' : news ? 'Read story' : 'Full paper'}</a>
     </div></article>`;
 }
+// Short display names; the stored topic names stay the same.
+const SHORT = { 'Transcatheter valve': 'Structural', 'MCS and ECMO': 'MCS' };
+const label = (t) => SHORT[t] || t;
 const inTopic = (l) => topic ? l.filter((p) => p.topic === topic) : l;
 const recentDays = (p, n) => (Date.now() - new Date(p.entered + 'T12:00:00')) / 864e5 <= n + 1;
 const list = (items, empty, opt) => items.length ? items.map((p) => card(p, opt)).join('') : `<p class="empty">${empty}</p>`;
 
 const views = {
   today: () => { const alerts = inTopic(data.alerts), top = topic ? (data.topics[topic] || []).filter((p) => !alerts.some((a) => a.id === p.id)) : data.today; return `${alerts.length ? `<section><h2>Alerts</h2><p class="lead">Guidelines, major trials and serious FDA recalls</p>${list(alerts, '', { alert: true })}</section>` : ''}
-    <section class="ranked"><h2>${topic ? esc(topic) : 'Today'}</h2><p class="lead">${topic ? 'Top-ranked papers of the last 14 days' : top.length ? `The ${top.length} top-ranked new papers` : ''}</p>${list(top, topic ? 'No papers in this topic in the last 14 days.' : 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`; },
+    <section class="ranked"><h2>${topic ? esc(label(topic)) : 'Today'}</h2><p class="lead">${topic ? 'Top-ranked papers of the last 14 days' : top.length ? `The ${top.length} top-ranked new papers` : ''}</p>${list(top, topic ? 'No papers in this topic in the last 14 days.' : 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`; },
   journals: () => {
     const names = ['All', ...new Set(data.journals.map((j) => j.shelf))];
     const items = inTopic(data.journals).filter((j) => shelf === 'All' || j.shelf === shelf);
@@ -167,7 +170,7 @@ function render() {
   $('refresh').hidden = !data.owner;
   $('signin').innerHTML = data.owner ? '' : '<form id="login"><input id="pass" type="password" aria-label="Owner passcode" placeholder="Owner passcode" autocomplete="current-password"><button class="btn">Sign in</button></form>';
   const names = tab === 'search' ? [] : Object.keys(data.topics || {});
-  $('topics').innerHTML = names.length ? [['', 'All topics'], ...names.map((n) => [n, n])].map(([k, l]) => `<button aria-pressed="${k === topic}" data-topic="${esc(k)}">${esc(l)}</button>`).join('') : '';
+  $('topics').innerHTML = names.length ? [['', 'All topics'], ...names.map((n) => [n, label(n)])].map(([k, l]) => `<button aria-pressed="${k === topic}" data-topic="${esc(k)}">${esc(l)}</button>`).join('') : '';
   $('main').innerHTML = views[tab]();
 }
 
