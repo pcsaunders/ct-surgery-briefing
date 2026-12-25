@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 nav button{flex:1 0 auto;min-height:44px;padding:0 10px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;font-size:15px}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
 :focus-visible{outline:3px solid #6C8FD6;outline-offset:2px}
-main{padding:20px 0 60px}
+main.wrap{padding-top:22px;padding-bottom:60px}
 h2{font:600 21px/1.25 Newsreader,Georgia,serif;margin:0 0 4px}
 .lead{margin:0 0 14px;color:var(--muted);font-size:15px}
 section+section{margin-top:32px}
@@ -52,7 +52,7 @@ h3 a:hover{text-decoration:underline}
 .empty{color:var(--muted);padding:20px 0}
 form{display:flex;gap:8px;margin-bottom:16px}
 input{flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--muted);border-radius:8px}
-footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--muted)}
+footer.wrap{border-top:1px solid var(--line);padding-top:18px;padding-bottom:40px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--fill);color:var(--on-fill);padding:12px 18px;border-radius:8px;max-width:calc(100vw - 32px);font-size:15px}
 #toast:empty{display:none}
 @media (max-width:420px){nav button{padding:0 7px;font-size:14.5px}}
@@ -107,7 +107,7 @@ function card(p, { alert = false } = {}) {
     ${alert && p.alert ? `<p class="reason">${esc(p.alert)}</p>` : ''}
     <p class="meta"><b>${esc(p.topic)}</b>${design}${p.n ? ` · ${esc(p.n)}` : ''}</p>
     <h3><a href="${link(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
-    <p class="src">${p.authors?.length ? esc(p.authors.join(', ')) + '. ' : ''}${esc(recall || news ? p.journal : p.journal_abbr || p.journal)}, ${esc(day(p.pub_date))}${recall && p.entered !== p.pub_date ? ` (posted ${esc(day(p.entered))})` : ''}</p>
+    <p class="src">${p.authors?.length ? esc(p.authors.join(', ').replace(/\.$/, '')) + '. ' : ''}${esc(recall || news ? p.journal : p.journal_abbr || p.journal)}, ${esc(day(p.pub_date))}${recall && p.entered !== p.pub_date ? ` (posted ${esc(day(p.entered))})` : ''}</p>
     ${p.why ? `<p class="why">${esc(p.why)}</p>` : ''}
     ${say ? `<p class="say">${esc(say)}</p>` : news ? '' : '<p class="say">PubMed has no abstract for this paper.</p>'}
     ${p.limits ? `<p class="lim">Limitation: ${esc(p.limits)}</p>` : ''}
