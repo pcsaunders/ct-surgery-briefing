@@ -50,10 +50,9 @@ h3 a:hover{text-decoration:underline}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
 .btn.main,.btn[aria-pressed=true],.acts .btn[data-act=save]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
 .btn:disabled{opacity:.55}
-.topics{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:0 calc(-1*max(16px,env(safe-area-inset-left)));padding-left:max(16px,env(safe-area-inset-left));padding-right:16px}
-.topics::-webkit-scrollbar{display:none}
+.topics{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
 .topics:empty{display:none}
-.topics button{flex:0 0 auto;min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:none;color:var(--soft);font:700 12px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.topics button{flex:0 0 auto;min-height:36px;padding:0 10px;border:1.5px solid var(--line);background:none;color:var(--soft);font:700 12px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .topics button[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .gone{display:flex;justify-content:space-between;align-items:center;color:var(--muted);padding:8px 0}
@@ -63,7 +62,7 @@ input{flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:1
 footer.wrap{border-top:3px solid var(--ink);padding-top:18px;padding-bottom:40px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--fill);color:var(--on-fill);padding:12px 18px;max-width:calc(100vw - 32px);font-size:15px;font-weight:600}
 #toast:empty{display:none}
-@media (max-width:420px){h1{font-size:30px}nav button{padding:0 6px;font-size:13px}}
+@media (max-width:420px){h1{font-size:30px}nav button{padding:0 4px;font-size:12.5px;letter-spacing:0}}
 @media (min-width:700px){h1{font-size:44px}h2{font-size:36px}}
 </style>
 </head>
@@ -129,7 +128,7 @@ function card(p, { alert = false } = {}) {
     </div></article>`;
 }
 // Short display names; the stored topic names stay the same.
-const SHORT = { 'Transcatheter valve': 'Structural', 'MCS and ECMO': 'MCS' };
+const SHORT = { 'Valve surgery': 'Valve', 'Transcatheter valve': 'Structural', 'MCS and ECMO': 'MCS', 'Heart failure and transplant': 'Heart failure', 'Arrhythmia surgery': 'Arrhythmia', 'Perioperative and ICU': 'ICU', 'Quality and outcomes': 'Quality' };
 const label = (t) => SHORT[t] || t;
 const inTopic = (l) => topic ? l.filter((p) => p.topic === topic) : l;
 const recentDays = (p, n) => (Date.now() - new Date(p.entered + 'T12:00:00')) / 864e5 <= n + 1;
@@ -170,7 +169,7 @@ function render() {
   $('refresh').hidden = !data.owner;
   $('signin').innerHTML = data.owner ? '' : '<form id="login"><input id="pass" type="password" aria-label="Owner passcode" placeholder="Owner passcode" autocomplete="current-password"><button class="btn">Sign in</button></form>';
   const names = tab === 'search' ? [] : Object.keys(data.topics || {});
-  $('topics').innerHTML = names.length ? [['', 'All topics'], ...names.map((n) => [n, label(n)])].map(([k, l]) => `<button aria-pressed="${k === topic}" data-topic="${esc(k)}">${esc(l)}</button>`).join('') : '';
+  $('topics').innerHTML = names.length ? [['', 'All'], ...names.map((n) => [n, label(n)])].map(([k, l]) => `<button aria-pressed="${k === topic}" data-topic="${esc(k)}">${esc(l)}</button>`).join('') : '';
   $('main').innerHTML = views[tab]();
 }
 
