@@ -1,311 +1,200 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cardiac Surgery Daily Brief</title>
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231B2A4A%22/><text x=%2250%22 y=%2265%22 font-size=%2255%22 fill=%22%237A9B76%22 text-anchor=%22middle%22 font-family=%22Georgia%22>C</text></svg>" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Cardiac Brief" />
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="New cardiac surgery papers, FDA recalls and news, ranked each morning.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cardiac Brief">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%231B2A4A%22/><path d=%22M12 54h20l9-26 15 48 10-22h22%22 stroke=%22%23fff%22 stroke-width=%227%22 fill=%22none%22/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
-  :root {
-    --paper: #F7F5F0;
-    --surface: #FFFFFF;
-    --navy: #1B2A4A;
-    --sage: #7A9B76;
-    --sage-deep: #5A7A57;
-    --red: #B23A2E;
-    --border: #E3DFD3;
-    --muted: #7A776C;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--navy); font-family: 'Public Sans', sans-serif; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
-  header { border-bottom: 1px solid var(--border); background: var(--surface); }
-  header .inner { padding: 28px 20px 0; max-width: 860px; margin: 0 auto; }
-  .eyebrow { font-family: 'Newsreader', serif; font-style: italic; font-size: 14px; color: var(--sage-deep); margin-bottom: 2px; }
-  h1 { font-family: 'Public Sans', sans-serif; font-weight: 800; font-size: 30px; margin: 0; letter-spacing: -0.01em; }
-  .byline { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-  .ekg-strip { width: 100%; height: 36px; margin-top: 14px; overflow: hidden; position: relative; }
-  .ekg-track { display: flex; width: 200%; height: 36px; animation: ekgmove 3.5s linear infinite; }
-  .ekg-track svg { flex-shrink: 0; }
-  @keyframes ekgmove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .tabs { display: flex; gap: 4px; margin-top: 20px; }
-  .tab-btn { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border: none; background: transparent; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; font-family: 'Public Sans', sans-serif; }
-  .tab-btn.active { color: var(--navy); border-bottom: 2px solid var(--navy); }
-  .content { padding-top: 24px; }
-  .category-row { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .category-row::-webkit-scrollbar { display: none; }
-  .category-btn { flex-shrink: 0; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Public Sans', sans-serif; white-space: nowrap; }
-  .category-btn.active { border-color: var(--navy); background: var(--navy); color: #fff; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 10px; }
-  .cat-tag-row { margin-bottom: 8px; }
-  .cat-tag { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; }
-  .card .title { font-size: 15px; font-weight: 600; line-height: 1.35; }
-  .card .authors { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
-  .card .journal { font-size: 12.5px; color: var(--sage-deep); margin-top: 3px; font-weight: 600; }
-  .card .summary { font-size: 13.5px; margin-top: 8px; line-height: 1.5; }
-  .card a { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--navy); text-decoration: none; }
-  .state-msg { display: flex; align-items: center; gap: 8px; color: var(--muted); padding: 30px 0; justify-content: center; font-size: 14px; }
-  .error-box { display: flex; align-items: center; gap: 8px; color: var(--red); padding: 16px; background: #FBEAE7; border-radius: 8px; font-size: 14px; }
-  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
-  .search-row { display: flex; gap: 8px; }
-  input[type=text] { flex: 1; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; font-family: 'Public Sans', sans-serif; background: var(--surface); }
-  button.primary { padding: 0 18px; border-radius: 8px; border: none; background: var(--navy); color: #fff; font-weight: 600; cursor: pointer; font-family: 'Public Sans', sans-serif; }
-  button.icon-btn { padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--navy); cursor: pointer; }
-  .saved-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .saved-chip { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 5px 10px; font-size: 12.5px; }
-  .saved-chip span { cursor: pointer; }
-  .saved-chip .x { cursor: pointer; color: var(--muted); font-weight: 700; }
-  .footer-note { max-width: 860px; margin: 24px auto 40px; padding: 0 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
-  .spin { animation: spin 1s linear infinite; display: inline-block; }
-  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+:root{--paper:#F7F5F0;--surface:#fff;--ink:#1B2A4A;--soft:#47516A;--muted:#6B6A61;--line:#E0DBCE;--green:#46664A;--red:#A83226;--red-bg:#FBEDE9;--fill:#1B2A4A;--on-fill:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#12161F;--surface:#1B212D;--ink:#EDEFF4;--soft:#C0C7D6;--muted:#969DAD;--line:#30384A;--green:#9CC29A;--red:#F09A8D;--red-bg:#33201F;--fill:#DDE3F0;--on-fill:#141A26;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 'Public Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:20px}
+h1{font:600 26px/1.15 Newsreader,Georgia,serif;margin:0;text-wrap:balance}
+.by,.status{font-size:14px;color:var(--muted);margin:4px 0 0}
+.status.bad{color:var(--red);font-weight:600}
+nav{display:flex;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav button{flex:1 0 auto;min-height:44px;padding:0 10px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;font-size:15px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid #6C8FD6;outline-offset:2px}
+main{padding:20px 0 60px}
+h2{font:600 21px/1.25 Newsreader,Georgia,serif;margin:0 0 4px}
+.lead{margin:0 0 14px;color:var(--muted);font-size:15px}
+section+section{margin-top:32px}
+article{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+article.alert{border-color:var(--red);background:var(--red-bg)}
+.reason{color:var(--red);font-weight:700;font-size:14px;margin:0 0 6px}
+.meta{font-size:14px;color:var(--muted);margin:0 0 6px}
+.meta b{color:var(--green);font-weight:600}
+h3{font:600 17px/1.35 'Public Sans',system-ui,sans-serif;margin:0}
+h3 a{color:inherit;text-decoration:none}
+h3 a:hover{text-decoration:underline}
+.src{font-size:14px;color:var(--soft);margin:6px 0 0}
+.say{margin:10px 0 0;font-size:15.5px}
+.lim{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.why{margin:10px 0 0;font-size:15px;font-weight:600}
+.origin{font-size:13px;color:var(--muted);margin:8px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.btn.main,.btn[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+.btn:disabled{opacity:.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.gone{display:flex;justify-content:space-between;align-items:center;color:var(--muted);padding:8px 8px 8px 16px}
+.empty{color:var(--muted);padding:20px 0}
+form{display:flex;gap:8px;margin-bottom:16px}
+input{flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--muted);border-radius:8px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--muted)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--fill);color:var(--on-fill);padding:12px 18px;border-radius:8px;max-width:calc(100vw - 32px);font-size:15px}
+#toast:empty{display:none}
+@media (max-width:420px){nav button{padding:0 7px;font-size:14.5px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="inner">
-    <div class="eyebrow">Literature & news</div>
-    <h1>Cardiac Surgery Daily Brief</h1>
-    <div class="byline">Curated by Paul C. Saunders, MD</div>
-    <div class="ekg-strip">
-      <div class="ekg-track">
-        <svg width="440" height="36" viewBox="0 0 440 36"><path d="M0,18 L60,18 L75,4 L90,32 L105,18 L180,18 L195,8 L210,28 L225,18 L440,18" stroke="#B23A2E" stroke-width="2" fill="none"/></svg>
-        <svg width="440" height="36" viewBox="0 0 440 36"><path d="M0,18 L60,18 L75,4 L90,32 L105,18 L180,18 L195,8 L210,28 L225,18 L440,18" stroke="#B23A2E" stroke-width="2" fill="none"/></svg>
-      </div>
-    </div>
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="feed">Recent feed</button>
-      <button class="tab-btn" data-tab="search">Search</button>
-    </div>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Cardiac Surgery Daily Brief</h1><p class="by">Curated by Paul C. Saunders, MD</p><p class="status" id="status" role="status">Loading</p></div>
+    <button class="btn" id="refresh" hidden>Update</button>
   </div>
-</header>
+  <nav role="tablist" id="tabs"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">
+  <p>Papers come from PubMed, recalls from the FDA, and headlines from selected outlets. AI summaries use the abstract only, not the full paper. Check the source before acting on anything here.</p>
+  <div id="signin"></div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = (u) => /^https:\/\//.test(u || '') ? esc(u) : '#';
+let data = null, tab = 'today', shelf = 'All', results = null, query = '', searching = false;
+const local = new Map(); // choices made since the page loaded
 
-<div class="wrap">
-  <div id="feed-panel" class="content"></div>
-  <div id="search-panel" class="content" style="display:none"></div>
-</div>
-<div class="footer-note">Feed items are pulled daily from PubMed and cardiology news and summarized for a quick read. Search results are gathered live via web search. Neither is a direct PubMed index — verify anything case-critical against the source link.</div>
+const day = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : '';
+const when = (iso) => {
+  const d = new Date(iso), t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 864e5);
+  return n === 0 ? `today at ${t}` : n === 1 ? `yesterday at ${t}` : `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} at ${t}`;
+};
+let toastTimer;
+function toast(m) { $('toast').textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').textContent = '', 4000); }
 
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+async function call(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || 'The site did not respond. Try again.');
+  return out;
+}
 
-const SUPABASE_URL = "https://bbcsewafsweqxjeanmbh.supabase.co";
-const SUPABASE_ANON_KEY = 'sb_publishable_bpf2nKWo_1-hXbutPdtFSw_2nCuwqk_';
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const actionOf = (p) => local.has(p.id) ? local.get(p.id) : p.action;
 
-const CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'coronary', label: 'Coronary' },
-  { id: 'valvular', label: 'Valvular Heart Disease' },
-  { id: 'structural', label: 'Structural Heart' },
-  { id: 'aortic', label: 'Aortic' },
-  { id: 'mcs', label: 'MCS' },
-  { id: 'news', label: 'News' },
-  { id: 'journals', label: 'Journals' },
-];
+function card(p, { alert = false } = {}) {
+  const act = actionOf(p);
+  if (act === 'skip' && tab !== 'saved') return `<article class="gone"><span>Skipped</span><button class="btn" data-act="null" data-id="${esc(p.id)}">Undo</button></article>`;
+  const recall = p.kind === 'recall', news = p.kind === 'news';
+  const say = p.takeaway || p.conclusion;
+  const design = p.design && p.design !== 'Other' ? ` · ${esc(p.design)}` : '';
+  return `<article class="${alert ? 'alert' : ''}">
+    ${alert && p.alert ? `<p class="reason">${esc(p.alert)}</p>` : ''}
+    <p class="meta"><b>${esc(p.topic)}</b>${design}${p.n ? ` · ${esc(p.n)}` : ''}</p>
+    <h3><a href="${link(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
+    <p class="src">${p.authors?.length ? esc(p.authors.join(', ')) + '. ' : ''}${esc(recall || news ? p.journal : p.journal_abbr || p.journal)}, ${esc(day(p.pub_date))}${recall && p.entered !== p.pub_date ? ` (posted ${esc(day(p.entered))})` : ''}</p>
+    ${p.why ? `<p class="why">${esc(p.why)}</p>` : ''}
+    ${say ? `<p class="say">${esc(say)}</p>` : news ? '' : '<p class="say">PubMed has no abstract for this paper.</p>'}
+    ${p.limits ? `<p class="lim">Limitation: ${esc(p.limits)}</p>` : ''}
+    ${say ? `<p class="origin">${p.takeaway ? 'AI summary of the abstract' : recall ? 'FDA wording' : 'Conclusion from the abstract'}</p>` : ''}
+    <div class="acts">
+      ${data?.owner && !news ? `<button class="btn" aria-pressed="${act === 'save'}" data-act="${act === 'save' ? 'null' : 'save'}" data-id="${esc(p.id)}">${act === 'save' ? 'Saved' : 'Save'}</button>
+      ${act === 'save' || tab === 'search' ? '' : `<button class="btn" data-act="skip" data-id="${esc(p.id)}">Skip</button>`}` : ''}
+      <a class="btn" href="${link(p.doi ? 'https://doi.org/' + p.doi : p.url)}" target="_blank" rel="noopener">${recall ? 'FDA notice' : news ? 'Read story' : 'Full paper'}</a>
+    </div></article>`;
+}
+const list = (items, empty, opt) => items.length ? items.map((p) => card(p, opt)).join('') : `<p class="empty">${empty}</p>`;
 
-const CATEGORY_META = {
-  coronary:   { color: '#B23A2E', tint: 'rgba(178,58,46,0.12)' },
-  valvular:   { color: '#2C5C55', tint: 'rgba(62,124,116,0.14)' },
-  structural: { color: '#5A7A57', tint: 'rgba(122,155,118,0.16)' },
-  aortic:     { color: '#8C6620', tint: 'rgba(192,138,46,0.16)' },
-  mcs:       { color: '#4A6272', tint: 'rgba(74,98,114,0.14)' },
-  news:       { color: '#6B5A47', tint: 'rgba(138,117,97,0.16)' },
-  journals:   { color: '#3E5C7A', tint: 'rgba(62,92,122,0.14)' },
+const views = {
+  today: () => `${data.alerts.length ? `<section><h2>Alerts</h2><p class="lead">Guidelines, major trials and serious FDA recalls</p>${list(data.alerts, '', { alert: true })}</section>` : ''}
+    <section><h2>Today</h2><p class="lead">${data.today.length ? `The ${data.today.length} new papers most relevant to an adult cardiac practice` : ''}</p>${list(data.today, 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`,
+  journals: () => {
+    const names = ['All', ...new Set(data.journals.map((j) => j.shelf))];
+    const items = data.journals.filter((j) => shelf === 'All' || j.shelf === shelf);
+    return `<h2>Journals</h2><p class="lead">Annals, JTCVS and EJCTS over the last 30 days, without thoracic or congenital papers</p>
+      <div class="chips">${names.map((n) => `<button class="btn" aria-pressed="${n === shelf}" data-shelf="${esc(n)}">${esc(n)}</button>`).join('')}</div>${list(items, 'Nothing new in the last 30 days.')}`;
+  },
+  week: () => {
+    const unread = data.saved.filter((p) => actionOf(p) === 'save');
+    return `<h2>Friday review</h2><p class="lead">The best of the last seven days${data.owner && unread.length ? `, plus ${unread.length} you saved` : ''}</p>${list(data.week, 'Nothing ranked in the last seven days.')}`;
+  },
+  news: () => `<h2>News</h2><p class="lead">Headlines from cardiology and device outlets</p>${list(data.news, 'No relevant headlines in the last 10 days.')}`,
+  saved: () => {
+    const items = data.saved.filter((p) => actionOf(p) === 'save');
+    return `<h2>Saved</h2><p class="lead">Papers marked for Literature Vault</p>${list(items, 'Tap Save on a paper and it appears here.')}`;
+  },
+  search: () => `<h2>Search PubMed</h2><p class="lead">Searches all of PubMed, sorted by relevance</p>
+    <form id="find"><input id="q" type="search" aria-label="Search PubMed" placeholder="TAVR in bicuspid valves" value="${esc(query)}" enterkeyhint="search"><button class="btn main" ${searching ? 'disabled' : ''}>${searching ? 'Searching' : 'Search'}</button></form>
+    ${results ? list(results, 'PubMed found nothing for that search. Try fewer words.') : ''}`,
 };
 
-let currentCategory = 'all';
-let feedLoaded = false;
-
-async function callAPI(prompt) {
-  const res = await fetch('/api/search', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt })
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Request failed');
-  return data.papers || [];
+function render() {
+  const tabs = [['today', 'Today'], ['journals', 'Journals'], ['week', 'Week'], ['news', 'News'], ...(data?.owner ? [['saved', 'Saved'], ['search', 'Search']] : [])];
+  $('tabs').innerHTML = tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${l}</button>`).join('');
+  if (!data) return;
+  const s = data.status, el = $('status');
+  const notes = { no_key: 'AI summaries are off, no key yet', failed: 'AI summaries failed on the last update', partial: 'Some AI summaries are missing' };
+  el.className = 'status' + (s.failed || s.stale ? ' bad' : '');
+  el.textContent = (s.updated ? `Last updated ${when(s.updated)}` : 'Not updated yet') + (s.failed ? '. The latest update failed' : '') + (data.owner && notes[s.ai] ? `. ${notes[s.ai]}` : '');
+  if (s.detail) el.title = s.detail;
+  $('refresh').hidden = !data.owner;
+  $('signin').innerHTML = data.owner ? '' : '<form id="login"><input id="pass" type="password" aria-label="Owner passcode" placeholder="Owner passcode" autocomplete="current-password"><button class="btn">Sign in</button></form>';
+  $('main').innerHTML = views[tab]();
 }
 
-function categoryLabel(id) {
-  const found = CATEGORIES.find(c => c.id === id);
-  return found ? found.label : id;
+async function load() {
+  try { data = await call('/api/brief'); local.clear(); render(); }
+  catch (e) { $('status').textContent = 'Could not load the brief'; $('status').className = 'status bad'; $('main').innerHTML = `<p class="empty">${esc(e.message)}</p><button class="btn" id="retry">Try again</button>`; }
 }
 
-function paperCardHTML(p) {
-  const meta = p.category ? CATEGORY_META[p.category] : null;
-  const borderStyle = meta ? ` style="border-left:4px solid ${meta.color};"` : '';
-  const tag = meta
-    ? `<div class="cat-tag-row"><span class="cat-tag" style="background:${meta.tint};color:${meta.color}">${escapeHTML(categoryLabel(p.category))}</span></div>`
-    : '';
-  return `
-    <div class="card"${borderStyle}>
-      ${tag}
-      <div class="title">${escapeHTML(p.title || 'Untitled')}</div>
-      <div class="authors">${escapeHTML(p.authors || '')}</div>
-      <div class="journal">${escapeHTML(p.journal || '')}${p.date ? ' · ' + escapeHTML(p.date) : ''}</div>
-      ${p.summary ? `<div class="summary">${escapeHTML(p.summary)}</div>` : ''}
-      ${p.url ? `<a href="${escapeHTML(p.url)}" target="_blank" rel="noopener noreferrer">View source ↗</a>` : ''}
-    </div>`;
-}
-
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function renderState(container, { loading, error, papers, emptyText }) {
-  if (loading) {
-    container.innerHTML = `<div class="state-msg"><span class="spin">⟳</span> Loading…</div>`;
-    return;
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
+  else if (b.dataset.shelf) { shelf = b.dataset.shelf; render(); }
+  else if (b.id === 'retry') load();
+  else if (b.id === 'refresh') {
+    b.disabled = true; b.textContent = 'Updating';
+    try { const r = await call('/api/refresh', {}); toast(r.added ? `${r.added} new items added` : 'Nothing new since the last update'); await load(); }
+    catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = 'Update';
+  } else if (b.dataset.act) {
+    const id = b.dataset.id, action = b.dataset.act === 'null' ? null : b.dataset.act;
+    const all = [...data.alerts, ...data.today, ...data.week, ...data.journals, ...data.saved, ...(results || [])];
+    const item = all.find((p) => p.id === id), before = item ? actionOf(item) : null;
+    local.set(id, action);
+    if (action === 'save' && item && !data.saved.some((p) => p.id === id)) data.saved.unshift(item);
+    render();
+    try { await call('/api/feedback', { id, action }); if (action === 'save') toast('Saved'); }
+    catch (err) { local.set(id, before); render(); toast(`Not saved. ${err.message}`); }
   }
-  if (error) {
-    container.innerHTML = `<div class="error-box">⚠ ${escapeHTML(error)}</div>`;
-    return;
-  }
-  if (!papers || papers.length === 0) {
-    container.innerHTML = `<div class="empty">${emptyText}</div>`;
-    return;
-  }
-  container.innerHTML = papers.map(paperCardHTML).join("");
-}
-
-// ---- Feed (Supabase-backed, categorized, refreshed daily by the pipeline) ----
-async function loadFeed(category) {
-  currentCategory = category;
-  renderCategoryButtons();
-  const resultsEl = document.getElementById('feed-results');
-  renderState(resultsEl, { loading: true });
-  try {
-    let query = supabase
-      .from('feed_items')
-      .select('*')
-      .order('published_date', { ascending: false })
-      .limit(50);
-    if (category !== 'all') query = query.eq('category', category);
-
-    const { data, error } = await query;
-    if (error) throw new Error(error.message);
-
-    const papers = (data || []).map(row => ({
-      title: row.title,
-      authors: row.authors,
-      journal: row.source,
-      date: row.published_date,
-      url: row.url,
-      summary: row.summary,
-      category: row.category,
-    }));
-
-    renderState(resultsEl, { loading: false, papers, emptyText: "Nothing here yet — check back after the next daily update." });
-  } catch (e) {
-    renderState(resultsEl, { loading: false, error: e.message || "Couldn't load the feed — try again." });
-  }
-}
-
-function renderCategoryButtons() {
-  const row = document.getElementById('category-row');
-  row.innerHTML = CATEGORIES.map(c =>
-    `<button class="category-btn ${currentCategory === c.id ? 'active' : ''}" data-cat="${c.id}">${escapeHTML(c.label)}</button>`
-  ).join("");
-  row.querySelectorAll('.category-btn').forEach(btn => {
-    btn.addEventListener('click', () => loadFeed(btn.dataset.cat));
-  });
-}
-
-function initFeedPanel() {
-  const panel = document.getElementById('feed-panel');
-  panel.innerHTML = `<div id="category-row" class="category-row"></div><div id="feed-results"></div>`;
-  renderCategoryButtons();
-  if (!feedLoaded) {
-    feedLoaded = true;
-    loadFeed(currentCategory);
-  }
-}
-
-// ---- Search (unchanged — still live web search, still separate from the feed) ----
-function getSaved() {
-  try { return JSON.parse(localStorage.getItem('lit-saved-searches') || '[]'); } catch { return []; }
-}
-function setSaved(arr) {
-  localStorage.setItem('lit-saved-searches', JSON.stringify(arr));
-  renderSavedChips();
-}
-
-function renderSavedChips() {
-  const el = document.getElementById('saved-row');
-  const saved = getSaved();
-  if (!el) return;
-  if (saved.length === 0) { el.innerHTML = ""; return; }
-  el.innerHTML = saved.map(s => `
-    <div class="saved-chip">
-      <span data-q="${escapeHTML(s)}">${escapeHTML(s)}</span>
-      <span class="x" data-remove="${escapeHTML(s)}">×</span>
-    </div>`).join("");
-  el.querySelectorAll('[data-q]').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.getElementById('search-input').value = chip.dataset.q;
-      runSearch(chip.dataset.q);
-    });
-  });
-  el.querySelectorAll('[data-remove]').forEach(x => {
-    x.addEventListener('click', () => setSaved(getSaved().filter(s => s !== x.dataset.remove)));
-  });
-}
-
-async function runSearch(term) {
-  if (!term || !term.trim()) return;
-  const resultsEl = document.getElementById('search-results');
-  renderState(resultsEl, { loading: true });
-  try {
-    const papers = await callAPI(`Search for real cardiac surgery literature relevant to: "${term}". Prioritize recent, high-quality sources.`);
-    renderState(resultsEl, { loading: false, papers, emptyText: "No results for that query." });
-  } catch (e) {
-    renderState(resultsEl, { loading: false, error: e.message || "Search failed — try again." });
-  }
-}
-
-function initSearchPanel() {
-  const panel = document.getElementById('search-panel');
-  panel.innerHTML = `
-    <div class="search-row">
-      <input type="text" id="search-input" placeholder="e.g. TAVR outcomes bicuspid aortic valve" />
-      <button class="primary" id="search-btn">Search</button>
-      <button class="icon-btn" id="save-btn" title="Save this search">☆</button>
-    </div>
-    <div id="saved-row" class="saved-row"></div>
-    <div id="search-results" style="margin-top:20px">
-      <div class="empty">Search real-time — case prep, specific questions, standard-of-care research.</div>
-    </div>
-  `;
-  renderSavedChips();
-  const input = document.getElementById('search-input');
-  document.getElementById('search-btn').addEventListener('click', () => runSearch(input.value));
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(input.value); });
-  document.getElementById('save-btn').addEventListener('click', () => {
-    const v = input.value.trim();
-    if (!v) return;
-    const saved = getSaved();
-    if (saved.includes(v)) return;
-    setSaved([v, ...saved].slice(0, 15));
-  });
-}
-
-// ---- Tabs ----
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const tab = btn.dataset.tab;
-    document.getElementById('feed-panel').style.display = tab === 'feed' ? 'block' : 'none';
-    document.getElementById('search-panel').style.display = tab === 'search' ? 'block' : 'none';
-  });
 });
-
-initFeedPanel();
-initSearchPanel();
+document.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (e.target.id === 'find') {
+    query = $('q').value.trim(); if (!query) return;
+    searching = true; render();
+    try { results = (await call('/api/search', { q: query })).papers; } catch (err) { toast(err.message); }
+    searching = false; if (tab === 'search') render();
+  } else if (e.target.id === 'login') {
+    try { await call('/api/login', { passcode: $('pass').value }); await load(); } catch (err) { toast(err.message); }
+  }
+});
+render(); load();
 </script>
 </body>
 </html>

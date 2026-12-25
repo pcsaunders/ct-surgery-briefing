@@ -1,8 +1,14 @@
 {
   "name": "cardiac-lit-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "node test/dev-server.mjs"
+  },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@supabase/supabase-js": "^2.45.0",
     "fast-xml-parser": "^4.5.0"
   }

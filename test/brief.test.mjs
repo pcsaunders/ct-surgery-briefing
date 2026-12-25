@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { baseScore, classifyDesign, classifyTopic, finalScore, isExcluded, learn, pickToday, ruleAlert } from '../lib/rank.mjs';
+import { parsePubmedXml } from '../lib/pubmed.mjs';
+import { parseRecalls } from '../lib/fda.mjs';
+import { parseNews } from '../lib/news.mjs';
+import { assess } from '../lib/ai.mjs';
+import { runRefresh } from '../lib/refresh.mjs';
+import { buildBrief } from '../lib/brief.mjs';
+import { makeHandlers } from '../lib/handlers.mjs';
+import { memoryStore } from './memory-store.mjs';
+
+const NOW = Date.parse('2026-12-25T12:00:00Z');
+const paper = (n, over = {}) => {
+  const p = { id: `pm${n}`, kind: 'paper', pmid: String(n), title: `LVAD outcomes study ${n}`, authors: ['A B'], journal: 'ASAIO', journal_abbr: 'ASAIO J', pub_date: '2026-12-24', entered: '2026-12-24',
+    topic: 'MCS and ECMO', design: 'Cohort', pub_types: [], abstract: 'LVAD text', conclusion: 'It worked.', excluded: false, alert: null, tags: [], url: 'https://pubmed.ncbi.nlm.nih.gov/1/', ...over };
+  return { ...p, base_score: over.base_score ?? baseScore(p) };
+};
+
+test('scope: thoracic and congenital are out, look-alikes stay in', () => {
+  assert.ok(isExcluded('Robotic lobectomy versus open surgery'));
+  assert.ok(isExcluded('Fontan completion in adults'));
+  assert.ok(!isExcluded('Transesophageal echocardiography during mitral repair'));
+  assert.ok(!isExcluded('Alternative-access TAVR in patients with peripheral artery disease'));
+});
+
+test('topic and design', () => {
+  assert.equal(classifyTopic('Impella 5.5 in cardiogenic shock'), 'MCS and ECMO');
+  assert.equal(classifyTopic('Transcatheter edge-to-edge repair for mitral regurgitation'), 'Transcatheter valve');
+  assert.equal(classifyTopic('Surgical aortic valve replacement at 20 years'), 'Valve surgery');
+  assert.equal(classifyDesign('A meta analysis of five randomized trials'), 'Meta-analysis');
+  assert.equal(classifyDesign('Design and rationale of the X randomized trial'), 'Other');
+  assert.equal(classifyDesign('Adherence to guidelines for ECMO'), 'Cohort');
+});
+
+test('a major trial outranks a case report, and drug trials raise no alert', () => {
+  const rct = { title: 'TAVR versus surgery', design: 'RCT', topic: 'Transcatheter valve', journal_abbr: 'N Engl J Med', abstract: 'x' };
+  assert.ok(baseScore(rct) > baseScore({ ...rct, design: 'Case report', journal_abbr: 'Cureus' }) + 40);
+  assert.ok(ruleAlert(rct));
+  assert.equal(ruleAlert({ ...rct, title: 'A new diuretic in heart failure', topic: 'Heart failure and transplant' }), null);
+});
+
+test('Save and Skip move the ranking', () => {
+  const a = paper(1), items = new Map([[a.id, a]]);
+  assert.ok(finalScore(paper(2), learn([{ item_id: 'pm1', action: 'save' }], items)) > finalScore(paper(2)));
+  assert.ok(finalScore(paper(2), learn([{ item_id: 'pm1', action: 'skip' }], items)) < finalScore(paper(2)));
+});
+
+test('Today: at most 8 papers and 3 per topic', () => {
+  const items = Array.from({ length: 30 }, (_, i) => ({ ...paper(i, { topic: ['MCS and ECMO', 'Aortic', 'Coronary', 'Valve surgery'][i % 4] }), score: 60 }));
+  const t = pickToday(items, NOW);
+  assert.equal(t.length, 8);
+  assert.ok(t.filter((p) => p.topic === 'Aortic').length <= 3);
+});
+
+test('PubMed parsing keeps word order, symbols, DOI and papers without abstracts', () => {
+  const xml = `<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>5</PMID><Article><Journal><JournalIssue><PubDate><Year>2027</Year><Month>Mar</Month></PubDate></JournalIssue><Title>Annals</Title><ISOAbbreviation>Ann Thorac Surg</ISOAbbreviation></Journal>
+  <ArticleTitle>Effect of <i>S. aureus</i> on LVAD &amp; graft &#x2265;1 year</ArticleTitle><Abstract><AbstractText Label="RESULTS">Many.</AbstractText><AbstractText Label="CONCLUSIONS">It mattered (P&lt;0.05).</AbstractText></Abstract></Article></MedlineCitation>
+  <PubmedData><History><PubMedPubDate PubStatus="entrez"><Year>2026</Year><Month>12</Month><Day>24</Day></PubMedPubDate></History><ArticleIdList><ArticleId IdType="doi">10.1/x</ArticleId></ArticleIdList></PubmedData></PubmedArticle>
+  <PubmedArticle><MedlineCitation><PMID>6</PMID><Article><ArticleTitle>First use of Impella</ArticleTitle></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>`;
+  const [a, b] = parsePubmedXml(xml);
+  assert.equal(a.title, 'Effect of S. aureus on LVAD & graft ≥1 year');
+  assert.equal(a.conclusion, 'It mattered (P<0.05).');
+  assert.equal(a.doi, '10.1/x');
+  assert.equal(a.pub_date, '2026-12-24'); // a March 2027 issue date must not float to the top
+  assert.equal(b.abstract, null);
+});
+
+test('one FDA recall listed under many models appears once', () => {
+  const r = { classification: 'Class I', event_id: '9', product_description: 'Impella Controller, Packaged. Primary', reason_for_recall: 'Fault', recall_initiation_date: '20260918', report_date: '20261104', recalling_firm: 'Abiomed' };
+  const out = parseRecalls({ results: [r, { ...r }, { ...r, event_id: '10', classification: 'Class II' }] });
+  assert.equal(out.length, 2);
+  assert.ok(out[0].alert && !out[1].alert);
+});
+
+test('news keeps known outlets and on-topic headlines only', () => {
+  const item = (t, s) => `<item><title>${t} - ${s}</title><link>https://news.google.com/a</link><pubDate>Thu, 24 Dec 2026 10:00:00 GMT</pubDate><source url="https://x">${s}</source></item>`;
+  const out = parseNews(`<rss><channel>${item('TAVR at 10 years', 'TCTMD')}${item('Local man has CABG', 'Smalltown Gazette')}${item('New diabetes pill', 'Healio')}</channel></rss>`);
+  assert.deepEqual(out.map((n) => n.title), ['TAVR at 10 years']);
+});
+
+const src = (over = {}) => ({ papers: async () => [paper(1), paper(2)], recalls: async () => [], news: async () => [], assess: async () => ({ status: 'no_key', updates: [] }), ...over });
+
+test('a rejected API key no longer stops the brief', async () => {
+  const store = memoryStore();
+  const bad = Object.assign(new Error('invalid x-api-key'), { status: 401 });
+  const run = await runRefresh(store, 'test', src({ assess: (p) => assess(p, async () => { throw bad; }, true) }), NOW);
+  assert.equal(run.ok, true);
+  assert.equal(run.ai_status, 'failed');
+  const b = await buildBrief(store, true, NOW);
+  assert.equal(b.today.length, 2);
+  assert.equal(b.status.detail, 'ai: The API key was rejected');
+});
+
+test('one failed source leaves the rest working, and a PubMed failure is reported', async () => {
+  const store = memoryStore();
+  assert.equal((await runRefresh(store, 'test', src({ news: async () => { throw new Error('down'); } }), NOW)).ok, true);
+  assert.equal((await runRefresh(store, 'test', src({ papers: async () => { throw new Error('down'); } }), NOW)).ok, false);
+  assert.equal((await buildBrief(store, false, NOW)).status.failed, true);
+});
+
+test('after an outage it looks back over the gap', async () => {
+  const store = memoryStore(); let asked;
+  await store.addRun({ ok: true, started_at: '2026-12-15T12:00:00Z', finished_at: '2026-12-15T12:01:00Z' });
+  await runRefresh(store, 'test', src({ papers: async (d) => { asked = d; return []; } }), NOW);
+  assert.equal(asked, 12);
+});
+
+test('AI answers for unknown papers are ignored, and only strong designs can raise alerts', async () => {
+  const a = (id, design) => ({ id, takeaway: 't', limits: '', why: 'w', n: '', topic: 'Aortic', design, tags: [], score: 150, practice_changing: true, in_scope: true });
+  const r = await assess([paper(1), paper(2)], async () => [a('pm1', 'RCT'), a('pm2', 'Cohort'), a('pm99', 'RCT')], true);
+  assert.deepEqual(r.updates.map((u) => [u.id, u.alert, u.ai_score]), [['pm1', 'Could change practice', 100], ['pm2', null, 100]]);
+});
+
+test('visitors cannot save, search or refresh, and never see saves', async () => {
+  const env = { ...process.env };
+  Object.assign(process.env, { VERCEL_ENV: 'production', BRIEF_PASSCODE: 'long-enough-passcode', CRON_SECRET: 'c' });
+  const store = memoryStore(), h = makeHandlers(() => store, src());
+  const hit = async (name, { method = 'POST', headers = {}, body = {} } = {}) => {
+    const out = { headers: {} };
+    const res = { setHeader: (k, v) => out.headers[k] = v, status: (c) => (out.code = c, res), json: (o) => (out.body = o, res) };
+    await h[name]({ method, headers: { 'content-type': 'application/json', ...headers }, body }, res);
+    return out;
+  };
+  await store.addItems([paper(1)]); await store.setFeedback('pm1', 'save');
+  for (const n of ['feedback', 'search', 'refresh']) assert.equal((await hit(n, { body: { id: 'pm1', action: 'save', q: 'tavr' } })).code, 401, n);
+  assert.equal((await hit('refresh', { method: 'GET' })).code, 401);
+  assert.equal((await hit('refresh', { method: 'GET', headers: { authorization: 'Bearer c' } })).code, 200);
+  const pub = (await hit('brief', { method: 'GET' })).body;
+  assert.deepEqual([pub.owner, pub.saved.length], [false, 0]);
+  assert.ok(!JSON.stringify(pub).includes('"action":"save"'));
+  assert.equal((await hit('login', { body: { passcode: 'wrong' } })).code, 401);
+  const cookie = (await hit('login', { body: { passcode: 'long-enough-passcode' } })).headers['Set-Cookie'].split(';')[0];
+  assert.equal((await hit('brief', { method: 'GET', headers: { cookie } })).body.owner, true);
+  assert.equal((await hit('brief', { method: 'GET', headers: { cookie: cookie + 'x' } })).body.owner, false);
+  assert.equal((await hit('feedback', { headers: { cookie }, body: { id: 'pm1', action: 'skip' } })).code, 200);
+  delete process.env.BRIEF_PASSCODE;
+  assert.equal((await hit('login', { body: { passcode: '' } })).code, 401);
+  process.env = env;
+});
