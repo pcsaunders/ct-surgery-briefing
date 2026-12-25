@@ -51,3 +51,4 @@ alter table public.brief_items enable row level security;
 alter table public.brief_feedback enable row level security;
 alter table public.brief_runs enable row level security;
 revoke all on public.brief_items, public.brief_feedback, public.brief_runs from anon, authenticated;
+grant select, insert, update, delete on public.brief_items, public.brief_feedback, public.brief_runs to service_role;
