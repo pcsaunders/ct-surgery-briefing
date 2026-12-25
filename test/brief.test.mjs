@@ -73,10 +73,15 @@ test('one FDA recall listed under many models appears once', () => {
   assert.ok(out[0].alert && !out[1].alert);
 });
 
-test('news keeps known outlets and on-topic headlines only', () => {
-  const item = (t, s) => `<item><title>${t} - ${s}</title><link>https://news.google.com/a</link><pubDate>Thu, 24 Dec 2026 10:00:00 GMT</pubDate><source url="https://x">${s}</source></item>`;
-  const out = parseNews(`<rss><channel>${item('TAVR at 10 years', 'TCTMD')}${item('Local man has CABG', 'Smalltown Gazette')}${item('New diabetes pill', 'Healio')}</channel></rss>`);
+test('news keeps known outlets, on-topic headlines and recent stories only', () => {
+  const item = (t, host, d = '24 Dec 2026') => `<item><title>${t} - Outlet</title><link>https://news.google.com/a</link><pubDate>Thu, ${d} 10:00:00 GMT</pubDate><source url="https://${host}">Outlet</source></item>`;
+  const out = parseNews(`<rss><channel>${item('TAVR at 10 years', 'www.tctmd.com')}${item('Local man has CABG', 'nottctmd.com')}${item('New diabetes pill', 'www.healio.com')}${item('Old TAVR story', 'www.tctmd.com', '02 Jul 2026')}</channel></rss>`, NOW);
   assert.deepEqual(out.map((n) => n.title), ['TAVR at 10 years']);
+});
+
+test('a recall is named after the product, not the FDA field label', () => {
+  const [r] = parseRecalls({ results: [{ classification: 'Class II', event_id: '1', product_description: 'Generic Name: Thoracic Stent Graft. Model 1', reason_for_recall: 'x', report_date: '20261216' }] });
+  assert.equal(r.title, 'Class II recall: Thoracic Stent Graft');
 });
 
 const src = (over = {}) => ({ papers: async () => [paper(1), paper(2)], recalls: async () => [], news: async () => [], assess: async () => ({ status: 'no_key', updates: [] }), ...over });
