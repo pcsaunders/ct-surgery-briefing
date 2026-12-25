@@ -143,3 +143,14 @@ test('visitors cannot save, search or refresh, and never see saves', async () =>
   assert.equal((await hit('login', { body: { passcode: '' } })).code, 401);
   process.env = env;
 });
+
+test('brief groups recent papers by topic for the topic filter', async () => {
+  const { memoryStore } = await import('./memory-store.mjs');
+  const { buildBrief } = await import('../lib/brief.mjs');
+  const store = memoryStore(), now = Date.parse('2026-12-25T12:00:00Z');
+  const paper = (id, topic, entered) => ({ id, kind: 'paper', title: 'Paper ' + id, authors: [], journal: 'J', journal_abbr: 'J', pub_date: entered, entered, topic, design: 'Cohort', base_score: 50, excluded: false });
+  await store.addItems([paper('pm1', 'Aortic', '2026-12-24'), paper('pm2', 'Aortic', '2026-11-01'), paper('pm3', 'Coronary', '2026-12-20')]);
+  const b = await buildBrief(store, false, now);
+  assert.deepEqual(Object.keys(b.topics), ['Coronary', 'Aortic']);
+  assert.deepEqual(b.topics.Aortic.map((p) => p.id), ['pm1']);
+});

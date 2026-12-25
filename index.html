@@ -50,6 +50,11 @@ h3 a:hover{text-decoration:underline}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
 .btn.main,.btn[aria-pressed=true],.acts .btn[data-act=save]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
 .btn:disabled{opacity:.55}
+.topics{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:0 calc(-1*max(16px,env(safe-area-inset-left)));padding-left:max(16px,env(safe-area-inset-left));padding-right:16px}
+.topics::-webkit-scrollbar{display:none}
+.topics:empty{display:none}
+.topics button{flex:0 0 auto;min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:none;color:var(--soft);font:700 12px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.topics button[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .gone{display:flex;justify-content:space-between;align-items:center;color:var(--muted);padding:8px 0}
 .empty{color:var(--muted);padding:20px 0}
@@ -69,6 +74,7 @@ footer.wrap{border-top:3px solid var(--ink);padding-top:18px;padding-bottom:40px
     <button class="btn" id="refresh" hidden>Update</button>
   </div>
   <nav role="tablist" id="tabs"></nav>
+  <div class="topics" id="topics" role="group" aria-label="Filter by topic"></div>
 </div></header>
 <main class="wrap" id="main"></main>
 <footer class="wrap">
@@ -80,7 +86,7 @@ footer.wrap{border-top:3px solid var(--ink);padding-top:18px;padding-bottom:40px
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = (u) => /^https:\/\//.test(u || '') ? esc(u) : '#';
-let data = null, tab = 'today', shelf = 'All', results = null, query = '', searching = false;
+let data = null, tab = 'today', topic = '', shelf = 'All', results = null, query = '', searching = false;
 const local = new Map(); // choices made since the page loaded
 
 const day = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : '';
@@ -122,24 +128,26 @@ function card(p, { alert = false } = {}) {
       <a class="btn" href="${link(p.doi ? 'https://doi.org/' + p.doi : p.url)}" target="_blank" rel="noopener">${recall ? 'FDA notice' : news ? 'Read story' : 'Full paper'}</a>
     </div></article>`;
 }
+const inTopic = (l) => topic ? l.filter((p) => p.topic === topic) : l;
+const recentDays = (p, n) => (Date.now() - new Date(p.entered + 'T12:00:00')) / 864e5 <= n + 1;
 const list = (items, empty, opt) => items.length ? items.map((p) => card(p, opt)).join('') : `<p class="empty">${empty}</p>`;
 
 const views = {
-  today: () => `${data.alerts.length ? `<section><h2>Alerts</h2><p class="lead">Guidelines, major trials and serious FDA recalls</p>${list(data.alerts, '', { alert: true })}</section>` : ''}
-    <section class="ranked"><h2>Today</h2><p class="lead">${data.today.length ? `The ${data.today.length} top-ranked new papers` : ''}</p>${list(data.today, 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`,
+  today: () => { const alerts = inTopic(data.alerts), top = topic ? (data.topics[topic] || []).filter((p) => !alerts.some((a) => a.id === p.id)) : data.today; return `${alerts.length ? `<section><h2>Alerts</h2><p class="lead">Guidelines, major trials and serious FDA recalls</p>${list(alerts, '', { alert: true })}</section>` : ''}
+    <section class="ranked"><h2>${topic ? esc(topic) : 'Today'}</h2><p class="lead">${topic ? 'Top-ranked papers of the last 14 days' : top.length ? `The ${top.length} top-ranked new papers` : ''}</p>${list(top, topic ? 'No papers in this topic in the last 14 days.' : 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`; },
   journals: () => {
     const names = ['All', ...new Set(data.journals.map((j) => j.shelf))];
-    const items = data.journals.filter((j) => shelf === 'All' || j.shelf === shelf);
+    const items = inTopic(data.journals).filter((j) => shelf === 'All' || j.shelf === shelf);
     return `<h2>Journals</h2><p class="lead">Annals, JTCVS and EJCTS over the last 30 days, without thoracic or congenital papers</p>
       <div class="chips">${names.map((n) => `<button class="btn" aria-pressed="${n === shelf}" data-shelf="${esc(n)}">${esc(n)}</button>`).join('')}</div>${list(items, 'Nothing new in the last 30 days.')}`;
   },
   week: () => {
     const unread = data.saved.filter((p) => actionOf(p) === 'save');
-    return `<div class="ranked"><h2>Friday review</h2><p class="lead">The best of the last seven days${data.owner && unread.length ? `, plus ${unread.length} you saved` : ''}</p>${list(data.week, 'Nothing ranked in the last seven days.')}</div>`;
+    return `<div class="ranked"><h2>Friday review</h2><p class="lead">The best of the last seven days${data.owner && unread.length ? `, plus ${unread.length} you saved` : ''}</p>${list(topic ? (data.topics[topic] || []).filter((p) => recentDays(p, 7)) : data.week, 'Nothing ranked in the last seven days.')}</div>`;
   },
-  news: () => `<h2>News</h2><p class="lead">Headlines from cardiology and device outlets</p>${list(data.news, 'No relevant headlines in the last 10 days.')}`,
+  news: () => `<h2>News</h2><p class="lead">Headlines from cardiology and device outlets</p>${list(inTopic(data.news), 'No relevant headlines in the last 10 days.')}`,
   saved: () => {
-    const items = data.saved.filter((p) => actionOf(p) === 'save');
+    const items = inTopic(data.saved).filter((p) => actionOf(p) === 'save');
     return `<h2>Saved</h2><p class="lead">Papers you saved from the brief</p>${list(items, 'Tap Save on a paper and it appears here.')}`;
   },
   search: () => `<h2>Search PubMed</h2><p class="lead">Searches all of PubMed, sorted by relevance</p>
@@ -158,6 +166,8 @@ function render() {
   if (s.detail) el.title = s.detail;
   $('refresh').hidden = !data.owner;
   $('signin').innerHTML = data.owner ? '' : '<form id="login"><input id="pass" type="password" aria-label="Owner passcode" placeholder="Owner passcode" autocomplete="current-password"><button class="btn">Sign in</button></form>';
+  const names = tab === 'search' ? [] : Object.keys(data.topics || {});
+  $('topics').innerHTML = names.length ? [['', 'All topics'], ...names.map((n) => [n, n])].map(([k, l]) => `<button aria-pressed="${k === topic}" data-topic="${esc(k)}">${esc(l)}</button>`).join('') : '';
   $('main').innerHTML = views[tab]();
 }
 
@@ -169,6 +179,7 @@ async function load() {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
+  else if (b.dataset.topic !== undefined) { topic = b.dataset.topic; const x = $('topics').scrollLeft; render(); $('topics').scrollLeft = x; scrollTo(0, 0); }
   else if (b.dataset.shelf) { shelf = b.dataset.shelf; render(); }
   else if (b.id === 'retry') load();
   else if (b.id === 'refresh') {
@@ -178,7 +189,7 @@ document.addEventListener('click', async (e) => {
     b.disabled = false; b.textContent = 'Update';
   } else if (b.dataset.act) {
     const id = b.dataset.id, action = b.dataset.act === 'null' ? null : b.dataset.act;
-    const all = [...data.alerts, ...data.today, ...data.week, ...data.journals, ...data.saved, ...(results || [])];
+    const all = [...Object.values(data.topics || {}).flat(), ...data.alerts, ...data.today, ...data.week, ...data.journals, ...data.saved, ...(results || [])];
     const item = all.find((p) => p.id === id), before = item ? actionOf(item) : null;
     local.set(id, action);
     if (action === 'save' && item && !data.saved.some((p) => p.id === id)) data.saved.unshift(item);
