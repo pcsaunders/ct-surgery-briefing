@@ -144,7 +144,8 @@ const SHORT = { 'Valve surgery': 'Valve', 'Transcatheter valve': 'Structural', '
 const label = (t) => SHORT[t] || t;
 const inTopic = (l) => topic ? l.filter((p) => p.topic === topic) : l;
 const recentDays = (p, n) => (Date.now() - new Date(p.entered + 'T12:00:00')) / 864e5 <= n + 1;
-const list = (items, empty, opt) => items.length ? items.map((p) => card(p, opt)).join('') : `<p class="empty">${empty}</p>`;
+const list = (items, empty, opt) => items.length ? items.map((p) => card(p, opt)).join('')
+  : topic && tab !== 'search' ? `<p class="empty">Nothing here for ${esc(label(topic))}. The topic filter is on.</p><button class="btn main" data-topic="">Show all topics</button>` : `<p class="empty">${empty}</p>`;
 
 const views = {
   today: () => { const alerts = inTopic(data.alerts), top = topic ? (data.topics[topic] || []).filter((p) => !alerts.some((a) => a.id === p.id)) : data.today; return `${alerts.length ? `<section aria-label="Alerts">${alerts.map((p) => opened.has(p.id) ? card(p, { alert: true }) : `<button class="mini" data-open="${esc(p.id)}" aria-expanded="false"><span class="reason">Alert · ${esc(p.alert)}</span><span class="t">${esc(p.title)}</span></button>`).join('')}</section>` : ''}
