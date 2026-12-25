@@ -136,7 +136,7 @@ const views = {
   news: () => `<h2>News</h2><p class="lead">Headlines from cardiology and device outlets</p>${list(data.news, 'No relevant headlines in the last 10 days.')}`,
   saved: () => {
     const items = data.saved.filter((p) => actionOf(p) === 'save');
-    return `<h2>Saved</h2><p class="lead">Papers marked for Literature Vault</p>${list(items, 'Tap Save on a paper and it appears here.')}`;
+    return `<h2>Saved</h2><p class="lead">Papers you saved from the brief</p>${list(items, 'Tap Save on a paper and it appears here.')}`;
   },
   search: () => `<h2>Search PubMed</h2><p class="lead">Searches all of PubMed, sorted by relevance</p>
     <form id="find"><input id="q" type="search" aria-label="Search PubMed" placeholder="TAVR in bicuspid valves" value="${esc(query)}" enterkeyhint="search"><button class="btn main" ${searching ? 'disabled' : ''}>${searching ? 'Searching' : 'Search'}</button></form>

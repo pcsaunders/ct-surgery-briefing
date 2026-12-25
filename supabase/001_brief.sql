@@ -31,7 +31,7 @@ create table if not exists public.brief_feedback (
   item_id text primary key references public.brief_items(id) on delete cascade,
   action text not null check (action in ('save','skip')),
   at timestamptz not null default now(),
-  vaulted_at timestamptz                     -- set once the paper is in Literature Vault
+  vaulted_at timestamptz                     -- reserved, not used
 );
 
 create table if not exists public.brief_runs (
