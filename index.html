@@ -37,6 +37,10 @@ article{border-top:1px solid var(--line);padding:18px 0;position:relative;overfl
 .ranked article:not(.gone){padding-left:46px;counter-increment:n}
 .ranked article:not(.gone)::before{content:counter(n);position:absolute;left:0;top:14px;font:800 30px/1 Archivo,system-ui,sans-serif;color:var(--red);letter-spacing:-.04em}
 article.alert{background:var(--red-bg);border-top:3px solid var(--red);padding:16px 14px;margin-top:10px}
+.mini{display:block;width:100%;text-align:left;background:var(--red-bg);border:0;border-left:4px solid var(--red);padding:9px 12px;margin-bottom:8px}
+.mini .reason{display:block;margin:0 0 2px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px;line-height:1.3}
+section[aria-label=Alerts]+section{margin-top:22px}
 .reason{color:var(--red);font:800 12.5px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
 .meta{font:700 12px/1.4 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 4px}
 .meta b{color:var(--topic)}
@@ -93,6 +97,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = (u) => /^https:\/\//.test(u || '') ? esc(u) : '#';
 let data = null, tab = 'today', topic = '', picking = false, shelf = 'All', results = null, query = '', searching = false;
+const opened = new Set(); // alerts the reader expanded
 const local = new Map(); // choices made since the page loaded
 
 const day = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : '';
@@ -142,7 +147,7 @@ const recentDays = (p, n) => (Date.now() - new Date(p.entered + 'T12:00:00')) / 
 const list = (items, empty, opt) => items.length ? items.map((p) => card(p, opt)).join('') : `<p class="empty">${empty}</p>`;
 
 const views = {
-  today: () => { const alerts = inTopic(data.alerts), top = topic ? (data.topics[topic] || []).filter((p) => !alerts.some((a) => a.id === p.id)) : data.today; return `${alerts.length ? `<section><h2>Alerts</h2><p class="lead">Guidelines, major trials and serious FDA recalls</p>${list(alerts, '', { alert: true })}</section>` : ''}
+  today: () => { const alerts = inTopic(data.alerts), top = topic ? (data.topics[topic] || []).filter((p) => !alerts.some((a) => a.id === p.id)) : data.today; return `${alerts.length ? `<section aria-label="Alerts">${alerts.map((p) => opened.has(p.id) ? card(p, { alert: true }) : `<button class="mini" data-open="${esc(p.id)}" aria-expanded="false"><span class="reason">Alert · ${esc(p.alert)}</span><span class="t">${esc(p.title)}</span></button>`).join('')}</section>` : ''}
     <section class="ranked"><h2>${topic ? esc(label(topic)) : 'Today'}</h2><p class="lead">${topic ? 'Top-ranked papers of the last 14 days' : top.length ? `The ${top.length} top-ranked new papers` : ''}</p>${list(top, topic ? 'No papers in this topic in the last 14 days.' : 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`; },
   journals: () => {
     const names = ['All', ...new Set(data.journals.map((j) => j.shelf))];
@@ -189,6 +194,7 @@ async function load() {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tab) { tab = b.dataset.tab; render(); scrollTo(0, 0); }
+  else if (b.dataset.open) { opened.add(b.dataset.open); render(); }
   else if (b.dataset.pick !== undefined) { picking = !picking; render(); }
   else if (b.dataset.topic !== undefined) { topic = b.dataset.topic; picking = false; render(); scrollTo(0, 0); }
   else if (b.dataset.shelf) { shelf = b.dataset.shelf; render(); }
