@@ -1,19 +1,9 @@
 {
   "crons": [
-    { "path": "/api/ingest?category=coronary",   "schedule": "0 9 * * *" },
-    { "path": "/api/ingest?category=valvular",   "schedule": "0 9 * * *" },
-    { "path": "/api/ingest?category=structural", "schedule": "0 9 * * *" },
-    { "path": "/api/ingest?category=aortic",     "schedule": "0 9 * * *" },
-    { "path": "/api/ingest?category=mcs",        "schedule": "0 9 * * *" },
-    { "path": "/api/ingest?category=news",       "schedule": "0 9 * * *" },
-    { "path": "/api/ingest?category=journals",   "schedule": "0 10 * * *" },
-
-    { "path": "/api/ingest?category=coronary",   "schedule": "0 15 * * *" },
-    { "path": "/api/ingest?category=valvular",   "schedule": "0 15 * * *" },
-    { "path": "/api/ingest?category=structural", "schedule": "0 15 * * *" },
-    { "path": "/api/ingest?category=aortic",     "schedule": "0 15 * * *" },
-    { "path": "/api/ingest?category=mcs",        "schedule": "0 15 * * *" },
-    { "path": "/api/ingest?category=news",       "schedule": "0 15 * * *" },
-    { "path": "/api/ingest?category=journals",   "schedule": "0 16 * * *" }
-  ]
+    { "path": "/api/refresh", "schedule": "0 9 * * *" },
+    { "path": "/api/refresh?slot=afternoon", "schedule": "0 16 * * *" }
+  ],
+  "functions": {
+    "api/refresh.mjs": { "maxDuration": 300 }
+  }
 }
