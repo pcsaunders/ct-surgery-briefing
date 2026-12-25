@@ -1,6 +1,6 @@
 # Cardiac Surgery Daily Brief
 
-New papers from PubMed, FDA device recalls and news, ranked for an adult cardiac surgery practice.
+New papers from PubMed, FDA device recalls and news, ranked each day.
 
 ## How it works
 
