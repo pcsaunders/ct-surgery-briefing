@@ -35,8 +35,8 @@ enum Ranking {
             var used: [String: Int] = [:]
             return items
                 .filter { (score[$0.id] ?? 0) >= floor && Day.age($0.entered, now: now) <= window }
-                .map { (item: $0, rank: (score[$0.id] ?? 0) - 3 * Double(Day.age($0.entered, now: now))) }
-                .sorted { ($0.rank, $1.item.id) > ($1.rank, $0.item.id) }
+                .map { (item: $0, rank: (100 * ((score[$0.id] ?? 0) - 3 * Double(Day.age($0.entered, now: now)))).rounded()) }
+                .sorted { ($0.rank, $0.item.id) > ($1.rank, $1.item.id) }
                 .map(\.item)
                 .filter { used[$0.topic, default: 0] += 1; return used[$0.topic]! <= perTopic }
                 .prefix(most).map { $0 }

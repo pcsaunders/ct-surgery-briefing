@@ -1,8 +1,5 @@
 name: iOS app
 on:
-  push:
-    branches: ["claude/ios-*"]
-    paths: ["ios/**", "lib/rank.mjs", "lib/app-feed.mjs", ".github/workflows/ios.yml"]
   pull_request:
     branches: [main]
     paths: ["ios/**", "lib/rank.mjs", "lib/app-feed.mjs", ".github/workflows/ios.yml"]
@@ -50,3 +47,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "screens-${{ matrix.name }}", path: "${{ runner.temp }}/shots", retention-days: 14 }
+  screens:
+    # Puts the latest pictures on a branch of their own, so they can be viewed on any device.
+    needs: test
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: shots }
+      - run: |
+          cd shots
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b ios-screens
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "App screens from ${{ github.event.pull_request.head.sha }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-screens
