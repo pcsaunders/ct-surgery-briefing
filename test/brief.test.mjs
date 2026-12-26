@@ -202,3 +202,21 @@ test('a Save goes to the vault once the token is set, and a vault outage never l
   assert.ok(!JSON.stringify((await hit('brief', { method: 'GET' })).body).includes('"in_vault":true'));
   process.env = env;
 });
+
+test('main journal papers get a summary whatever their rank, on top of the usual batch', async () => {
+  const store = memoryStore(); let asked;
+  const p = (n, over) => paper(n, { base_score: 5, abstract: 'Text', entered: '2026-12-05', journal_abbr: 'JTCVS Open', ...over });
+  await store.addItems([
+    p(1), p(2, { journal_abbr: 'Ann Thorac Surg (Neth)' }), p(3, { base_score: 50, entered: '2026-12-24' }),
+    p(4, { journal_abbr: 'Ann Thorac Surg Short Rep' }), p(5, { abstract: null }), p(6, { entered: '2026-11-01' }),
+    p(7, { excluded: true }), p(8, { ai_at: '2026-12-20T00:00:00Z' }), p(9, { journal_abbr: 'Cureus' }),
+    ...Array.from({ length: 40 }, (_, i) => p(100 + i, { base_score: 60, entered: '2026-12-24', journal_abbr: 'Circulation' })),
+    ...Array.from({ length: 30 }, (_, i) => p(200 + i, { entered: '2026-12-04' })),
+  ]);
+  await runRefresh(store, 'test', src({ papers: async () => [], assess: async (l) => { asked = l.map((x) => x.id); return { status: 'ok', updates: [] }; } }), NOW);
+  assert.equal(asked.length, 50);
+  assert.equal(new Set(asked).size, 50);
+  assert.equal(asked.slice(0, 30).every((id) => /^pm1\d\d$/.test(id)), true);
+  assert.deepEqual(asked.slice(30, 33).sort(), ['pm1', 'pm2', 'pm3']);
+  assert.equal(asked.slice(33).every((id) => /^pm2\d\d$/.test(id)), true);
+});
