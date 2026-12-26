@@ -18,6 +18,7 @@ jobs:
       - run: xcodegen generate
         working-directory: ios
       - name: Build
+        id: build
         working-directory: ios
         run: |
           xcodebuild -version
@@ -28,7 +29,7 @@ jobs:
       - name: Test on iPhone
         run: ios/scripts/test-on.sh iPhone "Pro Max"
       - name: Test on iPad
-        if: always()
+        if: always() && steps.build.outcome == 'success'
         run: ios/scripts/test-on.sh iPad 13-inch
       - uses: actions/upload-artifact@v4
         if: always()
