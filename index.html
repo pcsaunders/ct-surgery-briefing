@@ -10,11 +10,18 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="/icon-512.png"><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230B0B0C%22/><path d=%22M12 54h20l9-26 15 48 10-22h22%22 stroke=%22%23fff%22 stroke-width=%227%22 fill=%22none%22/></svg>">
+<link rel="icon" type="image/png" href="/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<script>try{var t=localStorage.getItem("brief-look");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--paper:#fff;--surface:#fff;--ink:#0B0B0C;--soft:#333338;--muted:#6E6E76;--line:#D4D4D8;--topic:#1D4ED8;--red:#D92D20;--red-bg:#FFF1EF;--fill:#0B0B0C;--on-fill:#fff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--paper:#0C0C0E;--surface:#0C0C0E;--ink:#F4F4F5;--soft:#CFCFD6;--muted:#9A9AA4;--line:#34343B;--topic:#8AB0FF;--red:#FF6B5E;--red-bg:#261514;--fill:#F4F4F5;--on-fill:#0C0C0E;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#0C0C0E;--surface:#0C0C0E;--ink:#F4F4F5;--soft:#CFCFD6;--muted:#9A9AA4;--line:#34343B;--topic:#8AB0FF;--red:#FF6B5E;--red-bg:#261514;--fill:#F4F4F5;--on-fill:#0C0C0E;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#0C0C0E;--surface:#0C0C0E;--ink:#F4F4F5;--soft:#CFCFD6;--muted:#9A9AA4;--line:#34343B;--topic:#8AB0FF;--red:#FF6B5E;--red-bg:#261514;--fill:#F4F4F5;--on-fill:#0C0C0E;color-scheme:dark}
+.look{display:flex;align-items:center;gap:10px;margin:14px 0 0}
+.look span{font:700 12px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.look div{display:flex;border:2px solid var(--ink)}
+.look button{appearance:none;border:0;background:none;color:var(--ink);font:700 12px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;min-height:36px;padding:0 14px;cursor:pointer}
+.look button[aria-pressed=true]{background:var(--fill);color:var(--on-fill)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 'Instrument Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
@@ -92,11 +99,15 @@ footer.wrap{border-top:3px solid var(--ink);padding-top:18px;padding-bottom:40px
 <main class="wrap" id="main"></main>
 <footer class="wrap">
   <p>Papers come from PubMed, recalls from the FDA, and headlines from selected outlets. AI summaries use the abstract only, not the full paper. Check the source before acting on anything here.</p>
+  <div class="look"><span>Look</span><div id="look" role="group" aria-label="Light or dark look"><button data-look="auto">Auto</button><button data-look="light">Light</button><button data-look="dark">Dark</button></div></div>
   <div id="signin"></div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $ = (id) => document.getElementById(id);
+const paintLook = () => { const cur = document.documentElement.dataset.theme || "auto"; for (const b of $("look").children) b.setAttribute("aria-pressed", String(b.dataset.look === cur)); };
+$("look").addEventListener("click", (e) => { const v = e.target.dataset && e.target.dataset.look; if (!v) return; if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; try { v === "auto" ? localStorage.removeItem("brief-look") : localStorage.setItem("brief-look", v); } catch (err) {} paintLook(); });
+paintLook();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = (u) => /^https:\/\//.test(u || '') ? esc(u) : '#';
 let data = null, tab = 'today', topic = '', picking = false, shelf = 'All', results = null, query = '', searching = false;
