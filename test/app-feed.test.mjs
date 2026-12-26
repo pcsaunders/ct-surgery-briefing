@@ -52,3 +52,18 @@ test('the iOS test data matches the ranking rules on the site', async () => {
     assert.equal(readFileSync(new URL(`../ios/${name}`, import.meta.url), 'utf8'), text, `${name} is out of date: run node ios/scripts/make-fixtures.mjs`);
   }
 });
+
+test('a refused first call to the database is tried again, other errors are not', async () => {
+  const { patientFetch } = await import('../lib/store.mjs');
+  let calls = 0;
+  const refuse = (times, message) => patientFetch(async () => ++calls <= times
+    ? new Response(JSON.stringify({ message }), { status: 401 }) : new Response('[]'), 1);
+  assert.equal((await refuse(2, 'JWT issued at future')('u')).status, 200);
+  assert.equal(calls, 3);
+  calls = 0;
+  const res = await refuse(9, 'Invalid API key')('u');
+  assert.deepEqual([res.status, calls, (await res.json()).message], [401, 1, 'Invalid API key']);
+  calls = 0;
+  assert.equal((await refuse(99, 'JWT issued at future')('u')).status, 401);
+  assert.equal(calls, 4);
+});
