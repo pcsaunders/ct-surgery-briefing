@@ -57,6 +57,9 @@ final class ScreensTests: XCTestCase {
         app.buttons["Settings"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("8-settings")
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["How it works"].firstMatch.waitForExistence(timeout: 5))
+        shot("11-how-it-works")
     }
 
     func testFridayReminderAsksThenTurnsOn() {

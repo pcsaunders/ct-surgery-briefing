@@ -5,7 +5,7 @@ enum AppInfo {
     static var name: String { value("BriefName") }
     static var version: String { "\(value("CFBundleShortVersionString")) (\(value("CFBundleVersion")))" }
     static func link(_ key: String) -> URL? { URL(string: value(key)).flatMap { $0.scheme == "https" ? $0 : nil } }
-    static let notice = "For physicians and other health professionals. It points to published research and is not medical advice. Summaries are written by AI from the abstract only and can be wrong, so check the source before acting on anything here."
+    static let notice = "For physicians and other health professionals. It points to published research and is not medical advice. Summaries are written by AI from the abstract only and can be wrong, so check the source and use your own judgment before any clinical decision. If you are a patient, talk with your doctor before making a medical decision."
 }
 
 struct TopicPicker: View {
@@ -72,6 +72,12 @@ struct SettingsView: View {
                         Button("Clear skipped") { model.clearSkipped() }.buttonStyle(SquareButton())
                     }
                 }
+                group("How it works") {
+                    Text("Ranking: papers score higher for stronger study designs, leading journals and core cardiac surgery topics, and newer papers rise. The topics you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Summaries: AI reads the abstract, never the full paper, and writes the summary, the main limitation and why it may matter. No person checks each one. Every paper links to its source.")
+                    Text("Recalls: device recalls from the FDA, shown in the FDA's own wording.")
+                }
+                .font(.text(15))
                 group("About") {
                     Text(AppInfo.notice)
                     Text("Papers come from PubMed and recalls from the FDA. This app is not affiliated with or endorsed by either, or by any journal or society.")
