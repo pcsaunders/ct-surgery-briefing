@@ -1,0 +1,71 @@
+import XCTest
+
+/// Walks through the app as a reader would and keeps a picture of each screen.
+@MainActor
+final class ScreensTests: XCTestCase {
+    private var app: XCUIApplication!
+    override func setUp() async throws { continueAfterFailure = false }
+
+    private func launch(_ extra: [String] = [], welcomed: Bool = true, look: String = "Light") {
+        app = XCUIApplication()
+        app.launchArguments = ["-demo", "-welcomed", welcomed ? "YES" : "NO", "-look", look] + extra
+        app.launch()
+    }
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
+        let picture = XCUIScreen.main.screenshot()
+        let kept = XCTAttachment(screenshot: picture)
+        kept.name = name; kept.lifetime = .keepAlways
+        add(kept)
+        if let folder = ProcessInfo.processInfo.environment["SHOTS"] {
+            try? picture.pngRepresentation.write(to: URL(filePath: folder).appending(path: "\(name).png"))
+        }
+    }
+    private func tab(_ name: String) { app.buttons[name].firstMatch.tap() }
+    private var papers: XCUIElementQuery { app.buttons.matching(identifier: "paper") }
+
+    func testReadSaveNoteAndFindAgain() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        shot("1-today")
+        papers.firstMatch.tap()
+        let save = app.buttons["save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        let note = app.descendants(matching: .any)["note"].firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        shot("2-paper")
+        app.swipeUp()
+        note.tap()
+        note.typeText("Raise at the next program meeting")
+        shot("3-note")
+        app.terminate()
+
+        launch(["-keep"])
+        tab("Saved")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'program meeting' OR value CONTAINS 'program meeting'")).firstMatch.waitForExistence(timeout: 5))
+        shot("4-saved")
+    }
+
+    func testEveryTabAndSettings() {
+        launch()
+        for (i, name) in ["Week", "Topics", "Journals"].enumerated() {
+            tab(name)
+            XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 5), name)
+            shot("\(i + 5)-\(name.lowercased())")
+        }
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        shot("8-settings")
+    }
+
+    func testWelcomeThenDark() {
+        launch(welcomed: false)
+        XCTAssertTrue(app.buttons["Start reading"].waitForExistence(timeout: 20))
+        shot("0-welcome")
+        app.terminate()
+        launch(look: "Dark")
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        shot("9-today-dark")
+    }
+}

@@ -1,0 +1,47 @@
+import Foundation
+
+/// Everything personal: saves, skips, notes, read marks and chosen topics. It stays on the device.
+struct Library: Codable, Equatable {
+    struct Entry: Codable, Equatable {
+        /// A full copy, so a saved paper stays readable after it leaves the feed.
+        var item: Item
+        var action: Action
+        var at: Date
+    }
+    var entries: [String: Entry] = [:]
+    var notes: [String: String] = [:]
+    var read: Set<String> = []
+    var topics: Set<String> = []
+
+    init() {}
+
+    init(from decoder: Decoder) throws { // fields added later must not break an older file
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        entries = try c.decodeIfPresent([String: Entry].self, forKey: .entries) ?? [:]
+        notes = try c.decodeIfPresent([String: String].self, forKey: .notes) ?? [:]
+        read = try c.decodeIfPresent(Set<String>.self, forKey: .read) ?? []
+        topics = try c.decodeIfPresent(Set<String>.self, forKey: .topics) ?? []
+    }
+
+    var saved: [Item] { entries.values.filter { $0.action == .save }.sorted { $0.at > $1.at }.map(\.item) }
+    var skippedCount: Int { entries.values.count { $0.action == .skip } }
+    var weights: [String: Double] { Ranking.learn(entries.values.map { ($0.item, $0.action) }) }
+    func action(_ id: String) -> Action? { entries[id]?.action }
+}
+
+struct LibraryFile {
+    var url = URL.applicationSupportDirectory.appending(path: "library.json")
+
+    func load() -> Library {
+        guard let data = try? Data(contentsOf: url) else { return Library() }
+        if let library = try? JSONDecoder().decode(Library.self, from: data) { return library }
+        // Never write over a file that could not be read: set it aside so it can be recovered.
+        try? FileManager.default.moveItem(at: url, to: url.deletingPathExtension().appendingPathExtension("unreadable-\(Int(Date.now.timeIntervalSince1970)).json"))
+        return Library()
+    }
+
+    func save(_ library: Library) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(library).write(to: url, options: .atomic)
+    }
+}

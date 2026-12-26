@@ -1,0 +1,120 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(BriefModel.self) private var model
+    @AppStorage("welcomed") private var welcomed = false
+
+    var body: some View {
+        @Bindable var model = model
+        TabView(selection: $model.tab) {
+            TodayView().tabItem { Label("Today", systemImage: "list.number") }.tag(Tab.today)
+            WeekView().tabItem { Label("Week", systemImage: "calendar") }.tag(Tab.week)
+            TopicsView().tabItem { Label("Topics", systemImage: "square.grid.2x2") }.tag(Tab.topics)
+            JournalsView().tabItem { Label("Journals", systemImage: "book.closed") }.tag(Tab.journals)
+            SavedView().tabItem { Label("Saved", systemImage: "bookmark") }.tag(Tab.saved)
+        }
+        .overlay(alignment: .bottom) { ToastView().padding(.bottom, 64) }
+        .sheet(isPresented: .constant(!welcomed)) { WelcomeView { welcomed = true }.interactiveDismissDisabled() }
+    }
+}
+
+private struct ToastView: View {
+    @Environment(BriefModel.self) private var model
+
+    var body: some View {
+        if let toast = model.toast {
+            HStack(spacing: 16) {
+                Text(toast.text).font(.semi(15))
+                if let id = toast.undo {
+                    Button("Undo") { model.undoSkip(id) }.font(.label(14)).underline()
+                }
+            }
+            .foregroundStyle(Ink.paper)
+            .padding(.horizontal, 18).padding(.vertical, 13)
+            .background(Ink.ink)
+            .padding(.horizontal, 16)
+            .task(id: toast) {
+                AccessibilityNotification.Announcement(toast.text).post()
+                try? await Task.sleep(for: .seconds(toast.undo == nil ? 2 : 6))
+                if !Task.isCancelled, model.toast == toast { model.toast = nil }
+            }
+        }
+    }
+}
+
+/// One tab: a list that pushes the paper on iPhone, and shows it beside the list on iPad.
+struct Shell<Content: View>: View {
+    let tab: Tab
+    /// Shown beside the list on iPad until a paper is picked.
+    var first: String?
+    @ViewBuilder let content: (Binding<String?>) -> Content
+    @State private var picked: String?
+    @Environment(BriefModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var width
+
+    var body: some View {
+        Group {
+            if width == .regular {
+                GeometryReader { geo in
+                    HStack(spacing: 0) {
+                        page.frame(width: min(440, geo.size.width * 0.44))
+                        Rectangle().fill(Ink.ink).frame(width: 3).ignoresSafeArea()
+                        Group {
+                            if let id = picked ?? first, let item = model.item(id) { PaperView(item: item).id(id) }
+                            else { Text("Pick a paper to read it here.").font(.text(16)).foregroundStyle(Ink.muted) }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            } else {
+                NavigationStack {
+                    page.toolbar(.hidden, for: .navigationBar)
+                        .navigationDestination(item: $picked) { id in
+                            if let item = model.item(id) { PaperView(item: item).navigationBarTitleDisplayMode(.inline) }
+                        }
+                }
+            }
+        }
+        .background(Ink.paper)
+        .onChange(of: picked) { if let picked { model.setRead(true, picked) } }
+        .onChange(of: model.requested, initial: true) {
+            guard tab == .today, let id = model.requested else { return }
+            model.requested = nil
+            if model.item(id) != nil { picked = id }
+        }
+    }
+
+    private var page: some View {
+        VStack(spacing: 0) {
+            HeaderBar()
+            content($picked)
+        }
+        .background(Ink.paper)
+    }
+}
+
+private struct HeaderBar: View {
+    @Environment(BriefModel.self) private var model
+    @State private var settings = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(AppInfo.name).font(.heading(20, .title3)).tracking(-0.6).textCase(.uppercase)
+                        .lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Ink.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(model.status).font(.text(13, .caption)).foregroundStyle(model.stale ? Ink.red : Ink.muted)
+                }
+                Spacer(minLength: 8)
+                Button { settings = true } label: {
+                    Image(systemName: "gearshape.fill").font(.system(size: 19)).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .foregroundStyle(Ink.ink).accessibilityLabel("Settings")
+            }
+            .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 4)
+            Rectangle().fill(Ink.ink).frame(height: 3)
+        }
+        .sheet(isPresented: $settings) { SettingsView() }
+    }
+}

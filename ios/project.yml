@@ -1,0 +1,81 @@
+name: DailyBrief
+options:
+  deploymentTarget: { iOS: "17.0" }
+  createIntermediateGroups: true
+configFiles: { Debug: Config/App.xcconfig, Release: Config/App.xcconfig }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  DailyBrief:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [Demo]
+      - Shared
+      - { path: Fonts, buildPhase: resources }
+      # Read only by debug builds, for tests and screenshots.
+      - { path: App/Demo/demo-feed.json, buildPhase: resources }
+    dependencies: [{ target: DailyBriefWidget }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        "EXCLUDED_SOURCE_FILE_NAMES[config=Release]": demo-feed.json
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleName: DailyBrief
+        CFBundleDisplayName: $(HOME_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        BriefName: $(APP_NAME)
+        FeedURL: $(FEED_URL)
+        PrivacyURL: $(PRIVACY_URL)
+        SupportURL: $(SUPPORT_URL)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.medical
+        UILaunchScreen: {}
+        UIAppFonts: &fonts [Archivo-Bold.ttf, Archivo-ExtraBold.ttf, InstrumentSans-Regular.ttf, InstrumentSans-SemiBold.ttf, InstrumentSans-Bold.ttf]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CFBundleURLTypes: [{ CFBundleURLName: $(APP_BUNDLE_ID), CFBundleURLSchemes: [dailybrief] }]
+  DailyBriefWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+      - { path: Fonts, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
+        SKIP_INSTALL: true
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: $(HOME_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        FeedURL: $(FEED_URL)
+        UIAppFonts: *fonts
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  DailyBriefTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests, { path: App/Demo/demo-feed.json, buildPhase: resources }]
+    dependencies: [{ target: DailyBrief }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: true, PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests } }
+  DailyBriefUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: DailyBrief }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: true, PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests } }
+schemes:
+  DailyBrief:
+    build: { targets: { DailyBrief: all } }
+    test: { targets: [DailyBriefTests, DailyBriefUITests] }
+    archive: { config: Release }
