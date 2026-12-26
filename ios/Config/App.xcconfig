@@ -15,7 +15,7 @@ CURRENT_PROJECT_VERSION = 1
 // "$()" keeps the slashes from starting a comment.
 FEED_URL = https:/$()/ct-surgery-briefing.vercel.app/api/app
 // Settings shows these links only once they are filled in.
-PRIVACY_URL =
-SUPPORT_URL =
+PRIVACY_URL = https:/$()/ct-surgery-briefing.vercel.app/privacy.html
+SUPPORT_URL = https:/$()/ct-surgery-briefing.vercel.app/support.html
 // The App Store page, known once the app is created there. Shared papers then carry it.
 STORE_URL =
