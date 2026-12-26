@@ -42,6 +42,12 @@ private struct ToastView: View {
     }
 }
 
+private struct ShownPaperKey: EnvironmentKey { static let defaultValue: String? = nil }
+extension EnvironmentValues {
+    /// The paper open beside the list on iPad, so its row can be marked.
+    var shownPaper: String? { get { self[ShownPaperKey.self] } set { self[ShownPaperKey.self] = newValue } }
+}
+
 /// One tab: a list that pushes the paper on iPhone, and shows it beside the list on iPad.
 struct Shell<Content: View>: View {
     let tab: Tab
@@ -58,7 +64,7 @@ struct Shell<Content: View>: View {
                 GeometryReader { geo in
                     HStack(spacing: 0) {
                         page.frame(width: min(440, geo.size.width * 0.44))
-                        Rectangle().fill(Ink.ink).frame(width: 3).ignoresSafeArea()
+                        Rectangle().fill(Ink.ink).frame(width: 3).ignoresSafeArea(edges: .bottom)
                         Group {
                             if let id = picked ?? first, let item = model.item(id) { PaperView(item: item).id(id) }
                             else { Text("Pick a paper to read it here.").font(.text(16)).foregroundStyle(Ink.muted) }
@@ -87,7 +93,7 @@ struct Shell<Content: View>: View {
     private var page: some View {
         VStack(spacing: 0) {
             HeaderBar()
-            content($picked)
+            content($picked).environment(\.shownPaper, width == .regular ? picked ?? first : nil)
         }
         .background(Ink.paper)
     }

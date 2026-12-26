@@ -212,6 +212,7 @@ struct PaperRow: View {
     @Binding var picked: String?
     var note = ""
     @Environment(BriefModel.self) private var model
+    @Environment(\.shownPaper) private var shownPaper
 
     init(item: Item, rank: Int? = nil, picked: Binding<String?>, note: String = "") {
         self.item = item; self.rank = rank; _picked = picked; self.note = note
@@ -234,15 +235,16 @@ struct PaperRow: View {
                         if !note.isEmpty { Text("Note: \(note)").font(.semi(14)).foregroundStyle(Ink.ink).lineLimit(2) }
                         HStack(spacing: 10) {
                             Text(item.journal).lineLimit(1)
-                            if saved { Label("Saved", systemImage: "bookmark.fill") }
-                            if read { Label("Read", systemImage: "checkmark") }
+                            if saved { mark("Saved", "bookmark.fill") }
+                            if read { mark("Read", "checkmark") }
                         }
-                        .font(.text(13, .caption)).foregroundStyle(Ink.muted).labelStyle(.titleAndIcon)
+                        .font(.text(13, .caption)).foregroundStyle(Ink.muted)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 15)
             }
+            .background { if shownPaper == item.id { Ink.line.opacity(0.35).padding(.horizontal, -16) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).plainRow()
@@ -256,6 +258,10 @@ struct PaperRow: View {
             Button(read ? "Not read" : "Read", systemImage: read ? "circle" : "checkmark") { model.setRead(!read, item.id) }.tint(Ink.muted)
         }
     }
+}
+
+private func mark(_ text: String, _ symbol: String) -> some View {
+    HStack(spacing: 4) { Image(systemName: symbol).imageScale(.small); Text(text) }
 }
 
 struct SquareButton: ButtonStyle {
