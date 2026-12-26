@@ -5,6 +5,12 @@ import XCTest
 final class ScreensTests: XCTestCase {
     private var app: XCUIApplication!
     override func setUp() async throws { continueAfterFailure = false }
+    /// Leaves nothing running: on a slow Mac, the next launch can fail to stop an app still in front.
+    override func tearDown() async throws {
+        XCUIDevice.shared.press(.home)
+        app?.terminate()
+        _ = app?.wait(for: .notRunning, timeout: 30)
+    }
 
     private func launch(_ extra: [String] = [], welcomed: Bool = true, look: String = "Light") {
         app = XCUIApplication()

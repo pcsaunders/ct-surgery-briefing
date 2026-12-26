@@ -32,6 +32,7 @@ struct WidgetFace: View {
                                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                                     Text("\(i + 1)").font(.heading(16)).foregroundStyle(Ink.red).frame(width: 14, alignment: .leading)
                                     Text(item.title).font(.semi(13)).foregroundStyle(Ink.ink).lineLimit(family == .systemLarge ? 2 : 1)
+                                        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                                 }
                             }
                         }
