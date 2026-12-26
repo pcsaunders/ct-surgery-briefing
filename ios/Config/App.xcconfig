@@ -1,0 +1,21 @@
+// Everything that depends on the App Store account or the final name lives here.
+// Seller shown on the App Store: comes from the Apple Developer account, not from code.
+
+// Set before the first TestFlight upload. The identifier cannot change after that.
+APP_BUNDLE_ID = com.cardiacdailybrief.app
+DEVELOPMENT_TEAM =
+
+// Working name. HOME_NAME is the short label under the icon.
+APP_NAME = Cardiac Surgery Daily Brief
+HOME_NAME = Daily Brief
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// "$()" keeps the slashes from starting a comment.
+FEED_URL = https:/$()/ct-surgery-briefing.vercel.app/api/app
+// Settings shows these links only once they are filled in.
+PRIVACY_URL =
+SUPPORT_URL =
+// The App Store page, known once the app is created there. Shared papers then carry it.
+STORE_URL =
