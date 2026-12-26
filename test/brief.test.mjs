@@ -163,7 +163,7 @@ test('a Save goes to the vault once the token is set, and a vault outage never l
   const fetchFn = async (url, o) => {
     if (!up) throw new Error('down');
     const body = JSON.parse(o.body); sent.push({ url, auth: o.headers.authorization, body });
-    return { ok: true, status: 200, json: async () => ({ results: body.papers.map((p) => ({ id: p.id, status: p.id === 'pm2' ? 'exists' : 'added' })) }) };
+    return { ok: true, status: 200, json: async () => ({ results: body.papers.map((p) => ({ id: p.id === 'pm2' ? 'my3other' : p.id, status: p.id === 'pm2' ? 'exists' : 'added' })) }) };
   };
   const store = memoryStore(), h = makeHandlers(() => store, { ...src(), vault: { fetchFn } });
   const hit = async (name, { method = 'POST', headers = {}, body = {} } = {}) => {

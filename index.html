@@ -231,7 +231,7 @@ document.addEventListener('click', async (e) => {
       const r = await call('/api/feedback', { id, action });
       if (action === 'save') {
         if (item && (r.vault === 'added' || r.vault === 'exists')) { item.in_vault = true; render(); }
-        toast({ added: 'Saved and added to the vault', exists: 'Saved. Already in the vault', deleted: 'Saved. Not re-added: it was removed from the vault', pending: 'Saved. The vault copy will follow' }[r.vault] || 'Saved');
+        toast({ added: 'Saved and added to the vault', exists: 'Saved. Already in the vault', deleted: 'Saved. Not re-added: it was removed from the vault', invalid: 'Saved. The vault could not take this one', pending: 'Saved. The vault copy will follow' }[r.vault] || 'Saved');
       }
     }
     catch (err) { local.set(id, before); render(); toast(`Not saved. ${err.message}`); }
