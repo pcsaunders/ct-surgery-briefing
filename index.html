@@ -165,10 +165,10 @@ const views = {
   today: () => { const alerts = inTopic(data.alerts), top = topic ? (data.topics[topic] || []).filter((p) => !alerts.some((a) => a.id === p.id)) : data.today; return `${alerts.length ? `<section aria-label="Alerts">${alerts.map((p) => opened.has(p.id) ? card(p, { alert: true }) : `<button class="mini" data-open="${esc(p.id)}" aria-expanded="false"><span class="reason">Alert · ${esc(p.alert)}</span><span class="t">${esc(p.title)}</span></button>`).join('')}</section>` : ''}
     <section class="ranked"><h2>${topic ? esc(label(topic)) : 'Today'}</h2><p class="lead">${topic ? 'Top-ranked papers of the last 14 days' : top.length ? `The ${top.length} top-ranked new papers` : ''}</p>${list(top, topic ? 'No papers in this topic in the last 14 days.' : 'No new paper ranked high enough today. The Week tab has the best of the last seven days.')}</section>`; },
   journals: () => {
-    const names = ['All', ...new Set(data.journals.map((j) => j.shelf))];
+    const names = ['All', 'Annals', 'JTCVS', 'EJCTS'];
     const items = inTopic(data.journals).filter((j) => shelf === 'All' || j.shelf === shelf);
     return `<h2>Journals</h2><p class="lead">Annals, JTCVS and EJCTS over the last 30 days, without thoracic or congenital papers</p>
-      <div class="chips">${names.map((n) => `<button class="btn" aria-pressed="${n === shelf}" data-shelf="${esc(n)}">${esc(n)}</button>`).join('')}</div>${list(items, 'Nothing new in the last 30 days.')}`;
+      <div class="chips">${names.map((n) => `<button class="btn" aria-pressed="${n === shelf}" data-shelf="${esc(n)}">${esc(n)}</button>`).join('')}</div>${list(items, shelf === 'All' || topic ? 'Nothing new in the last 30 days.' : `PubMed has not listed any new ${shelf} papers in the last 30 days.`)}`;
   },
   week: () => {
     const unread = data.saved.filter((p) => actionOf(p) === 'save');
