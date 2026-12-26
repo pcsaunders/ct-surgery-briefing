@@ -1,3 +1,5 @@
+import SwiftUI
+import WidgetKit
 import XCTest
 @testable import DailyBrief
 
@@ -98,5 +100,16 @@ final class BriefTests: XCTestCase {
 
     func testFontsAreInstalled() {
         for name in ["Archivo-Bold", "Archivo-ExtraBold", "InstrumentSans-Regular", "InstrumentSans-SemiBold", "InstrumentSans-Bold"] { XCTAssertNotNil(UIFont(name: name, size: 12), name) }
+    }
+
+    func testWidgetsDraw() throws {
+        let items = try model().today
+        for (family, name, size) in [(WidgetFamily.systemSmall, "small", CGSize(width: 170, height: 170)), (.systemMedium, "medium", CGSize(width: 364, height: 170)), (.systemLarge, "large", CGSize(width: 364, height: 382))] {
+            let face = WidgetFace(items: items, family: family).padding(16).frame(width: size.width, height: size.height).background(Ink.paper)
+            let renderer = ImageRenderer(content: face)
+            renderer.scale = 3
+            let png = try XCTUnwrap(renderer.uiImage?.pngData())
+            if let folder = ProcessInfo.processInfo.environment["SHOTS"] { try png.write(to: URL(filePath: folder).appending(path: "widget-\(name).png")) }
+        }
     }
 }

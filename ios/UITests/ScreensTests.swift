@@ -59,6 +59,20 @@ final class ScreensTests: XCTestCase {
         shot("8-settings")
     }
 
+    func testFridayReminderAsksThenTurnsOn() {
+        launch()
+        app.buttons["Settings"].firstMatch.tap()
+        let toggle = app.switches["Remind me to read on Fridays"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 20))
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 2) // a refused reminder switches itself back off
+        XCTAssertEqual(toggle.value as? String, "1")
+        shot("10-reminder")
+    }
+
     func testWelcomeThenDark() {
         launch(welcomed: false)
         XCTAssertTrue(app.buttons["Start reading"].waitForExistence(timeout: 20))

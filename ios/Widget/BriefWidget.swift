@@ -47,51 +47,8 @@ struct WidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        Group {
-            if let top = entry.items.first {
-                switch family {
-                case .accessoryRectangular:
-                    VStack(alignment: .leading) {
-                        Text("1 \(Topics.label(top.topic))").font(.headline)
-                        Text(top.title).font(.caption).lineLimit(2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                case .systemSmall:
-                    VStack(alignment: .leading, spacing: 4) {
-                        title
-                        Text(Topics.label(top.topic)).font(.label(10)).textCase(.uppercase).foregroundStyle(Ink.topic)
-                        Text(top.title).font(.strong(13)).foregroundStyle(Ink.ink).lineLimit(5)
-                        Spacer(minLength: 0)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                default:
-                    VStack(alignment: .leading, spacing: 7) {
-                        title
-                        ForEach(Array(entry.items.prefix(family == .systemLarge ? 6 : 3).enumerated()), id: \.element.id) { i, item in
-                            Link(destination: link(item)) {
-                                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                    Text("\(i + 1)").font(.heading(16)).foregroundStyle(Ink.red).frame(width: 14, alignment: .leading)
-                                    Text(item.title).font(.semi(13)).foregroundStyle(Ink.ink).lineLimit(family == .systemLarge ? 2 : 1)
-                                }
-                            }
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } else {
-                Text("Open the app to load today's papers.").font(.semi(13)).foregroundStyle(Ink.soft)
-            }
-        }
-        .containerBackground(Ink.paper, for: .widget)
-        .widgetURL(entry.items.first.map(link) ?? URL(string: "dailybrief://today"))
+        WidgetFace(items: entry.items, family: family)
+            .containerBackground(Ink.paper, for: .widget)
+            .widgetURL(entry.items.first.map(WidgetFace.link) ?? URL(string: "dailybrief://today"))
     }
-
-    private var title: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Today").font(.heading(17)).textCase(.uppercase).foregroundStyle(Ink.ink)
-            Rectangle().fill(Ink.ink).frame(height: 2)
-        }
-    }
-    private func link(_ item: Item) -> URL { URL(string: "dailybrief://paper/\(item.id)")! }
 }
