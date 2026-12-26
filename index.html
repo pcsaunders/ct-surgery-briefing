@@ -149,7 +149,7 @@ function card(p, { alert = false } = {}) {
     ${p.limits ? `<p class="lim">Limitation: ${esc(p.limits)}</p>` : ''}
     ${say ? `<p class="origin">${p.takeaway ? 'AI summary of the abstract' : recall ? 'FDA wording' : 'Conclusion from the abstract'}</p>` : ''}
     <div class="acts">
-      ${data?.owner && !news ? `<button class="btn" aria-pressed="${act === 'save'}" data-act="${act === 'save' ? 'null' : 'save'}" data-id="${esc(p.id)}">${act === 'save' ? 'Saved' : 'Save'}</button>
+      ${data?.owner && !news ? `<button class="btn" aria-pressed="${act === 'save'}" data-act="${act === 'save' ? 'null' : 'save'}" data-id="${esc(p.id)}">${act === 'save' ? (p.in_vault ? 'Saved · sent to vault' : 'Saved') : 'Save'}</button>
       ${act === 'save' || tab === 'search' ? '' : `<button class="btn" data-act="skip" data-id="${esc(p.id)}">Skip</button>`}` : ''}
       <a class="btn" href="${link(p.doi ? 'https://doi.org/' + p.doi : p.url)}" target="_blank" rel="noopener">${recall ? 'FDA notice' : news ? 'Read story' : 'Full paper'}</a>
     </div></article>`;
@@ -227,7 +227,13 @@ document.addEventListener('click', async (e) => {
     local.set(id, action);
     if (action === 'save' && item && !data.saved.some((p) => p.id === id)) data.saved.unshift(item);
     render();
-    try { await call('/api/feedback', { id, action }); if (action === 'save') toast('Saved'); }
+    try {
+      const r = await call('/api/feedback', { id, action });
+      if (action === 'save') {
+        if (item && (r.vault === 'added' || r.vault === 'exists')) { item.in_vault = true; render(); }
+        toast({ added: 'Saved and added to the vault', exists: 'Saved. Already in the vault', deleted: 'Saved. Not re-added: it was removed from the vault', invalid: 'Saved. The vault could not take this one', pending: 'Saved. The vault copy will follow' }[r.vault] || 'Saved');
+      }
+    }
     catch (err) { local.set(id, before); render(); toast(`Not saved. ${err.message}`); }
   }
 });
