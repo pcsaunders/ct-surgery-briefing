@@ -154,3 +154,51 @@ test('brief groups recent papers by topic for the topic filter', async () => {
   assert.deepEqual(Object.keys(b.topics), ['Coronary', 'Aortic']);
   assert.deepEqual(b.topics.Aortic.map((p) => p.id), ['pm1']);
 });
+
+test('a Save goes to the vault once the token is set, and a vault outage never loses the Save', async () => {
+  const env = { ...process.env };
+  Object.assign(process.env, { VERCEL_ENV: 'production', BRIEF_PASSCODE: 'long-enough-passcode', CRON_SECRET: 'c' });
+  delete process.env.BRIEF_VAULT_TOKEN;
+  const sent = []; let up = true;
+  const fetchFn = async (url, o) => {
+    if (!up) throw new Error('down');
+    const body = JSON.parse(o.body); sent.push({ url, auth: o.headers.authorization, body });
+    return { ok: true, status: 200, json: async () => ({ results: body.papers.map((p) => ({ id: p.id, status: p.id === 'pm2' ? 'exists' : 'added' })) }) };
+  };
+  const store = memoryStore(), h = makeHandlers(() => store, { ...src(), vault: { fetchFn } });
+  const hit = async (name, { method = 'POST', headers = {}, body = {} } = {}) => {
+    const out = { headers: {} };
+    const res = { setHeader: (k, v) => out.headers[k] = v, status: (c) => (out.code = c, res), json: (o) => (out.body = o, res) };
+    await h[name]({ method, headers: { 'content-type': 'application/json', ...headers }, body }, res);
+    return out;
+  };
+  await store.addItems([paper(1, { alert: 'Randomized trial', tags: ['LVAD'], volume: '12' }), paper(2), paper(3), { ...paper(4), id: 'fda_4', kind: 'recall' }]);
+  const cookie = (await hit('login', { body: { passcode: 'long-enough-passcode' } })).headers['Set-Cookie'].split(';')[0];
+  const save = (id, action = 'save') => hit('feedback', { headers: { cookie }, body: { id, action } });
+
+  assert.equal((await save('pm1')).body.vault, 'off');
+  assert.equal(sent.length, 0);
+
+  process.env.BRIEF_VAULT_TOKEN = 'tok';
+  assert.equal((await save('pm1')).body.vault, 'added');
+  const rec = sent[0].body.papers[0];
+  assert.equal(sent[0].auth, 'Bearer tok');
+  assert.deepEqual([rec.id, rec.pmid, rec.status, rec.priority, rec.verified, rec.readAt, rec.note, rec.year, rec.volume, rec.tags[0], rec.abstract],
+    ['pm1', '1', 'unread', 3, true, null, '', '2026', '12', 'lvad', 'LVAD text']);
+  assert.equal((await save('pm2')).body.vault, 'exists');
+  assert.equal((await save('pm3', 'skip')).body.vault, 'off');
+  assert.equal((await save('fda_4')).body.vault, 'off');
+  assert.equal(sent.length, 2);
+
+  up = false;
+  const r = await save('pm3');
+  assert.deepEqual([r.code, r.body.vault], [200, 'pending']);
+  assert.deepEqual(await store.pendingVault(), ['pm3']);
+  up = true;
+  const run = await runRefresh(store, 'manual', { ...src(), vault: { fetchFn } }, NOW);
+  assert.deepEqual([run.sources.vault.sent, (await store.pendingVault()).length], [1, 0]);
+  const brief = (await hit('brief', { method: 'GET', headers: { cookie } })).body;
+  assert.equal(brief.saved.filter((p) => p.in_vault).length, 3);
+  assert.ok(!JSON.stringify((await hit('brief', { method: 'GET' })).body).includes('"in_vault":true'));
+  process.env = env;
+});
