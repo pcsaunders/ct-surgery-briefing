@@ -36,3 +36,7 @@ Run `supabase/001_brief.sql` once. It adds three tables and leaves the old `feed
 ## Development
 
 `npm test` runs the tests. `npm run dev` serves the site at http://localhost:3000 with live PubMed data and no database.
+
+## iPhone and iPad app
+
+The app is in `ios/` and reads `/api/app`. Pull requests are built and tested on GitHub's Macs. Pushing to the `testflight` branch signs the app and sends it to Apple. That needs three GitHub Actions secrets from one App Store Connect team key with the Admin role: `APPLE_KEY` (the whole `.p8` file), `APPLE_KEY_ID` and `APPLE_ISSUER_ID`.

@@ -1,0 +1,43 @@
+name: Send to TestFlight
+# Runs only when someone with write access pushes to the testflight branch or starts it by hand.
+on:
+  push: { branches: [testflight] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: testflight }
+jobs:
+  upload:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Apple account
+        run: node scripts/apple.mjs
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build
+        run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" "$GITHUB_RUN_NUMBER"
+      - name: Sign and upload
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+        run: |
+          key="$RUNNER_TEMP/apple.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$APPLE_KEY" > "$key")
+          options="$RUNNER_TEMP/export.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$APPLE_TEAM" "$options"
+          plutil -insert manageAppVersionAndBuildNumber -bool false "$options"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$options" -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$(echo $APPLE_KEY_ID)" -authenticationKeyIssuerID "$(echo $APPLE_ISSUER_ID)"
