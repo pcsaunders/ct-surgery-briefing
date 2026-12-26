@@ -35,6 +35,7 @@ targets:
         FeedURL: $(FEED_URL)
         PrivacyURL: $(PRIVACY_URL)
         SupportURL: $(SUPPORT_URL)
+        StoreURL: $(STORE_URL)
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.medical
         UILaunchScreen: {}

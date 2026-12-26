@@ -17,3 +17,5 @@ FEED_URL = https:/$()/ct-surgery-briefing.vercel.app/api/app
 // Settings shows these links only once they are filled in.
 PRIVACY_URL =
 SUPPORT_URL =
+// The App Store page, known once the app is created there. Shared papers then carry it.
+STORE_URL =

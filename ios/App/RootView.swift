@@ -1,8 +1,11 @@
+import StoreKit
 import SwiftUI
 
 struct RootView: View {
     @Environment(BriefModel.self) private var model
     @AppStorage("welcomed") private var welcomed = false
+    @AppStorage("askedForRating") private var askedForRating = false
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         @Bindable var model = model
@@ -14,8 +17,21 @@ struct RootView: View {
             SavedView().tabItem { Label("Saved", systemImage: "bookmark") }.tag(Tab.saved)
         }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, 64) }
+        .onChange(of: model.saved.count) { _, count in
+            guard Self.shouldAskForRating(saved: count, asked: askedForRating) else { return }
+            askedForRating = true
+            Task {
+                try? await Task.sleep(for: .seconds(2)) // let the save finish on screen first
+                requestReview()
+            }
+        }
         .sheet(isPresented: .constant(!welcomed)) { WelcomeView { welcomed = true }.interactiveDismissDisabled() }
     }
+}
+
+extension RootView {
+    /// Once, and only from someone who has found several papers worth keeping.
+    static func shouldAskForRating(saved: Int, asked: Bool) -> Bool { !asked && saved >= 5 }
 }
 
 private struct ToastView: View {

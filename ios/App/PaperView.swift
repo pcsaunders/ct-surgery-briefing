@@ -38,7 +38,7 @@ struct PaperView: View {
                     if let url = item.fullTextURL { Link(item.isRecall ? "FDA notice" : "Full paper", destination: url).buttonStyle(SquareButton()) }
                     if !item.isRecall, item.doi != nil, let url = item.sourceURL { Link("PubMed", destination: url).buttonStyle(SquareButton()) }
                     if let url = item.fullTextURL {
-                        ShareLink(item: url, subject: Text(item.title), message: Text("\(item.title) \(item.sourceLine)")) { Text("Share") }.buttonStyle(SquareButton())
+                        ShareLink(item: url, subject: Text(item.title), message: Text(Self.shareText(item, store: AppInfo.link("StoreURL")))) { Text("Share") }.buttonStyle(SquareButton())
                     }
                 }
                 .padding(.vertical, 18)
@@ -65,6 +65,11 @@ struct PaperView: View {
             ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { writing = false } }
         }
         .onAppear { note = model.note(item.id) }
+    }
+
+    static func shareText(_ item: Item, store: URL?) -> String {
+        let paper = "\(item.title) \(item.sourceLine)"
+        return store.map { "\(paper)\n\nFrom \(AppInfo.name): \($0.absoluteString)" } ?? paper
     }
 
     private var notes: some View {

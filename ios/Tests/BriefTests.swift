@@ -102,6 +102,18 @@ final class BriefTests: XCTestCase {
         for name in ["Archivo-Bold", "Archivo-ExtraBold", "InstrumentSans-Regular", "InstrumentSans-SemiBold", "InstrumentSans-Bold"] { XCTAssertNotNil(UIFont(name: name, size: 12), name) }
     }
 
+    func testSharedPapersCarryTheAppLinkOnceItExists() throws {
+        let item = try XCTUnwrap(try model().today.first), store = URL(string: "https://apps.apple.com/app/id1")
+        XCTAssertTrue(PaperView.shareText(item, store: store).hasSuffix("https://apps.apple.com/app/id1"))
+        XCTAssertFalse(PaperView.shareText(item, store: nil).contains("http"))
+    }
+
+    func testRatingIsAskedOnceAfterSeveralSaves() {
+        XCTAssertFalse(RootView.shouldAskForRating(saved: 4, asked: false))
+        XCTAssertTrue(RootView.shouldAskForRating(saved: 5, asked: false))
+        XCTAssertFalse(RootView.shouldAskForRating(saved: 9, asked: true))
+    }
+
     func testWidgetsDraw() throws {
         let items = try model().today
         for (family, name, size) in [(WidgetFamily.systemSmall, "small", CGSize(width: 170, height: 170)), (.systemMedium, "medium", CGSize(width: 364, height: 170)), (.systemLarge, "large", CGSize(width: 364, height: 382))] {
