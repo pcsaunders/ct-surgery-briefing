@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { baseScore, classifyDesign, classifyTopic, finalScore, isExcluded, learn, pickToday, ruleAlert } from '../lib/rank.mjs';
 import { parsePubmedXml } from '../lib/pubmed.mjs';
-import { parseRecalls } from '../lib/fda.mjs';
+import { fetchRecalls, parseRecalls } from '../lib/fda.mjs';
 import { parseNews } from '../lib/news.mjs';
 import { assess } from '../lib/ai.mjs';
 import { runRefresh } from '../lib/refresh.mjs';
@@ -79,6 +79,21 @@ test('news keeps known outlets, on-topic headlines and recent stories only', () 
   assert.deepEqual(out.map((n) => n.title), ['TAVR at 10 years']);
 });
 
+test('a recall lists every device in it, including ones the search did not match, and stays current', async () => {
+  const row = (product_description, classification = 'Class I') => ({ classification, event_id: '99778', product_description, reason_for_recall: 'Fault', report_date: '20261104', recalling_firm: 'Abiomed' });
+  const found = [row('Automated Impella Controller, Packaged. Primary user control')];
+  const all = [...found, row('Impella Optical Controller, Packaged. Primary'), row('Impella Optical Controller, Packaged. Other lot'), row('Generic Name: TREO\u00c2\u00bf  Generic Name: TREO System  Software Version: N/A', 'Class II')];
+  const asked = [];
+  const [r] = await fetchRecalls({ get: async (q) => { asked.push(q); return asked.length === 1 ? found : all; } });
+  assert.match(asked[1], /^event_id:\(99778\)$/);
+  assert.equal(r.title, 'Class I recall, 3 devices: Automated Impella Controller, Impella Optical Controller, TREO (Class II)');
+  assert.equal(r.conclusion, 'Devices: Automated Impella Controller; Impella Optical Controller; TREO (Class II).\n\nReason: Fault');
+  const store = memoryStore();
+  assert.equal(await store.putRecalls(parseRecalls({ results: found })), 1);
+  assert.equal(await store.putRecalls([r]), 0);
+  assert.equal(store.items.get('fda_99778').title, r.title);
+});
+
 test('a recall is named after the product, not the FDA field label', () => {
   const [r] = parseRecalls({ results: [{ classification: 'Class II', event_id: '1', product_description: 'Generic Name: Thoracic Stent Graft. Model 1', reason_for_recall: 'x', report_date: '20261216' }] });
   assert.equal(r.title, 'Class II recall: Thoracic Stent Graft');
@@ -109,6 +124,14 @@ test('after an outage it looks back over the gap', async () => {
   await store.addRun({ ok: true, started_at: '2026-12-15T12:00:00Z', finished_at: '2026-12-15T12:01:00Z' });
   await runRefresh(store, 'test', src({ papers: async (d) => { asked = d; return []; } }), NOW);
   assert.equal(asked, 12);
+});
+
+test('AI cannot raise an alert without an abstract or on mostly nonrandomized evidence', async () => {
+  const say = (id, design, mostly_randomized) => ({ id, takeaway: 't', limits: '', why: 'w', n: '', topic: 'Coronary', design, tags: [], score: 90, mostly_randomized, practice_changing: true, in_scope: true });
+  const old = 'Could change practice';
+  const r = await assess([paper(1, { abstract: null, alert: old }), paper(2, { alert: old }), paper(3), paper(4)],
+    async () => [say('pm1', 'Guideline', false), say('pm2', 'Meta-analysis', false), say('pm3', 'Meta-analysis', true), say('pm4', 'RCT', true)], true);
+  assert.deepEqual(r.updates.map((u) => u.alert), [null, null, old, old]);
 });
 
 test('AI answers for unknown papers are ignored, and only strong designs can raise alerts', async () => {
