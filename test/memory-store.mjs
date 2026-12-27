@@ -4,6 +4,7 @@ export function memoryStore() {
   return {
     items, runs,
     async addItems(list) { let n = 0; for (const i of list) if (!items.has(i.id)) { items.set(i.id, { first_seen: new Date().toISOString(), ai_at: null, ai_score: null, ...i }); n++; } return n; },
+    async putRecalls(list) { let n = 0; for (const i of list) { if (!items.has(i.id)) n++; items.set(i.id, { first_seen: new Date().toISOString(), ...items.get(i.id), ...i }); } return n; },
     async updateItem({ id, ...rest }) { Object.assign(items.get(id), rest); },
     async listItems(since) { return [...items.values()].filter((i) => i.entered >= since).map(({ abstract, ...i }) => i); },
     async itemsById(ids) { return ids.map((i) => items.get(i)).filter(Boolean); },
