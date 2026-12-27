@@ -19,7 +19,15 @@ jobs:
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
   upload:
     needs: account
-    runs-on: macos-15
+    # GitHub often runs out of Macs, so ask for three kinds. Each has its own build number, and any one that gets through is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-15-intel, slot: 1 }
+          - { mac: macos-15, slot: 2 }
+          - { mac: macos-26, slot: 3 }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
     defaults: { run: { working-directory: ios } }
@@ -33,7 +41,7 @@ jobs:
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
       - run: brew install xcodegen && xcodegen generate
       - name: Build
-        run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" "$GITHUB_RUN_NUMBER"
+        run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" "$((GITHUB_RUN_NUMBER * 10 + ${{ matrix.slot }}))"
       - name: Sign and upload
         env:
           APPLE_KEY: ${{ secrets.APPLE_KEY }}
