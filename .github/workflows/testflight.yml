@@ -6,7 +6,19 @@ on:
 permissions: { contents: read }
 concurrency: { group: testflight }
 jobs:
+  # A quick look at the key and app record first, so a mistake there does not wait for a Mac.
+  account:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ios/scripts/apple.mjs
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
   upload:
+    needs: account
     runs-on: macos-15
     timeout-minutes: 45
     env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
