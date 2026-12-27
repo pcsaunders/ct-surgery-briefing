@@ -551,7 +551,7 @@
   {
    "id": "fda_99778",
    "kind": "recall",
-   "title": "Class I recall: Automated Impella Controller, Packaged",
+   "title": "Class I recall, 3 devices: Automated Impella Controller, Impella Connect Optical AIC, Impella Optical Controller",
    "authors": [],
    "journal": "Abiomed, Inc.",
    "shelf": null,
@@ -564,7 +564,7 @@
    "summary": null,
    "limits": null,
    "alert": "FDA Class I recall, the most serious type",
-   "notice": "Retrospective review of servicing records identified AIC units requiring various hardware, firmware, and/or software update(s): 1. RFID firmware issue that may result in failure of the AIC to recognize the purge cassette during case setup or cassette change. This issue may result in delay in procedure or therapy. 2. Potential for the rotary push button (RPB) sticking and unreliable actuation impacting operator…",
+   "notice": "Devices: Automated Impella Controller; Impella Connect Optical AIC; Impella Optical Controller.\n\nReason: Retrospective review of servicing records identified AIC units requiring various hardware, firmware, and/or software update(s): 1. RFID firmware issue that may result in failure of the AIC to recognize the purge cassette during case setup or cassette change. This issue may result in delay in procedure or therapy. 2. Potential for the rotary push button (RPB) sticking and unreliable actuation impacting operator…",
    "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?start_search=1&event_id=99778",
    "doi": null,
    "score": 90

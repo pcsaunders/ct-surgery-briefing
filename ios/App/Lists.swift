@@ -192,11 +192,12 @@ struct AlertRow: View {
                 Rectangle().fill(Ink.red).frame(width: 4)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.alertLine).font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
-                    Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(item.isRecall ? 3 : 2).multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 Spacer(minLength: 0)
             }
+            .fixedSize(horizontal: false, vertical: true) // or the list squeezes long titles to one line
             .background(Ink.redBack).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityElement(children: .combine)
