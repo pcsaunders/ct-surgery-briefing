@@ -34,6 +34,13 @@ final class ScreensTests: XCTestCase {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
         shot("1-today")
+        let alerts = app.buttons["all-alerts"]
+        XCTAssertEqual(alerts.label, "All 4 alerts")
+        alerts.tap()
+        XCTAssertEqual(alerts.label, "Show fewer alerts")
+        shot("12-all-alerts")
+        alerts.tap()
+        XCTAssertEqual(alerts.label, "All 4 alerts")
         papers.firstMatch.tap()
         let save = app.buttons["save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))

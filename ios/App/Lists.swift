@@ -2,6 +2,8 @@ import SwiftUI
 
 struct TodayView: View {
     @Environment(BriefModel.self) private var model
+    @State private var allAlerts = false
+    private static let alertsShown = 2
 
     var body: some View {
         let alerts = model.alerts, today = model.today
@@ -11,8 +13,12 @@ struct TodayView: View {
                     LoadingRow()
                 } else {
                     if !alerts.isEmpty {
-                        VStack(spacing: 8) {
-                            ForEach(alerts) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(allAlerts ? alerts : Array(alerts.prefix(Self.alertsShown))) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
+                            if alerts.count > Self.alertsShown {
+                                Button(allAlerts ? "Show fewer alerts" : "All \(alerts.count) alerts") { allAlerts.toggle() }
+                                    .buttonStyle(SquareButton()).accessibilityIdentifier("all-alerts")
+                            }
                         }
                         .plainRow().padding(.top, 14)
                     }
@@ -186,7 +192,7 @@ struct AlertRow: View {
                 Rectangle().fill(Ink.red).frame(width: 4)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Alert · \(item.alert ?? "")").font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
-                    Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(1)
+                    Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 Spacer(minLength: 0)

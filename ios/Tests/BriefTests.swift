@@ -68,7 +68,9 @@ final class BriefTests: XCTestCase {
         let m = try model()
         XCTAssertEqual(m.recalls.count, 2)
         XCTAssertTrue(m.recalls.allSatisfy { $0.notice != nil })
-        XCTAssertTrue(m.alerts.contains { $0.isRecall })
+        XCTAssertEqual(m.alerts.map(\.isRecall), [true, false, false, false], "The recall leads, although it is the oldest")
+        let scores = m.alerts.dropFirst().map(\.score)
+        XCTAssertEqual(scores, scores.sorted(by: >))
         XCTAssertFalse(m.today.contains { p in m.alerts.contains { $0.id == p.id } })
     }
 
