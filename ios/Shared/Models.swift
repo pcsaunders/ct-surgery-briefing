@@ -28,6 +28,9 @@ struct Item: Codable, Identifiable, Hashable {
     var fullTextURL: URL? { doi.flatMap { Self.web("https://doi.org/\($0)") } ?? sourceURL }
     var sourceURL: URL? { Self.web(url) }
 
+    /// Names AI as the source when AI, not a fixed rule or the FDA, raised the alert.
+    var alertLine: String { alert.map { "\($0 == "Could change practice" ? "AI alert" : "Alert") · \($0)" } ?? "" }
+
     var designLabel: String? { design == "Other" ? nil : design }
 
     var sourceLine: String {

@@ -73,9 +73,10 @@ struct SettingsView: View {
                     }
                 }
                 group("How it works") {
-                    Text("Ranking: papers score higher for stronger study designs, leading journals and core cardiac surgery topics, and newer papers rise. The topics you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Ranking: for a paper with a summary, AI scores the abstract, and that score is about two thirds of its rank. Study design, journal and topic make up the rest. Papers without a summary are ranked on those alone. AI also sorts summarized papers by topic and study type. Newer papers rise. The topics you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Alerts: AI picks the papers marked \u{201C}Could change practice\u{201D} from guidelines, randomized trials and meta-analyses. Fixed rules add other alerts, including every FDA Class I recall listed here. No person checks them first.")
                     Text("Summaries: AI reads the abstract, never the full paper, and writes the summary, the main limitation and why it may matter. No person checks each one. Every paper links to its source.")
-                    Text("Recalls: device recalls from the FDA, shown in the FDA's own wording.")
+                    Text("Recalls: device recalls from the FDA, shown in the FDA's own wording and shortened when long. The FDA notice has every model and lot number.")
                 }
                 .font(.text(15))
                 group("About") {

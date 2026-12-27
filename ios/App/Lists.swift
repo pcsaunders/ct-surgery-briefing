@@ -191,7 +191,7 @@ struct AlertRow: View {
             HStack(spacing: 0) {
                 Rectangle().fill(Ink.red).frame(width: 4)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Alert · \(item.alert ?? "")").font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
+                    Text(item.alertLine).font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
                     Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9)
@@ -237,7 +237,11 @@ struct PaperRow: View {
                     VStack(alignment: .leading, spacing: 5) {
                         MetaLine(item: item).lineLimit(1)
                         Text(item.title).font(.strong(18)).foregroundStyle(read ? Ink.muted : Ink.ink).lineSpacing(1)
-                        if let line = item.why ?? item.notice { Text(line).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3) }
+                        if let why = item.why {
+                            (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(why)).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3)
+                        } else if let notice = item.notice {
+                            Text(notice).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3)
+                        }
                         if !note.isEmpty { Text("Note: \(note)").font(.semi(14)).foregroundStyle(Ink.ink).lineLimit(2) }
                         HStack(spacing: 10) {
                             Text(item.journal).lineLimit(1)

@@ -69,6 +69,8 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(m.recalls.count, 2)
         XCTAssertTrue(m.recalls.allSatisfy { $0.notice != nil })
         XCTAssertEqual(m.alerts.map(\.isRecall), [true, false, false, false], "The recall leads, although it is the oldest")
+        XCTAssertEqual(m.alerts[0].alertLine, "Alert · FDA Class I recall, the most serious type")
+        XCTAssertEqual(m.alerts[1].alertLine, "AI alert · Could change practice")
         let scores = m.alerts.dropFirst().map(\.score)
         XCTAssertEqual(scores, scores.sorted(by: >))
         XCTAssertFalse(m.today.contains { p in m.alerts.contains { $0.id == p.id } })

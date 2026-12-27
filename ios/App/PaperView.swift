@@ -13,8 +13,8 @@ struct PaperView: View {
         let saved = model.library.action(item.id) == .save
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let alert = item.alert {
-                    Text(alert).font(.heading(13, .caption)).tracking(0.7).textCase(.uppercase).foregroundStyle(Ink.red)
+                if item.alert != nil {
+                    Text(item.alertLine).font(.heading(13, .caption)).tracking(0.7).textCase(.uppercase).foregroundStyle(Ink.red)
                         .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Ink.redBack).overlay(alignment: .top) { Rectangle().fill(Ink.red).frame(height: 3) }
                         .padding(.bottom, 16)
@@ -46,7 +46,10 @@ struct PaperView: View {
                 if let why = item.why { Section("Why it matters", why, strong: true) }
                 if let summary = item.summary { Section("Summary", summary) }
                 if let limits = item.limits { Section("Limitation", limits) }
-                if let notice = item.notice { Section("FDA wording", notice) }
+                if let notice = item.notice {
+                    Section("FDA wording", notice)
+                    Text("This may be an excerpt. The FDA notice has every device, model and lot number.").font(.text(13, .caption)).foregroundStyle(Ink.muted).padding(.top, 14)
+                }
                 if !item.isRecall {
                     Text(item.summary == nil ? "No summary for this paper yet. The abstract is on PubMed." : "Written by AI from the abstract only, not the full paper. Check the source before acting on it.")
                         .font(.text(13, .caption)).foregroundStyle(Ink.muted).padding(.top, 14)
