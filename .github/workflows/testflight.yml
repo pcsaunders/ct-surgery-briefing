@@ -39,7 +39,13 @@ jobs:
           APPLE_KEY: ${{ secrets.APPLE_KEY }}
           APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
-      - run: brew install xcodegen && xcodegen generate
+      - name: Create the Xcode project
+        # Homebrew has no ready-made copy for Intel Macs and spends a long time building one.
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build
         run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" "$((GITHUB_RUN_NUMBER * 10 + ${{ matrix.slot }}))"
       - name: Sign and upload
