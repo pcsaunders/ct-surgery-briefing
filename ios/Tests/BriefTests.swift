@@ -108,17 +108,32 @@ final class BriefTests: XCTestCase {
 
     func testSharedPapersCarryTheAppLinkOnceItExists() throws {
         let item = try XCTUnwrap(try model().today.first), store = URL(string: "https://apps.apple.com/app/id1")
-        XCTAssertTrue(PaperView.shareText(item, store: store).hasSuffix("https://apps.apple.com/app/id1"))
-        XCTAssertTrue(PaperView.shareText(item, store: nil).hasSuffix("Sent from \(AppInfo.name)"))
+        XCTAssertTrue(SharedText.text(item, store: store).hasSuffix("https://apps.apple.com/app/id1"))
+        XCTAssertTrue(SharedText.text(item, store: nil).hasSuffix("via \(AppInfo.name)"))
     }
 
     func testSharedTextHasTheTakeawayAndThePaperLink() throws {
         let items = try feed().items
-        let paper = try XCTUnwrap(items.first { !$0.isRecall && $0.why != nil }), text = PaperView.shareText(paper, store: nil)
-        for part in [paper.title, paper.why!, "AI summary of the abstract.", try XCTUnwrap(paper.fullTextURL).absoluteString] { XCTAssertTrue(text.contains(part), part) }
-        let recall = try XCTUnwrap(items.first(where: \.isRecall)), notice = PaperView.shareText(recall, store: nil)
+        let paper = try XCTUnwrap(items.first { !$0.isRecall && $0.summary != nil }), text = SharedText.text(paper, store: nil)
+        for part in [SharedText.short(paper.summary!) + " (AI summary)", paper.journal, try XCTUnwrap(paper.fullTextURL).absoluteString] { XCTAssertTrue(text.contains(part), part) }
+        let recall = try XCTUnwrap(items.first(where: \.isRecall)), notice = SharedText.text(recall, store: nil)
         XCTAssertFalse(notice.contains("AI summary"))
         XCTAssertTrue(notice.contains(try XCTUnwrap(recall.fullTextURL).absoluteString))
+    }
+
+    func testSharedTakeawayDropsOnlyStatisticsThatAreSafeToDrop() {
+        XCTAssertEqual(SharedText.short("Therapy reduced graft occlusion (RR 0.67, 95% CI 0.54-0.84) but increased major bleeding (4.7% vs 2.1%; RR 1.60, 95% CI, 1.19–2.15) without fewer deaths."),
+                       "Therapy reduced graft occlusion but increased major bleeding without fewer deaths.")
+        for kept in ["Mortality was 62.5% versus 46.0% (HR 1.65, 95% CI 0.93-2.92).", "Success was 85.2% versus 94.4% (p = 0.63).", "The change was small (SMD -0.12, 95% CI -0.38 to 0.15).",
+                     "Bleeding fell (RR 0.50) in patients under 70 (HR 0.98, 95% CI 0.80-1.20).", "HALT occurred in 7 of 30 patients (23%).", "Renal perfusion pressure (MAP minus CVP) tracked with AKI (OR 1.40).",
+                     "Risk rose with age (OR 1.24 per 10-point increase)."] { XCTAssertEqual(SharedText.short(kept), kept) }
+    }
+
+    func testAPaperWithoutATakeawaySharesItsTitle() throws {
+        var paper = try XCTUnwrap(try feed().items.first { !$0.isRecall })
+        paper.summary = nil
+        XCTAssertTrue(SharedText.text(paper, store: nil).hasPrefix(paper.title + "\n\n" + paper.journal))
+        XCTAssertFalse(SharedText.text(paper, store: nil).contains("AI summary"))
     }
 
     func testRatingIsAskedOnceAfterSeveralSaves() {
