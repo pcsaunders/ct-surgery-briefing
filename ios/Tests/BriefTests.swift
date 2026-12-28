@@ -115,6 +115,7 @@ final class BriefTests: XCTestCase {
     func testSharedTextHasTheTakeawayAndThePaperLink() throws {
         let items = try feed().items
         let paper = try XCTUnwrap(items.first { !$0.isRecall && $0.summary != nil }), text = SharedText.text(paper, store: nil)
+        XCTAssertTrue(text.hasPrefix(paper.title))
         for part in [SharedText.short(paper.summary!) + " (AI summary)", paper.journal, try XCTUnwrap(paper.fullTextURL).absoluteString] { XCTAssertTrue(text.contains(part), part) }
         let recall = try XCTUnwrap(items.first(where: \.isRecall)), notice = SharedText.text(recall, store: nil)
         XCTAssertFalse(notice.contains("AI summary"))
@@ -129,7 +130,7 @@ final class BriefTests: XCTestCase {
                      "Risk rose with age (OR 1.24 per 10-point increase)."] { XCTAssertEqual(SharedText.short(kept), kept) }
     }
 
-    func testAPaperWithoutATakeawaySharesItsTitle() throws {
+    func testAPaperWithoutATakeawaySharesTheRest() throws {
         var paper = try XCTUnwrap(try feed().items.first { !$0.isRecall })
         paper.summary = nil
         XCTAssertTrue(SharedText.text(paper, store: nil).hasPrefix(paper.title + "\n\n" + paper.journal))

@@ -6,7 +6,7 @@ enum SharedText {
         let takeaway = item.isRecall ? nil : item.summary.map { "\(short($0)) (AI summary)" }
         let journal = [item.journal, item.published.flatMap(Day.month)].compactMap { $0 }.joined(separator: ", ")
         let from = "via \(AppInfo.name)" + (store.map { "\n\($0.absoluteString)" } ?? "")
-        return [takeaway ?? item.title, journal, item.fullTextURL?.absoluteString, from].compactMap { $0 }.joined(separator: "\n\n")
+        return [item.title, takeaway, journal, item.fullTextURL?.absoluteString, from].compactMap { $0 }.joined(separator: "\n\n")
     }
 
     /// Drops statistics in parentheses. Returns the text unchanged if any parentheses hold something else, or a result that
