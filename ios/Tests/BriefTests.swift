@@ -125,6 +125,8 @@ final class BriefTests: XCTestCase {
     func testSharedTakeawayDropsOnlyStatisticsThatAreSafeToDrop() {
         XCTAssertEqual(SharedText.short("Therapy reduced graft occlusion (RR 0.67, 95% CI 0.54-0.84) but increased major bleeding (4.7% vs 2.1%; RR 1.60, 95% CI, 1.19–2.15) without fewer deaths."),
                        "Therapy reduced graft occlusion but increased major bleeding without fewer deaths.")
+        XCTAssertEqual(SharedText.short("Prophylactic LAAO was associated with fewer thromboembolic events after isolated mitral repair (6.2% vs 8.8%, aSDHR 0.78, 95% CI 0.65-0.94), but not after CABG (aSDHR 1.04) or AVR (aSDHR 0.83, 95% CI 0.69-1.00), with similar survival."),
+                       "Prophylactic LAAO was associated with fewer thromboembolic events after isolated mitral repair, but not after CABG or AVR, with similar survival.")
         for kept in ["Mortality was 62.5% versus 46.0% (HR 1.65, 95% CI 0.93-2.92).", "Success was 85.2% versus 94.4% (p = 0.63).", "The change was small (SMD -0.12, 95% CI -0.38 to 0.15).",
                      "Bleeding fell (RR 0.50) in patients under 70 (HR 0.98, 95% CI 0.80-1.20).", "HALT occurred in 7 of 30 patients (23%).", "Renal perfusion pressure (MAP minus CVP) tracked with AKI (OR 1.40).",
                      "Risk rose with age (OR 1.24 per 10-point increase)."] { XCTAssertEqual(SharedText.short(kept), kept) }
@@ -132,6 +134,8 @@ final class BriefTests: XCTestCase {
 
     func testAPaperWithoutATakeawaySharesTheRest() throws {
         var paper = try XCTUnwrap(try feed().items.first { !$0.isRecall })
+        paper.title = "A title"; paper.journal = "Ann Thorac Surg"; paper.published = "2026-12-03"; paper.doi = "10.1016/j.x"; paper.summary = "It worked."
+        XCTAssertEqual(SharedText.text(paper, store: nil), "A title\n\nIt worked. (AI summary)\n\nAnn Thorac Surg, Dec 2026\nhttps://doi.org/10.1016/j.x\n\nvia \(AppInfo.name)")
         paper.summary = nil
         XCTAssertTrue(SharedText.text(paper, store: nil).hasPrefix(paper.title + "\n\n" + paper.journal))
         XCTAssertFalse(SharedText.text(paper, store: nil).contains("AI summary"))
