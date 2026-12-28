@@ -1,5 +1,12 @@
 import Foundation
 
+struct Question: Codable, Hashable {
+    var question: String
+    var options: [String]
+    var answer: Int
+    var explain: String
+}
+
 struct Item: Codable, Identifiable, Hashable {
     var id: String
     var kind: String
@@ -15,6 +22,7 @@ struct Item: Codable, Identifiable, Hashable {
     var why: String?
     var summary: String?
     var limits: String?
+    var quiz: [Question]?
     var alert: String?
     var notice: String?
     var url: String

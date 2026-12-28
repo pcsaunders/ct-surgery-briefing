@@ -54,6 +54,7 @@ struct PaperView: View {
                     Text(item.summary == nil ? "No summary for this paper yet. The abstract is on PubMed." : "Written by AI from the abstract only, not the full paper. Check the source before acting on it.")
                         .font(.text(13, .caption)).foregroundStyle(Ink.muted).padding(.top, 14)
                 }
+                if let quiz = item.quiz, !quiz.isEmpty { QuizView(item: item, quiz: quiz).id(item.id).padding(.top, 28) }
                 if item.summary != nil, let url = AppInfo.link("SupportURL") {
                     Link("Report a mistake", destination: url).buttonStyle(SquareButton()).padding(.top, 14)
                 }

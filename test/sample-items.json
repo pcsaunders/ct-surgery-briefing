@@ -34,7 +34,29 @@
   ],
   "alert": null,
   "ai_at": "2026-12-25 23:01:51.627+00",
-  "url": "https://pubmed.ncbi.nlm.nih.gov/43240679/"
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43240679/",
+  "quiz": [
+   {
+    "question": "What was ongoing anticoagulation associated with after mitral surgery and AF ablation?",
+    "options": [
+     "Less thromboembolism",
+     "More major hemorrhage",
+     "Higher all-cause mortality"
+    ],
+    "answer": 1,
+    "explain": "Major hemorrhage rates were higher during periods on anticoagulation than off it."
+   },
+   {
+    "question": "Why do the authors caution against reading these results as treatment effects?",
+    "options": [
+     "Mechanical valve patients were included",
+     "Follow-up was under one year",
+     "Clinical selection and residual confounding"
+    ],
+    "answer": 2,
+    "explain": "The associations are observational and may reflect who was kept on anticoagulation."
+   }
+  ]
  },
  {
   "id": "pm43236706",
@@ -182,7 +204,29 @@
   ],
   "alert": null,
   "ai_at": "2026-12-25 23:01:51.627+00",
-  "url": "https://pubmed.ncbi.nlm.nih.gov/43236748/"
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43236748/",
+  "quiz": [
+   {
+    "question": "How was approval for DCD hearts at listing associated with waitlist outcomes?",
+    "options": [
+     "More transplants, but more waitlist deaths or delisting",
+     "No clear difference in either outcome",
+     "More transplants and fewer waitlist deaths or delistings"
+    ],
+    "answer": 2,
+    "explain": "DCD approval was associated with more transplants within a year and fewer deaths or delistings on the waitlist."
+   },
+   {
+    "question": "What did center-level DCD approval look like in 2023-2024?",
+    "options": [
+     "Sharply split between low and high users",
+     "Evenly spread across centers",
+     "Uniformly high at nearly every center"
+    ],
+    "answer": 0,
+    "explain": "Use was sharply bimodal: 21 centers approved no candidates and 9 approved all of them."
+   }
+  ]
  },
  {
   "id": "pm43216786",
@@ -219,7 +263,19 @@
   ],
   "alert": null,
   "ai_at": "2026-12-25 23:01:51.627+00",
-  "url": "https://pubmed.ncbi.nlm.nih.gov/43216786/"
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43216786/",
+  "quiz": [
+   {
+    "question": "In which preservation group did ex vivo perfusion lower the hazard of death?",
+    "options": [
+     "6 hours or longer",
+     "4 hours or less",
+     "Every group equally"
+    ],
+    "answer": 0,
+    "explain": "With 6 hours or more of preservation, ex vivo perfusion was associated with a 44% lower hazard of death."
+   }
+  ]
  },
  {
   "id": "pm43218215",

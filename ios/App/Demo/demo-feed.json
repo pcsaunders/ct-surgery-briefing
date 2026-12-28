@@ -22,7 +22,18 @@
    "why": "Supports ex vivo perfusion when expected preservation reaches 6 hours, with implications for donor range and logistics.",
    "summary": "In UNOS DBD heart transplants since the 2018 allocation change, preservation of ≥6 hours without ex vivo perfusion carried higher mortality than ≤4 hours (HR 1.95), while ex vivo perfusion at ≥6 hours was associated with 44% lower hazard (HR 0.56) and better 3-year survival (84.2% vs 73.9%).",
    "limits": "Retrospective registry analysis weighted on recipient characteristics, so donor, center and device-selection confounding may remain.",
-   "quiz": null,
+   "quiz": [
+    {
+     "question": "In which preservation group did ex vivo perfusion lower the hazard of death?",
+     "options": [
+      "6 hours or longer",
+      "4 hours or less",
+      "Every group equally"
+     ],
+     "answer": 0,
+     "explain": "With 6 hours or more of preservation, ex vivo perfusion was associated with a 44% lower hazard of death."
+    }
+   ],
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43216786/",
@@ -76,7 +87,28 @@
    "why": "Links DCD program adoption to better waitlist outcomes while 20% of analyzed centers approved no candidates.",
    "summary": "DCD approval at listing was associated with greater 1-year transplantation (adjusted sHR 1.29, 95% CI 1.13-1.47) and lower waitlist death or delisting (sHR 0.56, 95% CI 0.42-0.76), with similar associations at high-approval centers.",
    "limits": "Observational registry analysis subject to candidate and center selection, and the abstract reports no post-transplant outcomes.",
-   "quiz": null,
+   "quiz": [
+    {
+     "question": "How was approval for DCD hearts at listing associated with waitlist outcomes?",
+     "options": [
+      "More transplants, but more waitlist deaths or delisting",
+      "No clear difference in either outcome",
+      "More transplants and fewer waitlist deaths or delistings"
+     ],
+     "answer": 2,
+     "explain": "DCD approval was associated with more transplants within a year and fewer deaths or delistings on the waitlist."
+    },
+    {
+     "question": "What did center-level DCD approval look like in 2023-2024?",
+     "options": [
+      "Sharply split between low and high users",
+      "Evenly spread across centers",
+      "Uniformly high at nearly every center"
+     ],
+     "answer": 0,
+     "explain": "Use was sharply bimodal: 21 centers approved no candidates and 9 approved all of them."
+    }
+   ],
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43236748/",
@@ -373,7 +405,28 @@
    "why": "Quantifies late bleeding and stroke risk after mitral surgery with ablation, where anticoagulation duration remains uncertain.",
    "summary": "After mitral repair or bioprosthetic replacement with AF ablation, ongoing anticoagulation was associated with more major hemorrhage (adjusted HR 5.51, 95% CI 2.24-13.57) and more thromboembolism (HR 2.95), while 10-year thromboembolism incidence was only 4.4%.",
    "limits": "Retrospective observational design with likely confounding by indication; the authors caution it does not establish the safety of stopping anticoagulation.",
-   "quiz": null,
+   "quiz": [
+    {
+     "question": "What was ongoing anticoagulation associated with after mitral surgery and AF ablation?",
+     "options": [
+      "Less thromboembolism",
+      "More major hemorrhage",
+      "Higher all-cause mortality"
+     ],
+     "answer": 1,
+     "explain": "Major hemorrhage rates were higher during periods on anticoagulation than off it."
+    },
+    {
+     "question": "Why do the authors caution against reading these results as treatment effects?",
+     "options": [
+      "Mechanical valve patients were included",
+      "Follow-up was under one year",
+      "Clinical selection and residual confounding"
+     ],
+     "answer": 2,
+     "explain": "The associations are observational and may reflect who was kept on anticoagulation."
+    }
+   ],
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43240679/",

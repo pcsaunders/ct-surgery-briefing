@@ -60,6 +60,26 @@ final class ScreensTests: XCTestCase {
         shot("4-saved")
     }
 
+    func testQuizAfterReading() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        papers.firstMatch.tap()
+        let start = app.buttons["quiz-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        shot("13-quiz-offer")
+        start.tap()
+        let right = app.buttons["option-0-2"], wrong = app.buttons["option-1-1"]
+        XCTAssertTrue(right.waitForExistence(timeout: 5))
+        right.tap()
+        XCTAssertTrue(app.staticTexts["quiz-result-0"].waitForExistence(timeout: 5))
+        shot("14-quiz-right")
+        wrong.tap()
+        XCTAssertTrue(app.staticTexts["quiz-score"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["quiz-score"].label, "1 of 2 right")
+        app.swipeUp()
+        shot("15-quiz-done")
+    }
+
     func testEveryTabAndSettings() {
         launch()
         for (i, name) in ["Week", "Topics", "Journals"].enumerated() {

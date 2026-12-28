@@ -57,6 +57,21 @@ final class BriefTests: XCTestCase {
         XCTAssertTrue(second.isRead(top.id))
     }
 
+    func testQuizAnswersSurviveARestartAndCanBeCleared() throws {
+        let first = try model(), item = try XCTUnwrap(first.today.first), quiz = try XCTUnwrap(item.quiz)
+        XCTAssertTrue(quiz.allSatisfy { $0.options.indices.contains($0.answer) })
+        first.setAnswer(1, to: quiz[0], item.id)
+        let second = try model()
+        XCTAssertEqual(second.answer(quiz[0], item.id), 1)
+        XCTAssertNil(second.answer(quiz[1], item.id))
+        second.clearAnswers(item.id)
+        XCTAssertNil(second.answer(quiz[0], item.id))
+    }
+
+    func testAFeedWithoutQuizzesStillLoads() throws {
+        XCTAssertTrue(try feed().items.contains { $0.quiz == nil })
+    }
+
     func testAnUnreadableLibraryIsSetAsideNotErased() throws {
         let file = LibraryFile(url: folder.appending(path: "library.json"))
         try Data("not json".utf8).write(to: file.url)

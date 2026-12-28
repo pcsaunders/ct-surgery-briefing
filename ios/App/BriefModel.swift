@@ -130,6 +130,9 @@ final class BriefModel {
     }
     func isRead(_ id: String) -> Bool { library.read.contains(id) }
     func setRead(_ read: Bool, _ id: String) { if read { library.read.insert(id) } else { library.read.remove(id) } }
+    func answer(_ q: Question, _ id: String) -> Int? { library.answers[id]?[q.question] }
+    func setAnswer(_ option: Int, to q: Question, _ id: String) { library.answers[id, default: [:]][q.question] = option }
+    func clearAnswers(_ id: String) { library.answers[id] = nil }
     func toggleTopic(_ topic: String) { library.topics.formSymmetricDifference([topic]) }
     func clearSkipped() { library.entries = library.entries.filter { $0.value.action != .skip } }
 
