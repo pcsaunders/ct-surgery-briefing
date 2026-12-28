@@ -10,6 +10,7 @@ export function memoryStore() {
     async itemsById(ids) { return ids.map((i) => items.get(i)).filter(Boolean); },
     async unassessed(since, min, limit) { return [...items.values()].filter((i) => i.kind === 'paper' && !i.ai_at && !i.excluded && i.entered >= since && i.base_score >= min).sort((a, b) => b.base_score - a.base_score).slice(0, limit); },
     async unassessedJournals(since, names) { return [...items.values()].filter((i) => i.kind === 'paper' && !i.ai_at && !i.excluded && i.abstract && i.entered >= since && names.some((n) => i.journal_abbr.startsWith(n))).sort((a, b) => b.entered.localeCompare(a.entered)); },
+    async unquizzed(since, min, limit) { return [...items.values()].filter((i) => i.kind === 'paper' && !i.quiz && i.ai_at && !i.excluded && i.abstract && i.entered >= since && i.ai_score >= min).sort((a, b) => b.ai_score - a.ai_score).slice(0, limit); },
     async feedback() { return [...fb.values()]; },
     async setFeedback(item_id, action) { action ? fb.set(item_id, { ...fb.get(item_id), item_id, action }) : fb.delete(item_id); },
     async vaultItems(ids) { return ids.map((i) => items.get(i)).filter(Boolean); },
