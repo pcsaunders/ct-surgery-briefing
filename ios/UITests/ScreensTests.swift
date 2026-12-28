@@ -34,6 +34,13 @@ final class ScreensTests: XCTestCase {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
         shot("1-today")
+        let alerts = app.buttons["all-alerts"]
+        XCTAssertEqual(alerts.label, "All 4 alerts")
+        alerts.tap()
+        XCTAssertEqual(alerts.label, "Show fewer alerts")
+        shot("12-all-alerts")
+        alerts.tap()
+        XCTAssertEqual(alerts.label, "All 4 alerts")
         papers.firstMatch.tap()
         let save = app.buttons["save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
@@ -51,6 +58,26 @@ final class ScreensTests: XCTestCase {
         tab("Saved")
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'program meeting' OR value CONTAINS 'program meeting'")).firstMatch.waitForExistence(timeout: 5))
         shot("4-saved")
+    }
+
+    func testQuizAfterReading() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        papers.firstMatch.tap()
+        let start = app.buttons["quiz-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        shot("13-quiz-offer")
+        start.tap()
+        let right = app.buttons["option-0-2"], wrong = app.buttons["option-1-1"]
+        XCTAssertTrue(right.waitForExistence(timeout: 5))
+        right.tap()
+        XCTAssertTrue(app.staticTexts["quiz-result-0"].waitForExistence(timeout: 5))
+        shot("14-quiz-right")
+        wrong.tap()
+        XCTAssertTrue(app.staticTexts["quiz-score"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["quiz-score"].label, "1 of 2 right")
+        app.swipeUp()
+        shot("15-quiz-done")
     }
 
     func testEveryTabAndSettings() {

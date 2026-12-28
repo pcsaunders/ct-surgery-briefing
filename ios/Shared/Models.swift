@@ -1,5 +1,12 @@
 import Foundation
 
+struct Question: Codable, Hashable {
+    var question: String
+    var options: [String]
+    var answer: Int
+    var explain: String
+}
+
 struct Item: Codable, Identifiable, Hashable {
     var id: String
     var kind: String
@@ -15,6 +22,7 @@ struct Item: Codable, Identifiable, Hashable {
     var why: String?
     var summary: String?
     var limits: String?
+    var quiz: [Question]?
     var alert: String?
     var notice: String?
     var url: String
@@ -27,6 +35,9 @@ struct Item: Codable, Identifiable, Hashable {
     /// The paper at its journal, or the FDA notice.
     var fullTextURL: URL? { doi.flatMap { Self.web("https://doi.org/\($0)") } ?? sourceURL }
     var sourceURL: URL? { Self.web(url) }
+
+    /// Names AI as the source when AI, not a fixed rule or the FDA, raised the alert.
+    var alertLine: String { alert.map { "\($0 == "Could change practice" ? "AI alert" : "Alert") · \($0)" } ?? "" }
 
     var designLabel: String? { design == "Other" ? nil : design }
 

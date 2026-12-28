@@ -80,10 +80,14 @@ final class BriefModel {
         return items.filter { Day.age($0.entered, now: now()) <= days }.sorted { (s[$0.id] ?? 0, $0.id) > (s[$1.id] ?? 0, $1.id) }
     }
 
+    /// Class I recalls first, newest on top, then papers by score. Today opens with the first two.
     var alerts: [Item] {
-        (feed?.items ?? [])
+        let live = (feed?.items ?? [])
             .filter { $0.alert != nil && library.action($0.id) != .skip && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
-            .sorted { ($0.entered, $0.score) > ($1.entered, $1.score) }.prefix(6).map { $0 }
+        let s = scores()
+        let recalls = live.filter(\.isRecall).sorted { ($0.entered, $0.id) > ($1.entered, $1.id) }
+        let papers = live.filter { !$0.isRecall }.sorted { (s[$0.id] ?? 0, $0.id) > (s[$1.id] ?? 0, $1.id) }
+        return recalls + papers
     }
     var today: [Item] {
         let shown = Set(alerts.map(\.id))
@@ -126,6 +130,9 @@ final class BriefModel {
     }
     func isRead(_ id: String) -> Bool { library.read.contains(id) }
     func setRead(_ read: Bool, _ id: String) { if read { library.read.insert(id) } else { library.read.remove(id) } }
+    func answer(_ q: Question, _ id: String) -> Int? { library.answers[id]?[q.question] }
+    func setAnswer(_ option: Int, to q: Question, _ id: String) { library.answers[id, default: [:]][q.question] = option }
+    func clearAnswers(_ id: String) { library.answers[id] = nil }
     func toggleTopic(_ topic: String) { library.topics.formSymmetricDifference([topic]) }
     func clearSkipped() { library.entries = library.entries.filter { $0.value.action != .skip } }
 

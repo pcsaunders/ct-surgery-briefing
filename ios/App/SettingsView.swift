@@ -5,7 +5,8 @@ enum AppInfo {
     static var name: String { value("BriefName") }
     static var version: String { "\(value("CFBundleShortVersionString")) (\(value("CFBundleVersion")))" }
     static func link(_ key: String) -> URL? { URL(string: value(key)).flatMap { $0.scheme == "https" ? $0 : nil } }
-    static let notice = "For physicians and other health professionals. It points to published research and is not medical advice. Summaries are written by AI from the abstract only and can be wrong, so check the source and use your own judgment before any clinical decision. If you are a patient, talk with your doctor before making a medical decision."
+    static let email = "cardiacsurgerydailybrief@gmail.com"
+    static let notice = "For physicians and other health professionals. It points to published research and is not medical advice. Summaries and quiz questions are written by AI from the abstract only and can be wrong, so check the source and use your own judgment before any clinical decision. If you are a patient, talk with your doctor before making a medical decision."
 }
 
 struct TopicPicker: View {
@@ -73,15 +74,17 @@ struct SettingsView: View {
                     }
                 }
                 group("How it works") {
-                    Text("Ranking: papers score higher for stronger study designs, leading journals and core cardiac surgery topics, and newer papers rise. The topics you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Ranking: for a paper with a summary, AI scores the abstract, and that score is about two thirds of its rank. Study design, journal and topic make up the rest. Papers without a summary are ranked on those alone. AI also sorts summarized papers by topic and study type. Newer papers rise. The topics you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Alerts: AI picks the papers marked \u{201C}Could change practice\u{201D} from guidelines, randomized trials and meta-analyses. Fixed rules add other alerts, including every FDA Class I recall listed here. No person checks them first.")
                     Text("Summaries: AI reads the abstract, never the full paper, and writes the summary, the main limitation and why it may matter. No person checks each one. Every paper links to its source.")
-                    Text("Recalls: device recalls from the FDA, shown in the FDA's own wording.")
+                    Text("Quiz: AI writes up to two questions from the abstract. A second AI check has to reach the same answer without seeing it, or the question is dropped. No person checks them.")
+                    Text("Recalls: device recalls from the FDA, shown in the FDA's own wording and shortened when long. The FDA notice has every model and lot number.")
                 }
                 .font(.text(15))
                 group("About") {
                     Text(AppInfo.notice)
                     Text("Papers come from PubMed and recalls from the FDA. This app is not affiliated with or endorsed by either, or by any journal or society.")
-                    Text("No account and no tracking. Your saves, notes and ranking stay on this device.")
+                    Text("No account and no tracking. Your saves, notes, quiz answers and ranking stay on this device.")
                     if let url = AppInfo.link("PrivacyURL") { Link("Privacy policy", destination: url).buttonStyle(SquareButton()) }
                     if let url = AppInfo.link("SupportURL") { Link("Support", destination: url).buttonStyle(SquareButton()) }
                     Text("Version \(AppInfo.version). Typefaces: Archivo and Instrument Sans, SIL Open Font License.").font(.text(13, .caption)).foregroundStyle(Ink.muted)

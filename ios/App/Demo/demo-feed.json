@@ -22,6 +22,18 @@
    "why": "Supports ex vivo perfusion when expected preservation reaches 6 hours, with implications for donor range and logistics.",
    "summary": "In UNOS DBD heart transplants since the 2018 allocation change, preservation of ≥6 hours without ex vivo perfusion carried higher mortality than ≤4 hours (HR 1.95), while ex vivo perfusion at ≥6 hours was associated with 44% lower hazard (HR 0.56) and better 3-year survival (84.2% vs 73.9%).",
    "limits": "Retrospective registry analysis weighted on recipient characteristics, so donor, center and device-selection confounding may remain.",
+   "quiz": [
+    {
+     "question": "In which preservation group did ex vivo perfusion lower the hazard of death?",
+     "options": [
+      "6 hours or longer",
+      "4 hours or less",
+      "Every group equally"
+     ],
+     "answer": 0,
+     "explain": "With 6 hours or more of preservation, ex vivo perfusion was associated with a 44% lower hazard of death."
+    }
+   ],
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43216786/",
@@ -48,6 +60,7 @@
    "why": "Supports pursuing LVAD weaning in recovered patients, with reimplantation or transplant remaining feasible if heart failure recurs.",
    "summary": "After durable LVAD weaning, 10-year survival was 60.2% (65.6% in responders) and severe HF relapse 25.5%; 10-year survival after subsequent replacement therapy was 26.3% with LVAD reimplantation and 51.9% with transplant.",
    "limits": "Observational cohort of selected weaned patients with no comparator group, and only 82 needed subsequent replacement therapy.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43181303/",
@@ -74,6 +87,28 @@
    "why": "Links DCD program adoption to better waitlist outcomes while 20% of analyzed centers approved no candidates.",
    "summary": "DCD approval at listing was associated with greater 1-year transplantation (adjusted sHR 1.29, 95% CI 1.13-1.47) and lower waitlist death or delisting (sHR 0.56, 95% CI 0.42-0.76), with similar associations at high-approval centers.",
    "limits": "Observational registry analysis subject to candidate and center selection, and the abstract reports no post-transplant outcomes.",
+   "quiz": [
+    {
+     "question": "How was approval for DCD hearts at listing associated with waitlist outcomes?",
+     "options": [
+      "More transplants, but more waitlist deaths or delisting",
+      "No clear difference in either outcome",
+      "More transplants and fewer waitlist deaths or delistings"
+     ],
+     "answer": 2,
+     "explain": "DCD approval was associated with more transplants within a year and fewer deaths or delistings on the waitlist."
+    },
+    {
+     "question": "What did center-level DCD approval look like in 2023-2024?",
+     "options": [
+      "Sharply split between low and high users",
+      "Evenly spread across centers",
+      "Uniformly high at nearly every center"
+     ],
+     "answer": 0,
+     "explain": "Use was sharply bimodal: 21 centers approved no candidates and 9 approved all of them."
+    }
+   ],
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43236748/",
@@ -100,6 +135,7 @@
    "why": "Supports sternum-sparing LVAD implantation in selected patients, particularly where RV failure or bleeding is a concern.",
    "summary": "Across 22 studies, thoracotomy-based LVAD implantation had 2-year survival comparable to sternotomy (HR 0.87, 95% CI 0.70-1.07), with less right ventricular failure (OR 0.52), less reexploration for bleeding (OR 0.61) and fewer transfusions.",
    "limits": "Comparative studies are open to selection bias, survival was reconstructed from only 7 studies, and the HeartMate 3 length-of-stay result has a CI crossing zero despite P<0.001.",
+   "quiz": null,
    "alert": "Could change practice",
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43218218/",
@@ -126,6 +162,7 @@
    "why": "Supports anticoagulation alone after TAVR in atrial fibrillation unless there is a separate indication for antiplatelet therapy.",
    "summary": "In ENVISAGE-TAVI AF, adding antiplatelet therapy to oral anticoagulation after TAVR was associated with more net adverse events (HR 1.49), major bleeding (HR 2.27) and major GI bleeding (HR 2.56), with no difference in death or stroke.",
    "limits": "Antiplatelet use was not randomized, so confounding by indication may persist despite inverse propensity weighting.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43187137/",
@@ -152,6 +189,7 @@
    "why": "ECMO programs that accept trauma patients may need to check their criteria and protocols against it.",
    "summary": "ELSO and AAST, with the European Society for Trauma and Emergency Surgery, have issued a 2026 GRADE consensus guideline on ECMO for trauma patients; no abstract is available, so the recommendations cannot be summarized.",
    "limits": "No abstract is available, so the recommendations, their strength and the certainty of evidence cannot be assessed.",
+   "quiz": null,
    "alert": "Could change practice",
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43191192/",
@@ -178,6 +216,7 @@
    "why": "Quantifies the early-risk, late-benefit tradeoff of annular enlargement as SAVR volume shrinks and lifetime valve planning grows.",
    "summary": "In Medicare SAVR patients, annular enlargement during isolated SAVR rose from 2.7% in 2012 to 10.5% in 2024, with higher matched mortality at 30 days and 1 year but lower mortality at 5 years versus AVR alone.",
    "limits": "Observational claims-based comparison with residual selection bias, and the abstract gives no effect sizes for the matched mortality differences.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43211868/",
@@ -204,6 +243,7 @@
    "why": "Cystatin C is a simple added test that could unmask kidney dysfunction during LVAD candidate selection.",
    "summary": "Before HeartMate 3 implantation, cystatin C-based eGFR moved 43.4% of patients to worse categories than creatinine and was more strongly associated with death or dialysis (HR 1.27 vs 1.15 per 10 mL/min/1.73 m2 decline).",
    "limits": "Modest observational cohort of implanted patients only, with no external validation described in the abstract.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43196872/",
@@ -230,6 +270,7 @@
    "why": "Provides population-referenced survival figures for counseling and lifetime management, particularly in younger patients with aortic stenosis.",
    "summary": "In SwissTAVI, mean loss in life expectancy after successful transfemoral TAVR versus the matched general population was 0.29 years at 5 years, 0.84 at 8 years and 1.28 at 10 years, with the largest loss in younger patients.",
    "limits": "Observational registry of successful transfemoral cases only, with no surgical comparator and a median follow-up of 4.5 years.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43187139/",
@@ -256,6 +297,7 @@
    "why": "Weighs graft protection against major bleeding, supporting selective rather than routine P2Y12 inhibitor use after CABG.",
    "summary": "Across 15 RCTs after CABG, P2Y12 inhibitor-based therapy reduced graft occlusion versus aspirin alone (RR 0.67, 95% CI 0.54-0.84) but increased major bleeding (RR 1.60, 95% CI 1.19-2.15) without significantly reducing MACE or CV death.",
    "limits": "The abstract pools P2Y12-based regimens without separating monotherapy from dual therapy, and SVG occlusion was not significantly reduced.",
+   "quiz": null,
    "alert": "Could change practice",
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43236706/",
@@ -282,6 +324,7 @@
    "why": "Informs TAVR platform choice by weighing early complications and pacemakers against gradients, without evidence on long-term durability.",
    "summary": "In an instrumental-variable analysis of transfemoral TAVR, balloon-expandable valves were associated with 25.37 percentage points fewer 30-day early safety events than self-expanding valves (95% CI 15.56-35.65), with no difference in 1-year clinical efficacy and slightly higher gradients (+2.03 mm Hg).",
    "limits": "Nonrandomized; estimates rest on instrumental-variable assumptions and apply only to the 43% of patients whose valve depended on hospital preference.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43230671/",
@@ -308,6 +351,7 @@
    "why": "Suggests sex mismatch carries modest risk beyond size matching, relevant when weighing otherwise comparable donor offers.",
    "summary": "Donor-recipient sex mismatch was associated with higher early mortality (RR 1.28), more acute rejection (RR 1.44) and worse overall survival (HR 1.13, 95% CI 1.09-1.18), with the survival association persisting in size-adjusted studies.",
    "limits": "Pools only observational studies, so residual confounding remains, and the long-term survival effect is modest.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43218215/",
@@ -334,6 +378,7 @@
    "why": "Clarifies the SAVR prosthesis trade-off: better hemodynamics against more pacemakers and paravalvular leak, without proven survival gain.",
    "summary": "Sutureless/rapid-deployment valves gave lower mean gradients (-2.43 mm Hg), less endocarditis (OR 0.59) and less severe mismatch (OR 0.31) than conventional bioprostheses, but more paravalvular leak and pacemakers and no significant long-term survival difference (HR 0.93; P=0.205).",
    "limits": "Evidence is mostly observational, with 23 of 25 studies propensity-matched and only 2 randomized.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43218222/",
@@ -360,6 +405,28 @@
    "why": "Quantifies late bleeding and stroke risk after mitral surgery with ablation, where anticoagulation duration remains uncertain.",
    "summary": "After mitral repair or bioprosthetic replacement with AF ablation, ongoing anticoagulation was associated with more major hemorrhage (adjusted HR 5.51, 95% CI 2.24-13.57) and more thromboembolism (HR 2.95), while 10-year thromboembolism incidence was only 4.4%.",
    "limits": "Retrospective observational design with likely confounding by indication; the authors caution it does not establish the safety of stopping anticoagulation.",
+   "quiz": [
+    {
+     "question": "What was ongoing anticoagulation associated with after mitral surgery and AF ablation?",
+     "options": [
+      "Less thromboembolism",
+      "More major hemorrhage",
+      "Higher all-cause mortality"
+     ],
+     "answer": 1,
+     "explain": "Major hemorrhage rates were higher during periods on anticoagulation than off it."
+    },
+    {
+     "question": "Why do the authors caution against reading these results as treatment effects?",
+     "options": [
+      "Mechanical valve patients were included",
+      "Follow-up was under one year",
+      "Clinical selection and residual confounding"
+     ],
+     "answer": 2,
+     "explain": "The associations are observational and may reflect who was kept on anticoagulation."
+    }
+   ],
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43240679/",
@@ -386,6 +453,7 @@
    "why": "Frames TAVI versus SAVR around lifetime management, supporting surgery when anatomy or future reintervention favors it.",
    "summary": "This review finds TAVI an effective alternative to SAVR in selected low-risk patients, but early advantages converge by mid-term for mortality, stroke and rehospitalization, with pacemaker, leak, coronary access and reintervention concerns unresolved.",
    "limits": "Appears to be a narrative review without pooled estimates, and evidence is limited for younger patients, bicuspid anatomy and small annuli.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43240681/",
@@ -412,6 +480,7 @@
    "why": "Suggests hemoadsorption could reduce severe bleeding when urgent CABG cannot wait for ticagrelor washout; randomized confirmation is needed.",
    "summary": "In urgent CABG for acute coronary syndrome, ticagrelor with intraoperative hemoadsorption was associated with less BARC 4 bleeding than clopidogrel without the device (16.7% versus 32.4%, P<0.001) after propensity matching, with no significant difference in reoperation or in-hospital death.",
    "limits": "Observational comparison across two different registries, with drug and device effects confounded and residual differences between data sources likely.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43218220/",
@@ -438,6 +507,7 @@
    "why": "Provides a contemporary surgical benchmark for bicuspid disease as TAVI expands into this population.",
    "summary": "In bicuspid patients undergoing SAVR, in-hospital mortality fell from 2% before TAVI to 0.5% in the TAVI era, while midterm survival was similar and concomitant procedures were not associated with worse outcomes.",
    "limits": "Retrospective single-center surgical cohort with no TAVI comparator and primary follow-up censored at 5 years.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43236609/",
@@ -464,6 +534,7 @@
    "why": "Suggests a simple bypass ventilation change may protect diaphragm function, though clinical benefit remains unproven.",
    "summary": "Ultra-low tidal volume ventilation during cross-clamping in elective CABG preserved diaphragm excursion versus apnea (adjusted mean difference 0.71 cm, 95% CI 0.55-0.87), with shorter extubation time and less atelectasis but no significant difference in ICU stay.",
    "limits": "Single-center trial with a surrogate primary endpoint; the abstract does not give the sample size.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43181413/",
@@ -490,6 +561,7 @@
    "why": "Raises a testable conditioning hypothesis for radial harvest, but does not justify changing conduit or tourniquet practice.",
    "summary": "In matched elective CABG patients, endoscopic radial harvest with upper-arm tourniquet ischemia was associated with less perioperative inotrope use (9% vs 23%); not undergoing it carried 4.3-fold higher adjusted odds (OR 4.31, 95% CI 3.11-5.96).",
    "limits": "Retrospective design cannot separate a conditioning effect from patient selection, radial graft use or changes in practice.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43240854/",
@@ -516,6 +588,7 @@
    "why": "Supports leaving anesthetic choice to team preference in valve surgery, since neither strategy showed an outcome advantage.",
    "summary": "In 14 RCTs of adult valve surgery, volatile and propofol-based anesthesia had similar mortality (2.3% v 2.1%; RR 1.06, 95% CI 0.66-1.70), with no significant differences in arrhythmia, biomarkers, ventilation time or length of stay.",
    "limits": "Few deaths and wide confidence intervals, with moderate to very low certainty evidence, make the claim of equivalence weaker than stated.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43242011/",
@@ -542,6 +615,7 @@
    "why": "Highlights regional variation in MCS use and lower MCS receipt among women with infarct-related shock.",
    "summary": "In STEMI with cardiogenic shock, in-hospital mortality was 29.5% and did not differ across census divisions after adjustment, while charges and PCI and MCS use varied; women had higher mortality (OR 1.40) and lower MCS receipt (OR 0.68).",
    "limits": "Single-year administrative data without transfers, and the abstract reports no hemodynamic or shock-severity adjustment.",
+   "quiz": null,
    "alert": null,
    "notice": null,
    "url": "https://pubmed.ncbi.nlm.nih.gov/43196437/",
@@ -551,7 +625,7 @@
   {
    "id": "fda_99778",
    "kind": "recall",
-   "title": "Class I recall: Automated Impella Controller, Packaged",
+   "title": "Class I recall, 3 devices: Automated Impella Controller, Impella Connect Optical AIC, Impella Optical Controller",
    "authors": [],
    "journal": "Abiomed, Inc.",
    "shelf": null,
@@ -563,8 +637,9 @@
    "why": null,
    "summary": null,
    "limits": null,
+   "quiz": null,
    "alert": "FDA Class I recall, the most serious type",
-   "notice": "Retrospective review of servicing records identified AIC units requiring various hardware, firmware, and/or software update(s): 1. RFID firmware issue that may result in failure of the AIC to recognize the purge cassette during case setup or cassette change. This issue may result in delay in procedure or therapy. 2. Potential for the rotary push button (RPB) sticking and unreliable actuation impacting operator…",
+   "notice": "Devices: Automated Impella Controller; Impella Connect Optical AIC; Impella Optical Controller.\n\nReason: Retrospective review of servicing records identified AIC units requiring various hardware, firmware, and/or software update(s): 1. RFID firmware issue that may result in failure of the AIC to recognize the purge cassette during case setup or cassette change. This issue may result in delay in procedure or therapy. 2. Potential for the rotary push button (RPB) sticking and unreliable actuation impacting operator…",
    "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?start_search=1&event_id=99778",
    "doi": null,
    "score": 90
@@ -584,6 +659,7 @@
    "why": null,
    "summary": null,
    "limits": null,
+   "quiz": null,
    "alert": null,
    "notice": "Due to elevated endotoxin levels on the delivery system",
    "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?start_search=1&event_id=100260",

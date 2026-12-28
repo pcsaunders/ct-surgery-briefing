@@ -57,6 +57,21 @@ final class BriefTests: XCTestCase {
         XCTAssertTrue(second.isRead(top.id))
     }
 
+    func testQuizAnswersSurviveARestartAndCanBeCleared() throws {
+        let first = try model(), item = try XCTUnwrap(first.today.first), quiz = try XCTUnwrap(item.quiz)
+        XCTAssertTrue(quiz.allSatisfy { $0.options.indices.contains($0.answer) })
+        first.setAnswer(1, to: quiz[0], item.id)
+        let second = try model()
+        XCTAssertEqual(second.answer(quiz[0], item.id), 1)
+        XCTAssertNil(second.answer(quiz[1], item.id))
+        second.clearAnswers(item.id)
+        XCTAssertNil(second.answer(quiz[0], item.id))
+    }
+
+    func testAFeedWithoutQuizzesStillLoads() throws {
+        XCTAssertTrue(try feed().items.contains { $0.quiz == nil })
+    }
+
     func testAnUnreadableLibraryIsSetAsideNotErased() throws {
         let file = LibraryFile(url: folder.appending(path: "library.json"))
         try Data("not json".utf8).write(to: file.url)
@@ -68,7 +83,11 @@ final class BriefTests: XCTestCase {
         let m = try model()
         XCTAssertEqual(m.recalls.count, 2)
         XCTAssertTrue(m.recalls.allSatisfy { $0.notice != nil })
-        XCTAssertTrue(m.alerts.contains { $0.isRecall })
+        XCTAssertEqual(m.alerts.map(\.isRecall), [true, false, false, false], "The recall leads, although it is the oldest")
+        XCTAssertEqual(m.alerts[0].alertLine, "Alert · FDA Class I recall, the most serious type")
+        XCTAssertEqual(m.alerts[1].alertLine, "AI alert · Could change practice")
+        let scores = m.alerts.dropFirst().map(\.score)
+        XCTAssertEqual(scores, scores.sorted(by: >))
         XCTAssertFalse(m.today.contains { p in m.alerts.contains { $0.id == p.id } })
     }
 

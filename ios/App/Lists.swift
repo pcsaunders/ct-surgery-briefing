@@ -2,6 +2,8 @@ import SwiftUI
 
 struct TodayView: View {
     @Environment(BriefModel.self) private var model
+    @State private var allAlerts = false
+    private static let alertsShown = 2
 
     var body: some View {
         let alerts = model.alerts, today = model.today
@@ -11,8 +13,12 @@ struct TodayView: View {
                     LoadingRow()
                 } else {
                     if !alerts.isEmpty {
-                        VStack(spacing: 8) {
-                            ForEach(alerts) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(allAlerts ? alerts : Array(alerts.prefix(Self.alertsShown))) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
+                            if alerts.count > Self.alertsShown {
+                                Button(allAlerts ? "Show fewer alerts" : "All \(alerts.count) alerts") { allAlerts.toggle() }
+                                    .buttonStyle(SquareButton()).accessibilityIdentifier("all-alerts")
+                            }
                         }
                         .plainRow().padding(.top, 14)
                     }
@@ -185,12 +191,13 @@ struct AlertRow: View {
             HStack(spacing: 0) {
                 Rectangle().fill(Ink.red).frame(width: 4)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Alert · \(item.alert ?? "")").font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
-                    Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(1)
+                    Text(item.alertLine).font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
+                    Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(item.isRecall ? 3 : 2).multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 Spacer(minLength: 0)
             }
+            .fixedSize(horizontal: false, vertical: true) // or the list squeezes long titles to one line
             .background(Ink.redBack).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityElement(children: .combine)
@@ -231,7 +238,11 @@ struct PaperRow: View {
                     VStack(alignment: .leading, spacing: 5) {
                         MetaLine(item: item).lineLimit(1)
                         Text(item.title).font(.strong(18)).foregroundStyle(read ? Ink.muted : Ink.ink).lineSpacing(1)
-                        if let line = item.why ?? item.notice { Text(line).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3) }
+                        if let why = item.why {
+                            (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(why)).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3)
+                        } else if let notice = item.notice {
+                            Text(notice).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3)
+                        }
                         if !note.isEmpty { Text("Note: \(note)").font(.semi(14)).foregroundStyle(Ink.ink).lineLimit(2) }
                         HStack(spacing: 10) {
                             Text(item.journal).lineLimit(1)

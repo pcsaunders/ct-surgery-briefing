@@ -1,0 +1,17 @@
+name: TestFlight builds
+# Shows which builds Apple has received. Runs on a push to testflight-status or by hand.
+on:
+  push: { branches: [testflight-status] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ios/scripts/builds.mjs
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
