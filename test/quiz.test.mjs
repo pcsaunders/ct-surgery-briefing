@@ -14,6 +14,7 @@ const good = { question: 'What differed between approaches?', options: ['Right v
 test('a question needs real evidence, known numbers and three different options', () => {
   assert.ok(sound(good, paper));
   assert.ok(sound({ ...good, explain: 'Among 4119 patients, failure was lower.' }, paper));
+  assert.ok(sound({ ...good, explain: 'Among 84,011 patients, failure was lower.' }, { ...paper, abstract: `${paper.abstract} Among 84 011 patients.` }));
   assert.ok(!sound({ ...good, quote: 'Mortality was lower with thoracotomy' }, paper));
   assert.ok(!sound({ ...good, explain: 'Failure fell by 48%.' }, paper));
   assert.ok(!sound({ ...good, options: ['Neither', 'neither ', 'Survival'] }, paper));
