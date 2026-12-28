@@ -109,7 +109,16 @@ final class BriefTests: XCTestCase {
     func testSharedPapersCarryTheAppLinkOnceItExists() throws {
         let item = try XCTUnwrap(try model().today.first), store = URL(string: "https://apps.apple.com/app/id1")
         XCTAssertTrue(PaperView.shareText(item, store: store).hasSuffix("https://apps.apple.com/app/id1"))
-        XCTAssertFalse(PaperView.shareText(item, store: nil).contains("http"))
+        XCTAssertTrue(PaperView.shareText(item, store: nil).hasSuffix("Sent from \(AppInfo.name)"))
+    }
+
+    func testSharedTextHasTheTakeawayAndThePaperLink() throws {
+        let items = try feed().items
+        let paper = try XCTUnwrap(items.first { !$0.isRecall && $0.why != nil }), text = PaperView.shareText(paper, store: nil)
+        for part in [paper.title, paper.why!, "AI summary of the abstract.", try XCTUnwrap(paper.fullTextURL).absoluteString] { XCTAssertTrue(text.contains(part), part) }
+        let recall = try XCTUnwrap(items.first(where: \.isRecall)), notice = PaperView.shareText(recall, store: nil)
+        XCTAssertFalse(notice.contains("AI summary"))
+        XCTAssertTrue(notice.contains(try XCTUnwrap(recall.fullTextURL).absoluteString))
     }
 
     func testRatingIsAskedOnceAfterSeveralSaves() {

@@ -82,9 +82,12 @@ enum Day {
         return max(0, Int((now.timeIntervalSince(d) / seconds).rounded(.down)))
     }
 
-    static func label(_ day: String) -> String? {
+    static func label(_ day: String) -> String? { text(day, .init(locale: Locale(identifier: "en_US")).month(.abbreviated).day().year()) }
+    static func month(_ day: String) -> String? { text(day, .init(locale: Locale(identifier: "en_US")).month(.abbreviated).year()) }
+
+    private static func text(_ day: String, _ style: Date.FormatStyle) -> String? {
         guard let d = date(day) else { return nil }
-        var style = Date.FormatStyle(locale: Locale(identifier: "en_US")).month(.abbreviated).day().year()
+        var style = style
         style.timeZone = TimeZone(identifier: "UTC")!
         return d.formatted(style)
     }

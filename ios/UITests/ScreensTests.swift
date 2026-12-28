@@ -75,6 +75,17 @@ final class ScreensTests: XCTestCase {
         shot("11-how-it-works")
     }
 
+    func testSendToAColleague() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        papers.firstMatch.tap()
+        let send = app.buttons["send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        send.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["ActivityListView"].firstMatch.waitForExistence(timeout: 20))
+        shot("16-send")
+    }
+
     func testFridayReminderAsksThenTurnsOn() {
         launch()
         app.buttons["Settings"].firstMatch.tap()

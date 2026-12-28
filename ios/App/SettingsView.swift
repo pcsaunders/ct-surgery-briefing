@@ -81,7 +81,8 @@ struct SettingsView: View {
                 .font(.text(15))
                 group("About") {
                     Text(AppInfo.notice)
-                    Text("Papers come from PubMed and recalls from the FDA. This app is not affiliated with or endorsed by either, or by any journal or society.")
+                    Text("Paper records come from PubMed, courtesy of the U.S. National Library of Medicine, and may not be the most current version there. Recalls come from the FDA.")
+                    Text("This app is not affiliated with or endorsed by the National Library of Medicine, the FDA, or any journal or society.")
                     Text("No account and no tracking. Your saves, notes and ranking stay on this device.")
                     if let url = AppInfo.link("PrivacyURL") { Link("Privacy policy", destination: url).buttonStyle(SquareButton()) }
                     if let url = AppInfo.link("SupportURL") { Link("Support", destination: url).buttonStyle(SquareButton()) }

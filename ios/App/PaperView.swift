@@ -37,8 +37,9 @@ struct PaperView: View {
                     }
                     if let url = item.fullTextURL { Link(item.isRecall ? "FDA notice" : "Full paper", destination: url).buttonStyle(SquareButton()) }
                     if !item.isRecall, item.doi != nil, let url = item.sourceURL { Link("PubMed", destination: url).buttonStyle(SquareButton()) }
-                    if let url = item.fullTextURL {
-                        ShareLink(item: url, subject: Text(item.title), message: Text(Self.shareText(item, store: AppInfo.link("StoreURL")))) { Text("Share") }.buttonStyle(SquareButton())
+                    if item.fullTextURL != nil {
+                        ShareLink(item: Self.shareText(item, store: AppInfo.link("StoreURL")), subject: Text(item.title)) { Text("Send to a colleague") }
+                            .buttonStyle(SquareButton()).accessibilityIdentifier("send")
                     }
                 }
                 .padding(.vertical, 18)
@@ -73,9 +74,16 @@ struct PaperView: View {
         .onAppear { note = model.note(item.id) }
     }
 
+    /// One piece of text, because many apps drop the message when a link is shared beside it.
     static func shareText(_ item: Item, store: URL?) -> String {
-        let paper = "\(item.title) \(item.sourceLine)"
-        return store.map { "\(paper)\n\nFrom \(AppInfo.name): \($0.absoluteString)" } ?? paper
+        let journal = [item.journal, item.published.flatMap(Day.month)].compactMap { $0 }.joined(separator: ", ")
+        var parts = ["\(item.title)\n\(journal)"]
+        if !item.isRecall, let takeaway = item.why ?? item.summary {
+            parts += [takeaway, "AI summary of the abstract." + (item.limits.map { " Main limit: \($0)" } ?? "")]
+        }
+        if let url = item.fullTextURL { parts.append(url.absoluteString) }
+        parts.append("Sent from \(AppInfo.name)" + (store.map { "\n\($0.absoluteString)" } ?? ""))
+        return parts.joined(separator: "\n\n")
     }
 
     private var notes: some View {
