@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { baseScore, classifyDesign, classifyTopic, finalScore, isExcluded, learn, pickToday, ruleAlert } from '../lib/rank.mjs';
-import { parsePubmedXml } from '../lib/pubmed.mjs';
+import { parseDisclosures, parsePubmedXml } from '../lib/pubmed.mjs';
 import { fetchRecalls, parseRecalls } from '../lib/fda.mjs';
 import { parseNews } from '../lib/news.mjs';
 import { assess } from '../lib/ai.mjs';
@@ -99,7 +99,7 @@ test('a recall is named after the product, not the FDA field label', () => {
   assert.equal(r.title, 'Class II recall: Thoracic Stent Graft');
 });
 
-const src = (over = {}) => ({ papers: async () => [paper(1), paper(2)], recalls: async () => [], news: async () => [], assess: async () => ({ status: 'no_key', updates: [] }), ...over });
+const src = (over = {}) => ({ papers: async () => [paper(1), paper(2)], recalls: async () => [], news: async () => [], disclosures: async () => new Map(), assess: async () => ({ status: 'no_key', updates: [] }), ...over });
 
 test('a rejected API key no longer stops the brief', async () => {
   const store = memoryStore();
@@ -129,13 +129,13 @@ test('after an outage it looks back over the gap', async () => {
 test('AI cannot raise an alert without an abstract or on mostly nonrandomized evidence', async () => {
   const say = (id, design, mostly_randomized) => ({ id, takeaway: 't', limits: '', why: 'w', n: '', topic: 'Coronary', design, tags: [], score: 90, mostly_randomized, practice_changing: true, in_scope: true });
   const old = 'Could change practice';
-  const r = await assess([paper(1, { abstract: null, alert: old }), paper(2, { alert: old }), paper(3), paper(4)],
-    async () => [say('pm1', 'Guideline', false), say('pm2', 'Meta-analysis', false), say('pm3', 'Meta-analysis', true), say('pm4', 'RCT', true)], true);
-  assert.deepEqual(r.updates.map((u) => u.alert), [null, null, old, old]);
+  const r = await assess([paper(1, { abstract: null, alert: old }), paper(2, { alert: old }), paper(3), paper(4), paper(5, { alert: old })],
+    async () => [say('pm1', 'Guideline', false), say('pm2', 'Meta-analysis', false), say('pm3', 'Meta-analysis', true), say('pm4', 'RCT', true), say('pm5', 'RCT', false)], true);
+  assert.deepEqual(r.updates.map((u) => u.alert), [null, null, old, old, null]);
 });
 
 test('AI answers for unknown papers are ignored, and only strong designs can raise alerts', async () => {
-  const a = (id, design) => ({ id, takeaway: 't', limits: '', why: 'w', n: '', topic: 'Aortic', design, tags: [], score: 150, practice_changing: true, in_scope: true });
+  const a = (id, design) => ({ id, takeaway: 't', limits: '', why: 'w', n: '', topic: 'Aortic', design, tags: [], score: 150, mostly_randomized: true, practice_changing: true, in_scope: true });
   const r = await assess([paper(1), paper(2)], async () => [a('pm1', 'RCT'), a('pm2', 'Cohort'), a('pm99', 'RCT')], true);
   assert.deepEqual(r.updates.map((u) => [u.id, u.alert, u.ai_score]), [['pm1', 'Could change practice', 100], ['pm2', null, 100]]);
 });
@@ -242,4 +242,17 @@ test('main journal papers get a summary whatever their rank, on top of the usual
   assert.equal(asked.slice(0, 30).every((id) => /^pm1\d\d$/.test(id)), true);
   assert.deepEqual(asked.slice(30, 33).sort(), ['pm1', 'pm2', 'pm3']);
   assert.equal(asked.slice(33).every((id) => /^pm2\d\d$/.test(id)), true);
+});
+
+test('company ties reach the AI, and a failed lookup does not stop the summaries', async () => {
+  const xml = `<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>1</PMID><Article><ArticleTitle>A</ArticleTitle><GrantList><Grant><Agency>Abbott</Agency></Grant></GrantList></Article><CoiStatement>B.C. is employed by <i>Abbott</i> &amp; Co.</CoiStatement></MedlineCitation></PubmedArticle>
+  <PubmedArticle><MedlineCitation><PMID>2</PMID><Article><ArticleTitle>B</ArticleTitle></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>`;
+  const said = parseDisclosures(xml);
+  assert.deepEqual([...said], [['1', 'Funders: Abbott. B.C. is employed by Abbott & Co.']]);
+  let asked;
+  const assessSpy = async (l) => { asked = new Map(l.map((p) => [p.id, p.disclosures])); return { status: 'ok', updates: [] }; };
+  await runRefresh(memoryStore(), 'test', src({ disclosures: async () => said, assess: assessSpy }), NOW);
+  assert.deepEqual([asked.get('pm1'), asked.get('pm2')], [said.get('1'), undefined]);
+  const run = await runRefresh(memoryStore(), 'test', src({ disclosures: async () => { throw new Error('down'); }, assess: assessSpy }), NOW);
+  assert.deepEqual([asked.size, run.ai_status, run.error], [2, 'ok', null]);
 });
