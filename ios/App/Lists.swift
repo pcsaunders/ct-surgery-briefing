@@ -16,7 +16,7 @@ struct PapersView: View {
                 if model.feed == nil {
                     LoadingRow()
                 } else {
-                    ScrollChips(options: [.today, .week] + topics.map(Pick.topic) + (recalls.isEmpty ? [] : [.recalls]), on: { $0 == pick }, label: Self.label) { model.picks[tab] = $0 }
+                    ScrollChips(options: options(topics, recalls), on: { $0 == pick }, label: Self.label) { model.picks[tab] = $0 }
                         .plainRow().padding(.top, 14)
                     if !alerts.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -36,6 +36,12 @@ struct PapersView: View {
         }
     }
 
+    private func options(_ topics: [String], _ recalls: [Item]) -> [Pick] {
+        var all: [Pick] = [.today, .week]
+        all += topics.map { Pick.topic($0) }
+        if !recalls.isEmpty { all.append(.recalls) }
+        return all
+    }
     /// A topic can empty out while it is picked, for example when a journal is switched off.
     private func current(_ topics: [String], _ recalls: [Item]) -> Pick {
         switch model.picks[tab] ?? .today {

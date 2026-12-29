@@ -33,14 +33,14 @@ final class ScreensTests: XCTestCase {
     func testReadSaveNoteAndFindAgain() {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
-        shot("1-today")
+        shot("1-heart-team")
         let alerts = app.buttons["all-alerts"]
-        XCTAssertEqual(alerts.label, "All 4 alerts")
+        XCTAssertEqual(alerts.label, "All 3 alerts")
         alerts.tap()
         XCTAssertEqual(alerts.label, "Show fewer alerts")
         shot("12-all-alerts")
         alerts.tap()
-        XCTAssertEqual(alerts.label, "All 4 alerts")
+        XCTAssertEqual(alerts.label, "All 3 alerts")
         papers.firstMatch.tap()
         let save = app.buttons["save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
@@ -62,7 +62,7 @@ final class ScreensTests: XCTestCase {
 
     func testEveryTabAndSettings() {
         launch()
-        for (i, name) in ["Week", "Topics", "Journals"].enumerated() {
+        for (i, name) in ["Surgery", "Cardiology", "Journals"].enumerated() {
             tab(name)
             XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 5), name)
             shot("\(i + 5)-\(name.lowercased())")
@@ -73,6 +73,26 @@ final class ScreensTests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["How it works"].firstMatch.waitForExistence(timeout: 5))
         shot("11-how-it-works")
+    }
+
+    func testTopicsAndJournals() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        app.buttons["This week"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["The best of the last seven days"].waitForExistence(timeout: 5))
+        shot("13-week")
+        app.buttons["Mitral and tricuspid"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Top-ranked papers of the last 14 days"].waitForExistence(timeout: 5))
+        shot("14-topic")
+        app.buttons["My brief"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        shot("15-my-brief")
+        let journal = app.switches["JACC"].firstMatch
+        for _ in 0..<5 where !(journal.exists && journal.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(journal.isHittable)
+        journal.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(journal.value as? String, "0")
+        shot("17-journal-choice")
     }
 
     func testSendToAColleague() {
@@ -107,6 +127,6 @@ final class ScreensTests: XCTestCase {
         app.terminate()
         launch(look: "Dark")
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
-        shot("9-today-dark")
+        shot("9-heart-team-dark")
     }
 }

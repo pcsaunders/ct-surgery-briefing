@@ -5,8 +5,8 @@ import XCTest
 
 @MainActor
 final class BriefTests: XCTestCase {
-    struct Case: Decodable { var actions: [String: Action]; var scores: [String: Double]; var today: [String] }
-    let now = Date(timeIntervalSince1970: 1_798_286_400)
+    struct Case: Decodable { var actions: [String: Action]; var scores: [String: Double]; var today: [String: [String]] }
+    let now = Date(timeIntervalSince1970: 1_798_545_600)
     var folder: URL!
 
     override func setUp() async throws {
@@ -21,33 +21,81 @@ final class BriefTests: XCTestCase {
     }
 
     func testRankingMatchesTheSite() throws {
-        let papers = try feed().items.filter { !$0.isRecall }
+        let feed = try feed(), papers = feed.items.filter { !$0.isRecall }
         let cases = try JSONDecoder().decode([Case].self, from: data("ranking-cases"))
         XCTAssertEqual(cases.count, 3)
         for c in cases {
             let weights = Ranking.learn(papers.compactMap { p in c.actions[p.id].map { (p, $0) } })
             let scores = Dictionary(uniqueKeysWithValues: papers.map { ($0.id, Ranking.score($0, weights: weights)) })
             for (id, expected) in c.scores { XCTAssertEqual(try XCTUnwrap(scores[id]), expected, accuracy: 0.011, id) }
-            XCTAssertEqual(Ranking.today(papers, score: scores, now: now).map(\.id), c.today)
+            XCTAssertEqual(c.today.count, 3)
+            for (audience, expected) in c.today {
+                XCTAssertEqual(Ranking.today(papers.filter { $0.audience == audience }, score: scores, groups: feed.groups, now: now).map(\.id), expected, audience)
+            }
         }
     }
 
     func testChosenTopicRanksHigher() throws {
-        let m = try model(), before = m.week.firstIndex { $0.topic == "Arrhythmia surgery" }
-        m.toggleTopic("Arrhythmia surgery")
-        XCTAssertLessThan(try XCTUnwrap(m.week.firstIndex { $0.topic == "Arrhythmia surgery" }), try XCTUnwrap(before))
+        let m = try model(), before = m.week(.both).firstIndex { $0.topic == "Atrial fibrillation" }
+        m.toggleTopic("Atrial fibrillation")
+        XCTAssertLessThan(try XCTUnwrap(m.week(.both).firstIndex { $0.topic == "Atrial fibrillation" }), try XCTUnwrap(before))
+    }
+
+    func testEachPaperIsInOneTabAndSharedPapersHaveALineForEachSide() throws {
+        let m = try model(), lists = [Audience.both, .surgery, .cardiology].map { Set(m.week($0).map(\.id)) }
+        XCTAssertTrue(lists.allSatisfy { !$0.isEmpty })
+        XCTAssertEqual(lists[0].union(lists[1]).union(lists[2]).count, lists.map(\.count).reduce(0, +))
+        XCTAssertTrue(m.week(.both).allSatisfy { $0.forSurgeon != nil && $0.forCardiologist != nil })
+        XCTAssertTrue((m.week(.surgery) + m.week(.cardiology)).allSatisfy { $0.forSurgeon == nil })
+    }
+
+    func testAJournalSwitchedOffLeavesTheListsButNotSavedOrAlerts() throws {
+        let m = try model(), paper = try XCTUnwrap(m.today(.both).first), shelf = try XCTUnwrap(paper.shelf), alerts = m.alerts(.both).map(\.id)
+        m.set(.save, for: paper)
+        m.setJournals(m.journals.map(\.id), on: false)
+        XCTAssertTrue(m.today(.both).isEmpty && m.week(.surgery).isEmpty && m.journal(nil).isEmpty && m.topics(.cardiology).isEmpty)
+        XCTAssertEqual(m.saved.map(\.id), [paper.id])
+        XCTAssertEqual(m.alerts(.both).map(\.id), alerts)
+        m.setJournals([shelf], on: true)
+        XCTAssertEqual(Set(m.week(.both).compactMap(\.shelf)), [shelf])
+        let again = try model()
+        XCTAssertEqual(again.journalsOn.map(\.id), [shelf], "The choice survives a restart")
+    }
+
+    func testAllNineCardiologyJournalsAreOffered() throws {
+        XCTAssertEqual(try model().journals.filter { $0.group == "Cardiology" }.count, 9)
+    }
+
+    func testALibraryFromTheSurgeryOnlyVersionStillOpens() throws {
+        let old = #"{"entries":{"pm1":{"item":{"id":"pm1","kind":"paper","title":"Old","authors":["A B"],"journal":"Ann Thorac Surg","shelf":"Annals","entered":"2026-12-20","topic":"MCS and ECMO","design":"Cohort","why":"It matters.","url":"https://pubmed.ncbi.nlm.nih.gov/1/","score":50},"action":"save","at":0}},"notes":{"pm1":"Keep"},"read":["pm1"],"topics":["Valve surgery","MCS and ECMO","Quality and outcomes","Coronary"]}"#
+        let file = LibraryFile(url: folder.appending(path: "library.json"))
+        try Data(old.utf8).write(to: file.url)
+        let library = file.load()
+        XCTAssertEqual(library.saved.map(\.title), ["Old"])
+        XCTAssertEqual(library.saved.first?.why, "It matters.")
+        XCTAssertEqual(library.notes["pm1"], "Keep")
+        XCTAssertEqual(library.topics, ["Aortic valve", "Mitral and tricuspid", "LVAD and shock", "Coronary"])
+        XCTAssertTrue(library.journalsOff.isEmpty)
+    }
+
+    func testTheFridayReminderOpensTheWeek() throws {
+        let m = try model()
+        m.tab = .saved
+        m.openFridayReview()
+        XCTAssertEqual(m.tab, .team)
+        XCTAssertEqual(m.picks[.team], .week)
     }
 
     func testSkipHidesAndUndoRestores() throws {
-        let m = try model(), top = try XCTUnwrap(m.today.first)
+        let m = try model(), top = try XCTUnwrap(m.today(.both).first)
         m.set(.skip, for: top)
-        XCTAssertFalse((m.today + m.week + m.topic(top.topic) + m.journal(nil)).contains { $0.id == top.id })
+        XCTAssertFalse((m.today(.both) + m.week(.both) + m.topic(top.topic, .both) + m.journal(nil)).contains { $0.id == top.id })
         m.undoSkip(top.id)
-        XCTAssertEqual(m.today.first?.id, top.id)
+        XCTAssertEqual(m.today(.both).first?.id, top.id)
     }
 
     func testSavesNotesAndReadMarksSurviveARestart() throws {
-        let first = try model(), top = try XCTUnwrap(first.today.first)
+        let first = try model(), top = try XCTUnwrap(first.today(.both).first)
         first.set(.save, for: top)
         first.setNote("Discuss at conference", for: top.id)
         first.setRead(true, top.id)
@@ -68,12 +116,14 @@ final class BriefTests: XCTestCase {
         let m = try model()
         XCTAssertEqual(m.recalls.count, 2)
         XCTAssertTrue(m.recalls.allSatisfy { $0.notice != nil })
-        XCTAssertEqual(m.alerts.map(\.isRecall), [true, false, false, false], "The recall leads, although it is the oldest")
-        XCTAssertEqual(m.alerts[0].alertLine, "Alert · FDA Class I recall, the most serious type")
-        XCTAssertEqual(m.alerts[1].alertLine, "AI alert · Could change practice")
-        let scores = m.alerts.dropFirst().map(\.score)
+        let alerts = m.alerts(.both)
+        XCTAssertEqual(alerts.map(\.isRecall), [true, false, false], "The recall leads, although it is the oldest")
+        XCTAssertTrue(m.alerts(.cardiology).allSatisfy { !$0.isRecall })
+        XCTAssertEqual(alerts[0].alertLine, "Alert · FDA Class I recall, the most serious type")
+        XCTAssertEqual(alerts[1].alertLine, "AI alert · Could change practice")
+        let scores = alerts.dropFirst().map(\.score)
         XCTAssertEqual(scores, scores.sorted(by: >))
-        XCTAssertFalse(m.today.contains { p in m.alerts.contains { $0.id == p.id } })
+        XCTAssertFalse(m.today(.both).contains { p in alerts.contains { $0.id == p.id } })
     }
 
     func testOfflineKeepsTheLastBrief() async throws {
@@ -82,12 +132,16 @@ final class BriefTests: XCTestCase {
         let client = FeedClient(url: URL(string: "https://127.0.0.1:9/none"), cache: cache)
         let m = BriefModel(client: client, file: LibraryFile(url: folder.appending(path: "library.json")), now: { [now] in now })
         await m.refresh()
-        XCTAssertFalse(m.today.isEmpty)
+        XCTAssertFalse(m.today(.both).isEmpty)
         XCTAssertNotNil(m.problem)
     }
 
     func testANewerFeedAsksForAnUpdate() {
-        XCTAssertThrowsError(try FeedClient.decode(Data(#"{"version":2}"#.utf8))) { XCTAssertEqual($0 as? FeedError, .newer) }
+        XCTAssertThrowsError(try FeedClient.decode(Data(#"{"version":3}"#.utf8))) { XCTAssertEqual($0 as? FeedError, .newer) }
+    }
+
+    func testACopyCachedByTheSurgeryOnlyVersionIsNotReadAsTooNew() {
+        XCTAssertThrowsError(try FeedClient.decode(Data(#"{"version":1,"items":[]}"#.utf8))) { XCTAssertEqual($0 as? FeedError, .unavailable) }
     }
 
     func testTimestampsWithMicroseconds() { XCTAssertNotNil(Day.timestamp("2026-12-26T09:07:05.736123+00:00")) }
@@ -95,10 +149,10 @@ final class BriefTests: XCTestCase {
 
     func testLinksOpenTheRightPlace() throws {
         let m = try model()
-        m.open(URL(string: "dailybrief://week")!)
-        XCTAssertEqual(m.tab, .week)
+        m.open(URL(string: "dailybrief://cardiology")!)
+        XCTAssertEqual(m.tab, .cardiology)
         m.open(URL(string: "dailybrief://paper/pm43236748")!)
-        XCTAssertEqual(m.tab, .today)
+        XCTAssertEqual(m.tab, .team)
         XCTAssertEqual(m.requested, "pm43236748")
     }
 
@@ -107,7 +161,7 @@ final class BriefTests: XCTestCase {
     }
 
     func testSharedPapersCarryTheAppLinkOnceItExists() throws {
-        let item = try XCTUnwrap(try model().today.first), store = URL(string: "https://apps.apple.com/app/id1")
+        let item = try XCTUnwrap(try model().today(.both).first), store = URL(string: "https://apps.apple.com/app/id1")
         XCTAssertTrue(SharedText.text(item, store: store).hasSuffix("https://apps.apple.com/app/id1"))
         XCTAssertTrue(SharedText.text(item, store: nil).hasSuffix("via \(AppInfo.name)"))
     }
@@ -148,7 +202,7 @@ final class BriefTests: XCTestCase {
     }
 
     func testWidgetsDraw() throws {
-        let items = try model().today
+        let items = try model().today(.both)
         for (family, name, size) in [(WidgetFamily.systemSmall, "small", CGSize(width: 170, height: 170)), (.systemMedium, "medium", CGSize(width: 364, height: 170)), (.systemLarge, "large", CGSize(width: 364, height: 382))] {
             let face = WidgetFace(items: items, family: family).padding(16).frame(width: size.width, height: size.height).background(Ink.paper)
             let renderer = ImageRenderer(content: face)
