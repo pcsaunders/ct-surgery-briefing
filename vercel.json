@@ -1,9 +1,18 @@
 {
   "crons": [
     { "path": "/api/refresh", "schedule": "0 9 * * *" },
-    { "path": "/api/refresh?slot=afternoon", "schedule": "0 16 * * *" }
+    { "path": "/api/refresh?slot=afternoon", "schedule": "0 16 * * *" },
+    { "path": "/api/heart-refresh?slot=1", "schedule": "0 1 * * *" },
+    { "path": "/api/heart-refresh?slot=4", "schedule": "0 4 * * *" },
+    { "path": "/api/heart-refresh?slot=8&deep=1", "schedule": "0 8 * * *" },
+    { "path": "/api/heart-refresh?slot=10", "schedule": "0 10 * * *" },
+    { "path": "/api/heart-refresh?slot=13", "schedule": "0 13 * * *" },
+    { "path": "/api/heart-refresh?slot=17", "schedule": "0 17 * * *" },
+    { "path": "/api/heart-refresh?slot=19", "schedule": "0 19 * * *" },
+    { "path": "/api/heart-refresh?slot=22", "schedule": "0 22 * * *" }
   ],
   "functions": {
-    "api/refresh.mjs": { "maxDuration": 300 }
+    "api/refresh.mjs": { "maxDuration": 300 },
+    "api/heart-refresh.mjs": { "maxDuration": 300 }
   }
 }
