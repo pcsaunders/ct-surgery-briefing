@@ -36,9 +36,9 @@ final class BriefTests: XCTestCase {
     }
 
     func testChosenTopicRanksHigher() throws {
-        let m = try model(), before = m.week(.both).firstIndex { $0.topic == "Atrial fibrillation" }
-        m.toggleTopic("Atrial fibrillation")
-        XCTAssertLessThan(try XCTUnwrap(m.week(.both).firstIndex { $0.topic == "Atrial fibrillation" }), try XCTUnwrap(before))
+        let m = try model(), before = m.week(.both).firstIndex { $0.topic == "LVAD and shock" }
+        m.toggleTopic("LVAD and shock")
+        XCTAssertLessThan(try XCTUnwrap(m.week(.both).firstIndex { $0.topic == "LVAD and shock" }), try XCTUnwrap(before))
     }
 
     func testEachPaperIsInOneTabAndSharedPapersHaveALineForEachSide() throws {
