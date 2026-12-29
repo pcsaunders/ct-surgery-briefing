@@ -2,7 +2,7 @@ import Foundation
 
 enum Action: String, Codable { case save, skip }
 
-/// The same rules as lib/rank.mjs on the site, run on the device so saves and skips never leave it.
+/// The same rules as lib/rank.mjs and lib/heart/rules.mjs on the site, run on the device so saves and skips never leave it.
 /// Tests/ranking-cases.json is written by the site's code and keeps the two in step.
 enum Ranking {
     static let topicBoost = 6.0
@@ -35,7 +35,8 @@ enum Ranking {
         return min(100, max(0, adjusted))
     }
 
-    static func today(_ items: [Item], score: [String: Double], now: Date, min least: Int = 5, max most: Int = 8, floor: Double = 38, perTopic: Int = 3) -> [Item] {
+    static func today(_ items: [Item], score: [String: Double], groups: [String: String], now: Date, min least: Int = 5, max most: Int = 8, floor: Double = 38, perTopic: Int = 3,
+                      perGroup: Int = 5) -> [Item] {
         func pick(_ window: Int) -> [Item] {
             var ranked: [(item: Item, rank: Double)] = []
             for item in items {
@@ -48,8 +49,12 @@ enum Ranking {
             ranked.sort { a, b in a.rank == b.rank ? a.item.id > b.item.id : a.rank > b.rank }
             var used: [String: Int] = [:]
             var picked: [Item] = []
-            for (item, _) in ranked where picked.count < most && used[item.topic, default: 0] < perTopic {
-                used[item.topic, default: 0] += 1
+            for (item, _) in ranked where picked.count < most {
+                // Surgery journals publish most of the shared papers, so neither side may fill the list.
+                let topic = "t:\(item.topic)", group = "g:\(item.shelf.flatMap { groups[$0] } ?? "General")"
+                guard used[topic, default: 0] < perTopic, group == "g:General" || used[group, default: 0] < perGroup else { continue }
+                used[topic, default: 0] += 1
+                used[group, default: 0] += 1
                 picked.append(item)
             }
             return picked

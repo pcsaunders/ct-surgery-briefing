@@ -9,12 +9,16 @@ struct Item: Codable, Identifiable, Hashable {
     var shelf: String?
     var published: String?
     var entered: String
+    /// "both", "surgery" or "cardiology". Papers saved with the surgery-only version have none.
+    var audience: String?
     var topic: String
     var design: String
     var sample: String?
     var why: String?
     var summary: String?
     var limits: String?
+    var forSurgeon: String?
+    var forCardiologist: String?
     var alert: String?
     var notice: String?
     var url: String
@@ -49,19 +53,43 @@ struct Item: Codable, Identifiable, Hashable {
 struct Feed: Codable {
     var version: Int
     var updated: String?
+    var journals: [Journal]
     var items: [Item]
 
     var updatedDate: Date? { updated.flatMap(Day.timestamp) }
+    /// Which side each journal belongs to, by the short name that papers carry.
+    var groups: [String: String] { Dictionary(journals.map { ($0.id, $0.group) }, uniquingKeysWith: { a, _ in a }) }
 }
 
+/// A journal the brief draws from. The list comes with the feed, so one can be added without a new app.
+struct Journal: Codable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var group: String
+}
+
+enum Audience: String { case both, surgery, cardiology }
+
 enum Topics {
-    static let all = ["Coronary", "Valve surgery", "Transcatheter valve", "Aortic", "MCS and ECMO", "Heart failure and transplant",
-                      "Arrhythmia surgery", "Perioperative and ICU", "Quality and outcomes", "Other"]
+    static let choices = ["Aortic valve", "Mitral and tricuspid", "Coronary", "Aorta", "LVAD and shock", "Heart failure and transplant", "Atrial fibrillation",
+                          "EP and devices", "Endocarditis", "Prevention", "Pulmonary embolism", "Imaging", "Perioperative and ICU"]
     /// "Other" is a leftover group, so it is not offered as an interest.
-    static let choices = all.filter { $0 != "Other" }
-    private static let short = ["Valve surgery": "Valve", "Transcatheter valve": "Structural", "MCS and ECMO": "MCS", "Heart failure and transplant": "Heart failure",
-                                "Arrhythmia surgery": "Arrhythmia", "Perioperative and ICU": "ICU", "Quality and outcomes": "Quality"]
+    static let all = choices + ["Other"]
+    private static let short = ["Heart failure and transplant": "Heart failure", "Perioperative and ICU": "ICU",
+                                // Names from the surgery-only version, still on papers saved with it.
+                                "Valve surgery": "Valve", "Transcatheter valve": "Structural", "MCS and ECMO": "MCS", "Arrhythmia surgery": "Arrhythmia", "Quality and outcomes": "Quality"]
     static func label(_ topic: String) -> String { short[topic] ?? topic }
+
+    /// Topics picked in the surgery-only version, under their new names.
+    static func updated(_ topic: String) -> [String] {
+        switch topic {
+        case "Valve surgery", "Transcatheter valve": ["Aortic valve", "Mitral and tricuspid"]
+        case "Aortic": ["Aorta"]
+        case "MCS and ECMO": ["LVAD and shock"]
+        case "Arrhythmia surgery": ["Atrial fibrillation"]
+        default: choices.contains(topic) ? [topic] : []
+        }
+    }
 }
 
 enum Day {

@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        await MainActor.run { Self.model?.tab = .week }
+        await MainActor.run { Self.model?.openFridayReview() }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner] }
 }
@@ -55,7 +55,7 @@ enum Launch {
         if args.contains("-demo"), let url = Bundle.main.url(forResource: "demo-feed", withExtension: "json"), let feed = try? FeedClient.decode(Data(contentsOf: url)) {
             let file = LibraryFile(url: .temporaryDirectory.appending(path: "demo-library.json"))
             if !args.contains("-keep") { try? FileManager.default.removeItem(at: file.url) }
-            return BriefModel(file: file, demo: feed, now: { Date(timeIntervalSince1970: 1_798_286_400) }) // Dec 26, 2026, 12:00 UTC
+            return BriefModel(file: file, demo: feed, now: { Date(timeIntervalSince1970: 1_798_545_600) }) // Dec 29, 2026, 12:00 UTC
         }
         #endif
         return BriefModel()

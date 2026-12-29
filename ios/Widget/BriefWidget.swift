@@ -27,9 +27,9 @@ struct BriefProvider: TimelineProvider {
     private func entry() async -> BriefEntry {
         let client = FeedClient()
         let feed = (try? await client.fetch()) ?? client.cached()
-        let papers = (feed?.items ?? []).filter { !$0.isRecall }
+        let papers = (feed?.items ?? []).filter { !$0.isRecall && $0.audience == Audience.both.rawValue }
         let score = Dictionary(papers.map { ($0.id, Ranking.score($0)) }, uniquingKeysWith: { a, _ in a })
-        return BriefEntry(date: .now, items: Ranking.today(papers, score: score, now: .now))
+        return BriefEntry(date: .now, items: Ranking.today(papers, score: score, groups: feed?.groups ?? [:], now: .now))
     }
 }
 
@@ -37,7 +37,7 @@ struct BriefWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "brief", provider: BriefProvider()) { WidgetView(entry: $0) }
             .configurationDisplayName("Today's papers")
-            .description("The top-ranked new papers.")
+            .description("The top-ranked new papers for the whole heart team.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
@@ -49,6 +49,6 @@ struct WidgetView: View {
     var body: some View {
         WidgetFace(items: entry.items, family: family)
             .containerBackground(Ink.paper, for: .widget)
-            .widgetURL(entry.items.first.map(WidgetFace.link) ?? URL(string: "dailybrief://today"))
+            .widgetURL(entry.items.first.map(WidgetFace.link) ?? URL(string: "dailybrief://team"))
     }
 }

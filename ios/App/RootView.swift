@@ -10,9 +10,9 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            TodayView().tabItem { Label("Today", systemImage: "list.number") }.tag(Tab.today)
-            WeekView().tabItem { Label("Week", systemImage: "calendar") }.tag(Tab.week)
-            TopicsView().tabItem { Label("Topics", systemImage: "square.grid.2x2") }.tag(Tab.topics)
+            PapersView(tab: .team, audience: .both).tabItem { Label("Heart Team", systemImage: "heart.text.square") }.tag(Tab.team)
+            PapersView(tab: .surgery, audience: .surgery).tabItem { Label("Surgery", systemImage: "cross.case") }.tag(Tab.surgery)
+            PapersView(tab: .cardiology, audience: .cardiology).tabItem { Label("Cardiology", systemImage: "waveform.path.ecg") }.tag(Tab.cardiology)
             JournalsView().tabItem { Label("Journals", systemImage: "book.closed") }.tag(Tab.journals)
             SavedView().tabItem { Label("Saved", systemImage: "bookmark") }.tag(Tab.saved)
         }
@@ -100,7 +100,7 @@ struct Shell<Content: View>: View {
         .background(Ink.paper)
         .onChange(of: picked) { if let picked { model.setRead(true, picked) } }
         .onChange(of: model.requested, initial: true) {
-            guard tab == .today, let id = model.requested else { return }
+            guard tab == .team, let id = model.requested else { return }
             model.requested = nil
             if model.item(id) != nil { picked = id }
         }
@@ -118,6 +118,7 @@ struct Shell<Content: View>: View {
 private struct HeaderBar: View {
     @Environment(BriefModel.self) private var model
     @State private var settings = false
+    @State private var choosing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -129,6 +130,7 @@ private struct HeaderBar: View {
                     Text(model.status).font(.text(13, .caption)).foregroundStyle(model.stale ? Ink.red : Ink.muted)
                 }
                 Spacer(minLength: 8)
+                Button("My brief") { choosing = true }.buttonStyle(SmallButton()).accessibilityHint("Choose topics and journals")
                 Button { settings = true } label: {
                     Image(systemName: "gearshape.fill").font(.system(size: 19)).frame(width: 44, height: 44).contentShape(Rectangle())
                 }
@@ -138,5 +140,6 @@ private struct HeaderBar: View {
             Rectangle().fill(Ink.ink).frame(height: 3)
         }
         .sheet(isPresented: $settings) { SettingsView() }
+        .sheet(isPresented: $choosing) { MyBriefView() }
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Everything personal: saves, skips, notes, read marks and chosen topics. It stays on the device.
+/// Everything personal: saves, skips, notes, read marks, chosen topics and journals. It stays on the device.
 struct Library: Codable, Equatable {
     struct Entry: Codable, Equatable {
         /// A full copy, so a saved paper stays readable after it leaves the feed.
@@ -12,6 +12,8 @@ struct Library: Codable, Equatable {
     var notes: [String: String] = [:]
     var read: Set<String> = []
     var topics: Set<String> = []
+    /// Journals switched off, so one added to the brief later starts switched on.
+    var journalsOff: Set<String> = []
 
     init() {}
 
@@ -20,7 +22,8 @@ struct Library: Codable, Equatable {
         entries = try c.decodeIfPresent([String: Entry].self, forKey: .entries) ?? [:]
         notes = try c.decodeIfPresent([String: String].self, forKey: .notes) ?? [:]
         read = try c.decodeIfPresent(Set<String>.self, forKey: .read) ?? []
-        topics = try c.decodeIfPresent(Set<String>.self, forKey: .topics) ?? []
+        topics = Set((try c.decodeIfPresent(Set<String>.self, forKey: .topics) ?? []).flatMap(Topics.updated))
+        journalsOff = try c.decodeIfPresent(Set<String>.self, forKey: .journalsOff) ?? []
     }
 
     var saved: [Item] { entries.values.filter { $0.action == .save }.sorted { $0.at > $1.at }.map(\.item) }

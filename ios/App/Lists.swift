@@ -1,17 +1,23 @@
 import SwiftUI
 
-struct TodayView: View {
+/// Heart Team, Surgery or Cardiology: today's list, the week, or one topic.
+struct PapersView: View {
+    let tab: Tab
+    let audience: Audience
     @Environment(BriefModel.self) private var model
     @State private var allAlerts = false
     private static let alertsShown = 2
 
     var body: some View {
-        let alerts = model.alerts, today = model.today
-        Shell(tab: .today, first: today.first?.id) { picked in
+        let topics = model.topics(audience), recalls = audience == .both ? model.recalls : [], pick = current(topics, recalls)
+        let items = list(pick, recalls), alerts = pick == .today ? model.alerts(audience) : []
+        Shell(tab: tab, first: items.first?.id) { picked in
             PaperList {
                 if model.feed == nil {
                     LoadingRow()
                 } else {
+                    ScrollChips(options: [.today, .week] + topics.map(Pick.topic) + (recalls.isEmpty ? [] : [.recalls]), on: { $0 == pick }, label: Self.label) { model.picks[tab] = $0 }
+                        .plainRow().padding(.top, 14)
                     if !alerts.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(allAlerts ? alerts : Array(alerts.prefix(Self.alertsShown))) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
@@ -22,77 +28,78 @@ struct TodayView: View {
                         }
                         .plainRow().padding(.top, 14)
                     }
-                    Heading("Today", today.isEmpty ? nil : "The \(today.count) top-ranked new papers")
-                    if today.isEmpty { Empty("No new paper ranked high enough today. The Week tab has the best of the last seven days.") }
-                    ForEach(Array(today.enumerated()), id: \.element.id) { i, item in PaperRow(item: item, rank: i + 1, picked: picked) }
+                    Heading(title(pick), lead(pick, items.count))
+                    if items.isEmpty { Empty(pick == .today ? "No new paper ranked high enough today. This week has the best of the last seven days." : "Nothing here from the journals you have on.") }
+                    ForEach(Array(items.enumerated()), id: \.element.id) { i, item in PaperRow(item: item, rank: pick == .recalls ? nil : i + 1, picked: picked) }
                 }
             }
         }
     }
-}
 
-struct WeekView: View {
-    @Environment(BriefModel.self) private var model
-
-    var body: some View {
-        let week = model.week, unread = model.saved.filter { !model.isRead($0.id) }
-        Shell(tab: .week, first: week.first?.id) { picked in
-            PaperList {
-                Heading("Friday review", "The best of the last seven days")
-                if week.isEmpty { Empty("Nothing ranked in the last seven days.") }
-                ForEach(Array(week.enumerated()), id: \.element.id) { i, item in PaperRow(item: item, rank: i + 1, picked: picked) }
-                if !unread.isEmpty {
-                    Heading("Saved, not read", nil)
-                    ForEach(unread) { PaperRow(item: $0, picked: picked) }
-                }
-            }
+    /// A topic can empty out while it is picked, for example when a journal is switched off.
+    private func current(_ topics: [String], _ recalls: [Item]) -> Pick {
+        switch model.picks[tab] ?? .today {
+        case .topic(let name) where !topics.contains(name): .today
+        case .recalls where recalls.isEmpty: .today
+        case let pick: pick
         }
     }
-}
-
-struct TopicsView: View {
-    @Environment(BriefModel.self) private var model
-    @State private var topic = "" // empty means all topics
-    private static let recalls = "FDA recalls"
-
-    var body: some View {
-        let groups = Topics.all.map { ($0, model.topic($0)) }.filter { !$0.1.isEmpty }
-        let recalls = model.recalls
-        Shell(tab: .topics, first: groups.first { topic.isEmpty || $0.0 == topic }?.1.first?.id) { picked in
-            PaperList {
-                Heading("Topics", "Top-ranked papers of the last 14 days")
-                Chips(options: ["", ] + groups.map(\.0) + (recalls.isEmpty ? [] : [Self.recalls]), on: { $0 == topic }, label: { $0.isEmpty ? "All" : Topics.label($0) }) { topic = $0 }
-                    .plainRow().padding(.bottom, 10)
-                if topic == Self.recalls {
-                    Text("Class I and Class II recalls of cardiac surgery devices, posted in the last 60 days").font(.text(15)).foregroundStyle(Ink.muted).plainRow().padding(.bottom, 8)
-                    ForEach(recalls) { PaperRow(item: $0, picked: picked) }
-                } else {
-                    ForEach(groups.filter { topic.isEmpty || $0.0 == topic }, id: \.0) { name, items in
-                        if topic.isEmpty { SubHeading(Topics.label(name)) }
-                        ForEach(topic.isEmpty ? Array(items.prefix(3)) : items) { PaperRow(item: $0, picked: picked) }
-                    }
-                    if groups.isEmpty { Empty("No papers in the last 14 days.") }
-                }
+    private func list(_ pick: Pick, _ recalls: [Item]) -> [Item] {
+        switch pick {
+        case .today: model.today(audience)
+        case .week: model.week(audience)
+        case .recalls: recalls
+        case .topic(let name): model.topic(name, audience)
+        }
+    }
+    private static func label(_ pick: Pick) -> String {
+        switch pick {
+        case .today: "Today"
+        case .week: "This week"
+        case .recalls: "FDA recalls"
+        case .topic(let name): Topics.label(name)
+        }
+    }
+    private func title(_ pick: Pick) -> String {
+        guard pick == .today else { return Self.label(pick) }
+        return switch audience { case .both: "Heart Team"; case .surgery: "Surgery"; case .cardiology: "Cardiology" }
+    }
+    private func lead(_ pick: Pick, _ count: Int) -> String? {
+        switch pick {
+        case .today where count == 0: nil
+        case .today:
+            switch audience {
+            case .both: "Papers that matter to both sides"
+            case .surgery: "New papers for the cardiac surgeon"
+            case .cardiology: "New papers for the cardiologist"
             }
+        case .week: "The best of the last seven days"
+        case .recalls: "Class I and Class II recalls of heart devices, posted in the last 60 days"
+        case .topic: "Top-ranked papers of the last 14 days"
         }
     }
 }
 
 struct JournalsView: View {
     @Environment(BriefModel.self) private var model
-    @State private var shelf = "All"
+    @State private var picked = "All"
+    @State private var choosing = false
 
     var body: some View {
+        let on = model.journalsOn, shelf = on.contains { $0.id == picked } ? picked : "All"
         let items = model.journal(shelf == "All" ? nil : shelf)
-        Shell(tab: .journals, first: items.first?.id) { picked in
+        Shell(tab: .journals, first: items.first?.id) { paper in
             PaperList {
-                Heading("Journals", "New papers from the last 30 days, without thoracic or congenital")
-                Chips(options: ["All", "Annals", "JTCVS", "JTCVS Open", "EJCTS"], on: { $0 == shelf }, label: { $0 }) { shelf = $0 }
+                Heading("Journals", "New papers from the last 30 days")
+                Button("Choose journals (\(on.count) of \(model.journals.count) on)") { choosing = true }.buttonStyle(SquareButton())
+                    .plainRow().padding(.bottom, 12)
+                ScrollChips(options: ["All"] + on.map(\.id), on: { $0 == shelf }, label: { $0 }) { picked = $0 }
                     .plainRow().padding(.bottom, 10)
-                if items.isEmpty { Empty(shelf == "All" ? "Nothing new in the last 30 days." : "PubMed has not listed any new \(shelf) papers in the last 30 days.") }
-                ForEach(items) { PaperRow(item: $0, picked: picked) }
+                if items.isEmpty { Empty(shelf == "All" ? "Nothing new from the journals you have on." : "PubMed has not listed any new \(shelf) studies with an abstract in the last 30 days.") }
+                ForEach(items) { PaperRow(item: $0, picked: paper) }
             }
         }
+        .sheet(isPresented: $choosing) { MyBriefView(journalsFirst: true) }
     }
 }
 
@@ -238,8 +245,11 @@ struct PaperRow: View {
                     VStack(alignment: .leading, spacing: 5) {
                         MetaLine(item: item).lineLimit(1)
                         Text(item.title).font(.strong(18)).foregroundStyle(read ? Ink.muted : Ink.ink).lineSpacing(1)
-                        if let why = item.why {
-                            (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(why)).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3)
+                        if let summary = item.summary, item.forSurgeon != nil {
+                            (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(summary)).font(.text(15)).foregroundStyle(Ink.soft)
+                            SideLines(item: item, size: 15).padding(.vertical, 4)
+                        } else if let why = item.why ?? item.summary {
+                            (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(why)).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(4)
                         } else if let notice = item.notice {
                             Text(notice).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(3)
                         }
@@ -294,17 +304,70 @@ struct Chips<Option: Hashable>: View {
     let tap: (Option) -> Void
     var body: some View {
         Flow(spacing: 7) {
-            ForEach(options, id: \.self) { option in
-                let active = on(option)
-                Button { tap(option) } label: {
-                    Text(label(option)).font(.label(12.5)).tracking(0.5).textCase(.uppercase).lineLimit(1)
-                        .padding(.horizontal, 11).frame(minHeight: 38)
-                        .foregroundStyle(active ? Ink.paper : Ink.soft).background(active ? Ink.ink : Ink.paper)
-                        .overlay(Rectangle().strokeBorder(active ? Ink.ink : Ink.line, lineWidth: 1.5)).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
-            }
+            ForEach(options, id: \.self) { Chip(text: label($0), active: on($0), option: $0, tap: tap) }
         }
+    }
+}
+
+/// One row of chips that scrolls sideways, for long lists above the papers.
+struct ScrollChips<Option: Hashable>: View {
+    let options: [Option]
+    let on: (Option) -> Bool
+    let label: (Option) -> String
+    let tap: (Option) -> Void
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) { ForEach(options, id: \.self) { Chip(text: label($0), active: on($0), option: $0, tap: tap) } }
+        }
+    }
+}
+
+struct Chip<Option>: View {
+    let text: String
+    let active: Bool
+    let option: Option
+    let tap: (Option) -> Void
+    var body: some View {
+        Button { tap(option) } label: {
+            Text(text).font(.label(12.5)).tracking(0.5).textCase(.uppercase).lineLimit(1)
+                .padding(.horizontal, 11).frame(minHeight: 38)
+                .foregroundStyle(active ? Ink.paper : Ink.soft).background(active ? Ink.ink : Ink.paper)
+                .overlay(Rectangle().strokeBorder(active ? Ink.ink : Ink.line, lineWidth: 1.5)).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+/// What a shared paper means for each reader: red for surgery, blue for cardiology.
+struct SideLines: View {
+    let item: Item
+    let size: CGFloat
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let text = item.forSurgeon { line("For the surgeon", text, Ink.red) }
+            if let text = item.forCardiologist { line("For the cardiologist", text, Ink.topic) }
+        }
+    }
+    private func line(_ title: String, _ text: String, _ color: Color) -> some View {
+        HStack(spacing: 0) {
+            Rectangle().fill(color).frame(width: 3)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.label(12)).tracking(0.6).textCase(.uppercase).foregroundStyle(color)
+                Text(text).font(.text(size)).foregroundStyle(Ink.ink).multilineTextAlignment(.leading)
+            }
+            .padding(.leading, 10)
+            Spacer(minLength: 0)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct SmallButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.label(13, .subheadline)).lineLimit(1).fixedSize()
+            .padding(.horizontal, 11).frame(minHeight: 34).foregroundStyle(Ink.ink)
+            .overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1.5))
+            .padding(.vertical, 5).contentShape(Rectangle()).opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 

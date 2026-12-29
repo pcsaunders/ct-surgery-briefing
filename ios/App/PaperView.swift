@@ -45,7 +45,8 @@ struct PaperView: View {
                 .padding(.vertical, 18)
 
                 if let why = item.why { Section("Why it matters", why, strong: true) }
-                if let summary = item.summary { Section("Summary", summary) }
+                if let summary = item.summary { Section("Finding", summary, strong: item.why == nil) }
+                if item.forSurgeon != nil || item.forCardiologist != nil { SideLines(item: item, size: 17).textSelection(.enabled).padding(.bottom, 20) }
                 if let limits = item.limits { Section("Limitation", limits) }
                 if let notice = item.notice {
                     Section("FDA wording", notice)

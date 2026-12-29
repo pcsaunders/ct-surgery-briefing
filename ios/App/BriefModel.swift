@@ -1,6 +1,9 @@
 import SwiftUI
 
-enum Tab: String { case today, week, topics, journals, saved }
+enum Tab: String { case team, surgery, cardiology, journals, saved }
+
+/// What one of the three paper tabs shows.
+enum Pick: Hashable { case today, week, recalls, topic(String) }
 
 @MainActor @Observable
 final class BriefModel {
@@ -11,7 +14,9 @@ final class BriefModel {
     private(set) var loading = false
     private(set) var problem: String?
     var toast: Toast?
-    var tab = Tab.today
+    var tab = Tab.team
+    /// What each paper tab shows; today's list unless something else was picked.
+    var picks: [Tab: Pick] = [:]
     /// A paper asked for from outside: a widget tap.
     var requested: String?
 
@@ -69,7 +74,9 @@ final class BriefModel {
 
     // MARK: Lists
 
-    private var papers: [Item] { (feed?.items ?? []).filter { !$0.isRecall && library.action($0.id) != .skip } }
+    private func isOn(_ item: Item) -> Bool { item.shelf.map { !library.journalsOff.contains($0) } ?? true }
+    private var papers: [Item] { (feed?.items ?? []).filter { !$0.isRecall && library.action($0.id) != .skip && isOn($0) } }
+    private func papers(_ audience: Audience) -> [Item] { papers.filter { $0.audience == audience.rawValue } }
 
     private func scores() -> [String: Double] {
         let weights = library.weights, topics = library.topics
@@ -80,25 +87,33 @@ final class BriefModel {
         return items.filter { Day.age($0.entered, now: now()) <= days }.sorted { (s[$0.id] ?? 0, $0.id) > (s[$1.id] ?? 0, $1.id) }
     }
 
-    /// Class I recalls first, newest on top, then papers by score. Today opens with the first two.
-    var alerts: [Item] {
+    /// Class I recalls first, newest on top, then papers by score. The list opens with the first two.
+    /// Recalls belong to the shared tab. An alert shows even when its journal is switched off.
+    func alerts(_ audience: Audience) -> [Item] {
         let live = (feed?.items ?? [])
-            .filter { $0.alert != nil && library.action($0.id) != .skip && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
+            .filter { $0.alert != nil && $0.audience == audience.rawValue && library.action($0.id) != .skip && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
         let s = scores()
         let recalls = live.filter(\.isRecall).sorted { ($0.entered, $0.id) > ($1.entered, $1.id) }
         let papers = live.filter { !$0.isRecall }.sorted { (s[$0.id] ?? 0, $0.id) > (s[$1.id] ?? 0, $1.id) }
         return recalls + papers
     }
-    var today: [Item] {
-        let shown = Set(alerts.map(\.id))
-        return Ranking.today(papers.filter { !shown.contains($0.id) }, score: scores(), now: now())
+    func today(_ audience: Audience) -> [Item] {
+        let shown = Set(alerts(audience).map(\.id))
+        return Ranking.today(papers(audience).filter { !shown.contains($0.id) }, score: scores(), groups: feed?.groups ?? [:], now: now())
     }
-    var week: [Item] { Array(ranked(papers, days: 7).prefix(12)) }
-    func topic(_ topic: String) -> [Item] { Array(ranked(papers.filter { $0.topic == topic }, days: 14).prefix(20)) }
+    func week(_ audience: Audience) -> [Item] { Array(ranked(papers(audience), days: 7).prefix(12)) }
+    func topic(_ topic: String, _ audience: Audience) -> [Item] { Array(ranked(papers(audience).filter { $0.topic == topic }, days: 14).prefix(20)) }
+    func topics(_ audience: Audience) -> [String] {
+        let present = Set(ranked(papers(audience), days: 14).map(\.topic))
+        return Topics.all.filter(present.contains)
+    }
     func journal(_ shelf: String?) -> [Item] {
-        papers.filter { $0.shelf != nil && (shelf == nil || $0.shelf == shelf) && Day.age($0.entered, now: now()) <= 30 }
+        papers.filter { shelf == nil ? $0.shelf != Self.otherJournals : $0.shelf == shelf }.filter { Day.age($0.entered, now: now()) <= 30 }
             .sorted { ($0.entered, $0.score) > ($1.entered, $1.score) }
     }
+    static let otherJournals = "Other"
+    var journals: [Journal] { feed?.journals ?? [] }
+    var journalsOn: [Journal] { journals.filter { !library.journalsOff.contains($0.id) } }
     var recalls: [Item] { (feed?.items ?? []).filter { $0.isRecall && library.action($0.id) != .skip }.sorted { $0.entered > $1.entered } }
     var saved: [Item] { library.saved }
 
@@ -131,15 +146,21 @@ final class BriefModel {
     func isRead(_ id: String) -> Bool { library.read.contains(id) }
     func setRead(_ read: Bool, _ id: String) { if read { library.read.insert(id) } else { library.read.remove(id) } }
     func toggleTopic(_ topic: String) { library.topics.formSymmetricDifference([topic]) }
+    func setJournals(_ ids: [String], on: Bool) { if on { library.journalsOff.subtract(ids) } else { library.journalsOff.formUnion(ids) } }
     func clearSkipped() { library.entries = library.entries.filter { $0.value.action != .skip } }
 
     func open(_ url: URL) {
         guard url.scheme == "dailybrief" else { return }
         switch url.host() {
-        case "paper": tab = .today; requested = url.lastPathComponent
-        case let host?: tab = Tab(rawValue: host) ?? .today
+        case "paper": tab = .team; requested = url.lastPathComponent
+        case let host?: tab = Tab(rawValue: host) ?? .team
         case nil: break
         }
+    }
+
+    func openFridayReview() {
+        tab = .team
+        picks[.team] = .week
     }
 
     private func store() {
