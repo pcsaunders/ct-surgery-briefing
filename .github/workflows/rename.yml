@@ -1,0 +1,16 @@
+name: App Store name
+# Sets the name on the App Store Connect record. Runs on a push to app-store-name.
+on:
+  push: { branches: [app-store-name] }
+permissions: { contents: read }
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ios/scripts/rename.mjs
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
