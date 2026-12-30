@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "heartteamdaily.com" }], "destination": "/app", "permanent": false },
+    { "source": "/index.html", "has": [{ "type": "host", "value": "heartteamdaily.com" }], "destination": "/app", "permanent": false }
+  ],
   "crons": [
     { "path": "/api/refresh", "schedule": "0 9 * * *" },
     { "path": "/api/refresh?slot=afternoon", "schedule": "0 16 * * *" },

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heart Team Daily: cardiac surgery and cardiology papers</title>
+<meta name="description" content="New cardiac surgery and cardiology papers, ranked every day, with one line for the surgeon and one for the cardiologist. For iPhone and iPad.">
+<meta property="og:title" content="Heart Team Daily">
+<meta property="og:description" content="New cardiac surgery and cardiology papers, ranked every day, with one line for the surgeon and one for the cardiologist.">
+<meta property="og:image" content="https://heartteamdaily.com/icon-512.png">
+<link rel="canonical" href="https://heartteamdaily.com/app">
+<link rel="icon" type="image/png" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{--paper:#fff;--ink:#0B0B0C;--muted:#6E6E76;--link:#1D4ED8;--red:#D92B20;--line:#D9D9DE;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--paper:#0C0C0E;--ink:#F4F4F5;--muted:#9A9AA4;--link:#8AB0FF;--red:#FF6A5E;--line:#3A3A40}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 'Instrument Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:960px;margin:0 auto;padding:32px 20px 48px}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.03em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,9vw,72px)}
+h2{font-size:20px;margin:0 0 6px}
+p{margin:0}a{color:var(--link)}
+header{display:flex;flex-direction:column;align-items:flex-start;gap:16px;border-bottom:3px solid var(--ink);padding-bottom:28px}
+header img{width:64px;height:64px;border-radius:14px}
+.lead{font-size:20px;line-height:1.45;max-width:34em}
+.status{border:1.5px solid var(--ink);padding:10px 14px;font-weight:600}
+.screens{display:grid;grid-auto-flow:column;grid-auto-columns:min(72%,280px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:28px -20px;padding:0 20px 4px}
+.screens img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:28px;scroll-snap-align:center}
+.points{display:grid;gap:22px}
+.surgeon,.cardiologist{padding-left:12px;border-left:3px solid var(--red)}.cardiologist{border-color:var(--link)}
+footer{border-top:3px solid var(--ink);margin-top:36px;padding-top:16px;color:var(--muted);font-size:15px}
+footer p+p{margin-top:10px}footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:12px}
+@media (min-width:760px){.screens{grid-auto-columns:1fr;margin-inline:0;padding-inline:0;gap:24px;overflow:visible}.points{grid-template-columns:1fr 1fr;gap:28px 40px}}
+</style>
+</head>
+<body><main>
+<header>
+<img src="/icon-512.png" alt="">
+<h1>Heart Team Daily</h1>
+<p class="lead">New cardiac surgery and cardiology papers, ranked every day. The papers that matter to both sides come first.</p>
+<p class="status">For iPhone and iPad. In testing now, not yet on the App Store.</p>
+</header>
+<div class="screens" tabindex="0" role="group" aria-label="Screens from the app">
+<img src="/app/team.webp" width="640" height="1391" alt="The Heart Team list: FDA recall and practice alerts, then ranked papers with a line for the surgeon and a line for the cardiologist">
+<img src="/app/cardiology.webp" width="640" height="1391" alt="The Cardiology list, with ranked papers and short summaries">
+<img src="/app/my-brief.webp" width="640" height="1391" alt="My brief, where you pick topics and journals">
+</div>
+<section class="points">
+<div><h2>One paper, two readers</h2><p class="surgeon">For the surgeon: what matters in the operating room and after.</p><p class="cardiologist" style="margin-top:8px">For the cardiologist: what matters in the lab and the clinic.</p></div>
+<div><h2>Your topics, your journals</h2><p>Move the topics you care about up the list, and turn any journal off.</p></div>
+<div><h2>Recalls and alerts</h2><p>Serious FDA recalls of heart devices, new guidelines, and trials that could change practice.</p></div>
+<div><h2>Nothing to sign up for</h2><p>No account, no ads, no tracking. Saved papers and notes stay on your device.</p></div>
+</section>
+<footer>
+<nav><a href="/support.html">Support</a><a href="/privacy.html">Privacy policy</a><a href="mailto:hello@heartteamdaily.com">hello@heartteamdaily.com</a></nav>
+<p>For physicians and other health professionals. For education, not patient care. Summaries are written by AI from the abstract only and can be wrong, so check the paper itself. If you are a patient, talk with your doctor.</p>
+<p>Not affiliated with or endorsed by PubMed, the FDA, or any journal or society.</p>
+</footer>
+</main></body>
+</html>
