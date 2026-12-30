@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { credentials, token } from './apple.mjs';
 
-const NAME = 'Heart Team Daily', SUBTITLE = 'Cardiac surgery & cardiology';
+const NAME = 'Heart Team Daily', SUBTITLE = 'Cardiac Surgery & Cardiology';
 try {
   const creds = credentials(process.env);
   const id = readFileSync(new URL('../Config/App.xcconfig', import.meta.url), 'utf8').match(/^APP_BUNDLE_ID *= *(.*)$/m)[1].trim();
