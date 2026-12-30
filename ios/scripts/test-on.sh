@@ -13,7 +13,7 @@ print(name, version, file=sys.stderr)
 print(udid)' "$family" "$prefer")
 xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" -b > /dev/null
-xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+xcrun simctl status_bar "$id" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 export TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots/$family"
 mkdir -p "$TEST_RUNNER_SHOTS"
 log="$RUNNER_TEMP/$family.log"
