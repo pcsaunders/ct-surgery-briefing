@@ -332,6 +332,7 @@ private struct StudiesSection: View {
                 PaperView(item: item).navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { reading = nil } } }
             }
+            .readerTextSize()
         }
     }
 

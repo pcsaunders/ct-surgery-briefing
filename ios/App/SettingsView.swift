@@ -35,7 +35,7 @@ struct MyBriefView: View {
             }
             .foregroundStyle(Ink.ink).padding(20)
         }
-        .background(Ink.paper).preferredColorScheme(look.scheme)
+        .background(Ink.paper).preferredColorScheme(look.scheme).readerTextSize()
     }
 
     private var topics: some View {
@@ -92,7 +92,7 @@ struct WelcomeView: View {
         .safeAreaInset(edge: .bottom) {
             Button(action: done) { Text("Start reading").frame(maxWidth: .infinity) }.buttonStyle(SquareButton(filled: true)).padding(20).background(Ink.paper)
         }
-        .background(Ink.paper)
+        .background(Ink.paper).readerTextSize()
     }
 }
 
@@ -101,6 +101,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @AppStorage("look") private var look = Look.auto
+    @AppStorage("textSize") private var size = TextSize.auto
     @AppStorage("friday") private var friday = false
     @AppStorage("fridayMinutes") private var minutes = 450
     @AppStorage(RecallAlerts.key) private var recallAlerts = false
@@ -129,6 +130,10 @@ struct SettingsView: View {
                     } else if recallAlerts, UIApplication.shared.backgroundRefreshStatus != .available {
                         fixInSettings("Background App Refresh is off, so the app cannot check for recalls while it is closed.")
                     }
+                }
+                group("Text size") {
+                    Chips(options: TextSize.allCases, on: { $0 == size }, label: \.rawValue) { size = $0 }
+                    Text("Auto follows the text size set on this device.").font(.text(14)).foregroundStyle(Ink.muted)
                 }
                 group("Look") { Chips(options: Look.allCases, on: { $0 == look }, label: \.rawValue) { look = $0 } }
                 if model.library.skippedCount > 0 {
@@ -159,7 +164,7 @@ struct SettingsView: View {
             }
             .foregroundStyle(Ink.ink).padding(20)
         }
-        .background(Ink.paper).preferredColorScheme(look.scheme)
+        .background(Ink.paper).preferredColorScheme(look.scheme).readerTextSize()
         .onChange(of: friday) { update() }
         .onChange(of: minutes) { update() }
         .onChange(of: recallAlerts) {

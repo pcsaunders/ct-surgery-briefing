@@ -12,9 +12,9 @@ final class ScreensTests: XCTestCase {
         _ = app?.wait(for: .notRunning, timeout: 30)
     }
 
-    private func launch(_ extra: [String] = [], welcomed: Bool = true, look: String = "Light") {
+    private func launch(_ extra: [String] = [], welcomed: Bool = true, look: String = "Light", size: String? = "Auto") {
         app = XCUIApplication()
-        app.launchArguments = ["-demo", "-welcomed", welcomed ? "YES" : "NO", "-look", look] + extra
+        app.launchArguments = ["-demo", "-welcomed", welcomed ? "YES" : "NO", "-look", look] + (size.map { ["-textSize", $0] } ?? []) + extra
         app.launch()
     }
     private func shot(_ name: String) {
@@ -235,6 +235,38 @@ final class ScreensTests: XCTestCase {
         notice.tap()
         XCTAssertTrue(app.staticTexts["TCT 2026"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["PROGRESS"].firstMatch.waitForExistence(timeout: 5), "Opens on the current day")
+    }
+
+    func testTextSize() {
+        launch(size: nil) // a size given at launch would win over the one picked here
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        app.buttons["Settings"].firstMatch.tap()
+        let standard = app.buttons["Standard"].firstMatch, largest = app.buttons["Largest"].firstMatch
+        XCTAssertTrue(standard.waitForExistence(timeout: 5))
+        standard.tap()
+        shot("31-text-size")
+        let before = app.staticTexts["Text size"].firstMatch.frame.height
+        largest.tap()
+        XCTAssertTrue(largest.waitForExistence(timeout: 5))
+        shot("32-text-size-largest")
+        XCTAssertGreaterThan(app.staticTexts["Text size"].firstMatch.frame.height, before, "The settings grow as well")
+        app.buttons["Auto"].firstMatch.tap() // the first Auto is the text size
+        app.terminate()
+
+        launch(size: "Largest")
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        shot("33-heart-team-largest")
+        papers.firstMatch.tap()
+        XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
+        shot("34-paper-largest")
+        app.terminate()
+
+        launch(size: "Largest")
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        tab("Journals")
+        app.buttons["page-meetings"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["studies-aha-2026"].firstMatch.waitForExistence(timeout: 5))
+        shot("35-meetings-largest")
     }
 
     func testWelcomeThenDark() {
