@@ -82,5 +82,411 @@
   "title": "Efficacy and Safety of Routine Postdilation in Balloon-Expandable Transcatheter Aortic Valve Implantation Platform: The DUOTAP Randomized Clinical Trial",
   "journal": "JAMA Cardiology",
   "created": "2026-11-03T22:30:17Z"
+ },
+ {
+  "id": "aha-2026/zeus",
+  "doi": "10.1056/nejmoa2612126",
+  "title": "Interleukin-6 Inhibition with Ziltivekimab for Atherosclerotic Disease",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-07T14:36:02Z"
+ },
+ {
+  "id": "aha-2026/lpa-horizon",
+  "doi": "10.1056/nejmoa2610159",
+  "title": "Pelacarsen and Cardiovascular Outcomes in Patients with High Lipoprotein(a)",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-07T14:50:21Z"
+ },
+ {
+  "id": "aha-2026/lpa-horizon-extended",
+  "doi": "10.1056/evidoa2600373",
+  "title": "Extended Analyses of Pelacarsen and Cardiovascular Outcomes in Patients with High Lipoprotein(a)",
+  "journal": "NEJM Evidence",
+  "created": "2026-11-07T14:50:06Z"
+ },
+ {
+  "id": "aha-2026/dapt-shock-ami-imaging",
+  "doi": "10.1161/circulationaha.126.083929",
+  "title": "Multimodality Cardiac Imaging Substudy of the DAPT-SHOCK-AMI Randomized Trial: Echocardiographic and Cardiac Magnetic Resonance Assessment of Cangrelor versus Crushed Ticagrelor in Cardiogenic Shock Complicating Acute Myocardial Infarction",
+  "journal": "Circulation",
+  "created": "2026-11-07T19:50:42Z"
+ },
+ {
+  "id": "aha-2026/onscene",
+  "doi": "10.1056/nejmoa2602919",
+  "title": "Prehospital Extracorporeal Life Support in Refractory Out-of-Hospital Cardiac Arrest",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-07T16:45:45Z"
+ },
+ {
+  "id": "aha-2026/latent",
+  "doi": "10.1161/circulationaha.126.083540",
+  "title": "Leveraging AI-ECG Technology for Early Notification and Tracking of AF Development (LATENT): A Randomized Controlled Trial",
+  "journal": "Circulation",
+  "created": "2026-11-07T20:26:11Z"
+ },
+ {
+  "id": "aha-2026/ischemia-extend",
+  "doi": "10.1001/jama.2026.20375",
+  "title": "Long-Term Survival After Initial Invasive or Conservative Management of Stable Coronary Disease in ISCHEMIA-EXTEND",
+  "journal": "JAMA",
+  "created": "2026-11-07T16:30:18Z"
+ },
+ {
+  "id": "aha-2026/ischemia-ckd-extend",
+  "doi": "10.1161/circulationaha.126.083858",
+  "title": "Long-Term Survival After Initial Invasive or Conservative Management of Stable Coronary Disease in Patients With Advanced Chronic Kidney Disease: ISCHEMIA-CKD EXTEND",
+  "journal": "Circulation",
+  "created": "2026-11-07T16:15:05Z"
+ },
+ {
+  "id": "aha-2026/stream",
+  "doi": "10.1056/nejmoa2606634",
+  "title": "Discontinuing Statins in Older Adults without Cardiovascular Disease",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-07T21:15:07Z"
+ },
+ {
+  "id": "aha-2026/optimal-diabetes",
+  "doi": "10.1056/nejmoa2612922",
+  "title": "Intensive Blood-Pressure Lowering in Patients with Type 2 Diabetes",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-07T21:30:07Z"
+ },
+ {
+  "id": "aha-2026/ez-pave",
+  "doi": "10.1161/circulationaha.126.083811",
+  "title": "Statin–Ezetimibe Combination Therapy versus Statin Monotherapy in Atherosclerotic Cardiovascular Disease: A Prespecified Secondary Analysis of the Randomized Ez-PAVE Trial",
+  "journal": "Circulation",
+  "created": "2026-11-07T21:45:34Z"
+ },
+ {
+  "id": "aha-2026/ironmet-hfpef",
+  "doi": "10.1161/circulationaha.126.084009",
+  "title": "Iron Repletion in Heart Failure With Preserved Ejection Fraction: The IRONMET-HFpEF Randomized Trial",
+  "journal": "Circulation",
+  "created": "2026-11-08T15:31:01Z"
+ },
+ {
+  "id": "aha-2026/cadence",
+  "doi": "10.1161/circulationaha.126.083993",
+  "title": "Effects of Sotatercept on Cardiac Structure and Function in Combined Post- and Precapillary Pulmonary Hypertension in Heart Failure With Preserved Ejection Fraction: Analysis of the CADENCE Study",
+  "journal": "Circulation",
+  "created": "2026-11-08T16:00:35Z"
+ },
+ {
+  "id": "aha-2026/engage-hf",
+  "doi": "10.1161/circheartfailure.126.015192",
+  "title": "A Multicenter Randomized Controlled Trial of a Digital Health Intervention for Medication Optimization in Heart Failure: The ENGAGE-HF Trial Outcomes",
+  "journal": "Circulation: Heart Failure",
+  "created": "2026-11-08T21:56:06Z"
+ },
+ {
+  "id": "aha-2026/better-care-hf",
+  "doi": "10.1016/j.jchf.2026.103574",
+  "title": "A Multicenter Cluster-Assigned Trial of Electronic Alerts to Improve Prescribing of Mineralocorticoid Receptor Antagonist Therapy for Heart Failure",
+  "journal": "JACC: Heart Failure",
+  "created": "2026-11-09T07:36:30Z"
+ },
+ {
+  "id": "aha-2026/optimpacing",
+  "doi": "10.1056/nejmoa2612972",
+  "title": "Left Bundle-Branch Pacing versus Right Ventricular Pacing for Atrioventricular Block",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-08T21:30:07Z"
+ },
+ {
+  "id": "aha-2026/coast-af",
+  "doi": "10.1001/jama.2026.24331",
+  "title": "Low-Voltage Area Ablation for Persistent Atrial Fibrillation: The COAST-AF Randomized Clinical Trial",
+  "journal": "JAMA",
+  "created": "2026-11-08T22:30:16Z"
+ },
+ {
+  "id": "aha-2026/race-cars",
+  "doi": "10.1056/nejmoa2612757",
+  "title": "Community and EMS Interventions to Improve Survival in Cardiac Arrest",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-08T22:15:15Z"
+ },
+ {
+  "id": "aha-2026/tydal-timi-78",
+  "doi": "10.1056/nejmoa2612463",
+  "title": "ANGPTL4 Inhibition in Adults with Elevated Triglyceride Levels",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-09T14:00:16Z"
+ },
+ {
+  "id": "aha-2026/synchronize-cvot",
+  "doi": "10.1016/s0140-6736(26)02140-9",
+  "title": "Cardiovascular outcomes with survodutide in adults with obesity at increased cardiovascular risk (SYNCHRONIZE-CVOT): a double-blind, randomised, placebo-controlled, phase 3 trial",
+  "journal": "The Lancet",
+  "created": "2026-11-09T14:58:14Z"
+ },
+ {
+  "id": "aha-2026/watch-lv",
+  "doi": "10.1016/j.jacc.2026.11.123",
+  "title": "Consistency of Smartwatch AI-ECG for Left Ventricular Systolic Dysfunction Across Manufacturers and Repeated Home Recordings",
+  "journal": "JACC",
+  "created": "2026-12-16T15:31:56Z"
+ },
+ {
+  "id": "aha-2026/provar-plus",
+  "doi": "10.1016/j.amjcard.2026.10.022",
+  "title": "Identifying Structural Heart Disease and Prioritizing Echocardiography Through Artificial Intelligence-Enabled Tele-ECG: An External Validation of the PROVAR+ Study",
+  "journal": "The American Journal of Cardiology",
+  "created": "2026-11-09T07:33:36Z"
+ },
+ {
+  "id": "esc-2026/cardio-ttransform",
+  "doi": "10.1056/nejmoa2608510",
+  "title": "Eplontersen for Transthyretin Amyloid Cardiomyopathy",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-28T09:00:15Z"
+ },
+ {
+  "id": "esc-2026/single-af",
+  "doi": "10.1056/nejmoa2607978",
+  "title": "Anticoagulation for Atrial Fibrillation with Intermediate Stroke Risk",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-28T09:15:05Z"
+ },
+ {
+  "id": "esc-2026/poet-ii",
+  "doi": "10.1056/nejmoa2607887",
+  "title": "Response-Tailored or Standard-Duration Antibiotic Treatment for Infective Endocarditis",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-28T09:30:31Z"
+ },
+ {
+  "id": "esc-2026/acacia-hcm",
+  "doi": "10.1056/nejmoa2603021",
+  "title": "Aficamten for Symptomatic Nonobstructive Hypertrophic Cardiomyopathy",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-28T09:45:11Z"
+ },
+ {
+  "id": "esc-2026/cmr-guide",
+  "doi": "10.1001/jama.2026.17078",
+  "title": "Cardiovascular Magnetic Resonance to Guide Defibrillator Implantation for LVEF of 36% to 50%: The CMR GUIDE Randomized Clinical Trial",
+  "journal": "JAMA",
+  "created": "2026-08-28T10:30:17Z"
+ },
+ {
+  "id": "esc-2026/staree",
+  "doi": "10.1056/nejmoa2607314",
+  "title": "Atorvastatin, Cardiovascular Events, and Disability-free Survival in Older Adults",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T06:15:16Z"
+ },
+ {
+  "id": "esc-2026/amundsen",
+  "doi": "10.1001/jama.2026.17302",
+  "title": "LDL Cholesterol Lowering With Evolocumab Before Percutaneous Coronary Intervention for Acute Myocardial Infarction: The AMUNDSEN Randomized Clinical Trial",
+  "journal": "JAMA",
+  "created": "2026-08-29T07:30:16Z"
+ },
+ {
+  "id": "esc-2026/react",
+  "doi": "10.1056/nejmoa2609059",
+  "title": "Prevalence of Silent Atherosclerosis across Adult Life",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T07:00:11Z"
+ },
+ {
+  "id": "esc-2026/librexia-acs",
+  "doi": "10.1056/nejmoa2608717",
+  "title": "Milvexian with Antiplatelet Therapy after Acute Coronary Syndrome Event",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T09:00:41Z"
+ },
+ {
+  "id": "esc-2026/premium",
+  "doi": "10.1056/nejmoa2606997",
+  "title": "Aspirin Omission at the Time of Primary Percutaneous Coronary Intervention in STEMI",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T09:15:10Z"
+ },
+ {
+  "id": "esc-2026/switch-swedeheart",
+  "doi": "10.1056/nejmoa2609057",
+  "title": "Prasugrel versus Ticagrelor in Acute Coronary Syndromes",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T09:30:14Z"
+ },
+ {
+  "id": "esc-2026/a-close",
+  "doi": "10.1056/nejmoa2608533",
+  "title": "Clopidogrel or Dual Antiplatelet Therapy in High-Ischemic-Risk Patients",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T09:45:43Z"
+ },
+ {
+  "id": "esc-2026/epidaurus",
+  "doi": "10.1038/s41591-026-04629-7",
+  "title": "Dual antithrombotic therapy using potent antiplatelet inhibitors in atrial fibrillation and acute coronary syndrome: a randomized controlled trial",
+  "journal": "Nature Medicine",
+  "created": "2026-08-29T11:02:45Z"
+ },
+ {
+  "id": "esc-2026/presc1se-mi",
+  "doi": "10.1016/s0140-6736(26)01654-5",
+  "title": "Safety and efficacy of the 0/1 h pathway for myocardial infarction in the emergency department: an international, pragmatic, stepped-wedge, cluster-randomised, controlled trial",
+  "journal": "The Lancet",
+  "created": "2026-08-29T14:40:43Z"
+ },
+ {
+  "id": "esc-2026/troponin-01h-ipd",
+  "doi": "10.1016/s0140-6736(26)01767-8",
+  "title": "Performance of 0/1 h versus 0/3 h pathways in patients with suspected myocardial infarction: a systematic review and individual participant data meta-analysis of randomised controlled trials",
+  "journal": "The Lancet",
+  "created": "2026-10-30T00:00:52Z"
+ },
+ {
+  "id": "esc-2026/air-stemi",
+  "doi": "10.1056/nejmoa2605373",
+  "title": "Complete Revascularization Guided by Functional Coronary Angiography in STEMI",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T14:51:19Z"
+ },
+ {
+  "id": "esc-2026/target-ctca",
+  "doi": "10.1056/nejmoa2608903",
+  "title": "Targeted Use of Computed Tomographic Coronary Angiography in Acute Chest Pain",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-29T15:00:07Z"
+ },
+ {
+  "id": "esc-2026/adhere-ascvd",
+  "doi": "10.1001/jama.2026.16372",
+  "title": "Digital Outreach to Improve Statin Refills in Patients With Low Statin Adherence: The ADHERE-ASCVD Randomized Clinical Trial",
+  "journal": "JAMA",
+  "created": "2026-08-29T16:30:18Z"
+ },
+ {
+  "id": "esc-2026/h-heft",
+  "doi": "10.1093/eurheartj/ehag773",
+  "title": "Hydralazine-isosorbide dinitrate in chronic heart failure with reduced ejection fraction: the H-HeFT trial",
+  "journal": "European Heart Journal",
+  "created": "2026-09-20T11:22:05Z"
+ },
+ {
+  "id": "esc-2026/luminara",
+  "doi": "10.1161/circulationaha.126.082763",
+  "title": "Oral Relaxin Receptor Agonist AZD5462 in Participants With Chronic Heart Failure: Primary Results From the LUMINARA Trial",
+  "journal": "Circulation",
+  "created": "2026-08-30T07:09:56Z"
+ },
+ {
+  "id": "esc-2026/padn-ph-lhd",
+  "doi": "10.1056/nejmoa2609056",
+  "title": "Pulmonary Denervation for Heart Failure–Related Pulmonary Hypertension",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-30T07:24:07Z"
+ },
+ {
+  "id": "esc-2026/time-hf",
+  "doi": "10.1161/circulationaha.126.082490",
+  "title": "Effectiveness of Nurse-Coordinated, Digital-Supported Collaborative Care Model in Reducing Hospital Stay and Mortality Among Patients With Heart Failure: TIME-HF Cluster RCT (India)",
+  "journal": "Circulation",
+  "created": "2026-08-30T07:37:30Z"
+ },
+ {
+  "id": "esc-2026/tavi-pci",
+  "doi": "10.1056/nejmoa2606924",
+  "title": "Timing of PCI in Patients Undergoing Transcatheter Aortic-Valve Implantation",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-30T09:15:08Z"
+ },
+ {
+  "id": "esc-2026/tric-i-hf",
+  "doi": "10.1056/nejmoa2606934",
+  "title": "Tricuspid-Valve Intervention in Heart Failure",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-30T09:40:20Z"
+ },
+ {
+  "id": "esc-2026/acasa-tavi",
+  "doi": "10.1001/jama.2026.17036",
+  "title": "Anticoagulation Monotherapy vs Antiplatelet Monotherapy After Transcatheter Aortic Valve Implant: The ACASA-TAVI Randomized Clinical Trial",
+  "journal": "JAMA",
+  "created": "2026-08-30T10:30:15Z"
+ },
+ {
+  "id": "esc-2026/notion-4",
+  "doi": "10.1016/j.jacc.2026.08.023",
+  "title": "Short-Term Anticoagulant Therapy and Subclinical Leaflet Thickening in Transcatheter Aortic Valves",
+  "journal": "JACC",
+  "created": "2026-08-30T09:21:43Z"
+ },
+ {
+  "id": "esc-2026/affirmo",
+  "doi": "10.1016/j.lanepe.2026.101832",
+  "title": "Integrated care management and comprehensive geriatric assessment using a mHealth-based approach in older multimorbid patients with atrial fibrillation: the AFFIRMO cluster-randomised trial",
+  "journal": "The Lancet Regional Health - Europe",
+  "created": "2026-08-30T04:16:51Z"
+ },
+ {
+  "id": "esc-2026/pvi-sham-af",
+  "doi": "10.1016/s0140-6736(26)01558-8",
+  "title": "Catheter ablation for symptomatic atrial fibrillation (PVI-SHAM-AF): a randomised, double-blind, sham-controlled, multicentre trial",
+  "journal": "The Lancet",
+  "created": "2026-08-30T14:58:21Z"
+ },
+ {
+  "id": "esc-2026/nexaf",
+  "doi": "10.1136/bmj-2026-091648",
+  "title": "Effect of long term exercise on arrhythmia burden in patients with non-permanent atrial fibrillation (NEXAF): randomised controlled trial",
+  "journal": "BMJ",
+  "created": "2026-12-03T01:00:24Z"
+ },
+ {
+  "id": "esc-2026/ideal-af",
+  "doi": "10.1001/jama.2026.17274",
+  "title": "Low-Voltage Ablation in Persistent Atrial Fibrillation: The IDEAL-AF Randomized Clinical Trial",
+  "journal": "JAMA",
+  "created": "2026-08-30T15:30:20Z"
+ },
+ {
+  "id": "esc-2026/shasta-3-4",
+  "doi": "10.1056/nejmoa2610014",
+  "title": "Plozasiran for Severe Hypertriglyceridemia and Risk of Pancreatitis",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-04T22:00:21Z"
+ },
+ {
+  "id": "esc-2026/bplttc",
+  "doi": "10.1056/nejmoa2607848",
+  "title": "Blood-Pressure–Lowering Treatment across the Cardiovascular Risk Spectrum",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-11-25T22:00:21Z"
+ },
+ {
+  "id": "esc-2026/aspired",
+  "doi": "10.1056/nejmoa2605812",
+  "title": "Immediate Ambulatory Electrocardiographic Monitoring in Syncope",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-31T06:15:17Z"
+ },
+ {
+  "id": "esc-2026/danish-crt",
+  "doi": "10.1016/s0140-6736(26)01597-7",
+  "title": "Targeted left ventricular lead placement in biventricular pacing for heart failure: a national, multicentre, double-blind, randomised controlled trial in Denmark",
+  "journal": "The Lancet",
+  "created": "2026-08-31T06:58:52Z"
+ },
+ {
+  "id": "esc-2026/his-alternative-ii",
+  "doi": "10.1016/j.jacep.2026.08.008",
+  "title": "Direct His/LBB Pacing as an Alternative to Biventricular Pacing in Patients With HFrEF and a Typical LBBB",
+  "journal": "JACC: Clinical Electrophysiology",
+  "created": "2026-08-31T07:32:09Z"
+ },
+ {
+  "id": "esc-2026/prague-26",
+  "doi": "10.1056/nejmoa2608012",
+  "title": "Catheter-Directed Thrombolysis in Intermediate-High–Risk Pulmonary Embolism",
+  "journal": "New England Journal of Medicine",
+  "created": "2026-08-31T12:49:06Z"
  }
 ]

@@ -69,7 +69,7 @@ test('every meeting is complete, in order, and leaves the feed after it ends', (
   const at = (d) => meetingsFrom(Date.parse(d)).map((m) => m.id);
   assert.equal(at('2026-12-29').length, MEETINGS.length);
   assert.ok(at('2027-03-12').includes('crt-2027') && !at('2027-03-20').includes('crt-2027'), 'a week');
-  assert.ok(at('2027-03-20').includes('sts-2027') && !at('2027-08-20').includes('sts-2027'), 'half a year with late-breaking research');
+  assert.ok(at('2027-03-20').includes('sts-2027') && at('2027-12-20').includes('sts-2027') && !at('2028-01-05').includes('sts-2027'), 'eleven months with late-breaking research');
 });
 
 const STS = MEETINGS.find((m) => m.id === 'sts-2027'), study = (id) => STS.studies.find((s) => s.id === `sts-2027/${id}`);
@@ -90,6 +90,7 @@ test('a paper is matched only when the match is safe', () => {
   assert.deepEqual(paperFor(beta, [work('Beta-Blockers and Coronary Artery Bypass')]), { unsure: ['10.1/x'] });
   assert.ok(paperFor(beta, [work('Preoperative Beta-Blockers Before Coronary Bypass', { authors: ['One', 'Two', 'Three', 'Paone'] })]).paper, 'the presenter is an author');
   assert.ok(paperFor(beta, [work('Beta-Blockers before Coronary-Artery Bypass', { journal: 'New England Journal of Medicine' })]).paper);
+  assert.ok(paperFor(beta, [work('Beta-Blockers before Coronary-Artery Bypass', { journal: 'New England Journal of Medicine' })], true).unsure, 'weeks later the journal alone is not enough');
   assert.deepEqual(paperFor(rapid, [work('RAPIDLINK: one giant leap', { authors: ['Solo'] })]), {}, 'an editorial');
   assert.deepEqual(paperFor(rapid, [work('The RAPIDLINK trial: rationale and design')]), {}, 'a design paper');
   assert.deepEqual(paperFor(rapid, [work('RAPIDLINK at one year'), work('RAPIDLINK sub-study', { doi: '10.1/y' })]), { unsure: ['10.1/x', '10.1/y'] });

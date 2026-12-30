@@ -113,8 +113,8 @@ final class BriefTests: XCTestCase {
         feed.meetings = nil
         let m = BriefModel(file: LibraryFile(url: folder.appending(path: "library.json")), demo: feed, now: { [now] in now })
         XCTAssertGreaterThan(m.meetings.count, 10)
-        XCTAssertEqual(m.past.map(\.id), ["tct-2026"])
-        XCTAssertTrue(m.past[0].lateBreaking.allSatisfy { $0.item == nil })
+        XCTAssertEqual(m.past.map(\.id), ["aha-2026", "tct-2026", "esc-2026"], "The latest first")
+        XCTAssertTrue(m.past.flatMap(\.lateBreaking).allSatisfy { $0.item == nil })
     }
 
     func testLateBreakingResearchIsListedDuringAndAfterAMeeting() throws {
@@ -129,7 +129,7 @@ final class BriefTests: XCTestCase {
         XCTAssertFalse(m.meetings.contains { $0.id == tct.id }, "Over, so not among the coming meetings")
         let during = BriefModel(file: LibraryFile(url: folder.appending(path: "library.json")), demo: try feed(), now: { Date(timeIntervalSince1970: 1_793_653_200) })
         XCTAssertEqual(during.underWay.map(\.id), ["tct-2026"])
-        XCTAssertTrue(during.past.isEmpty)
+        XCTAssertEqual(during.past.map(\.id), ["esc-2026"])
     }
 
     func testAReminderOpensItsMeeting() throws {
