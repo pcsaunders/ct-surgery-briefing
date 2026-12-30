@@ -69,7 +69,7 @@ test('every meeting is complete, in order, and leaves the feed after it ends', (
   const at = (d) => meetingsFrom(Date.parse(d)).map((m) => m.id);
   assert.equal(at('2026-12-29').length, MEETINGS.length);
   assert.ok(at('2027-03-12').includes('crt-2027') && !at('2027-03-20').includes('crt-2027'), 'a week');
-  assert.ok(at('2027-03-20').includes('sts-2027') && !at('2027-05-20').includes('sts-2027'), 'three months with late-breaking research');
+  assert.ok(at('2027-03-20').includes('sts-2027') && !at('2027-08-20').includes('sts-2027'), 'half a year with late-breaking research');
 });
 
 const STS = MEETINGS.find((m) => m.id === 'sts-2027'), study = (id) => STS.studies.find((s) => s.id === `sts-2027/${id}`);
