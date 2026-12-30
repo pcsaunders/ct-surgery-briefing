@@ -14,6 +14,9 @@ export async function makeFixtures() {
   const sample = JSON.parse(readFileSync(new URL('../../test/heart-items.json', import.meta.url)));
   const store = heartMemory(sample);
   store.addRun({ ok: true, finished_at: '2026-12-29T09:07:00Z' });
+  // The papers found for TCT 2026, one of them with its summary in the brief.
+  const studies = JSON.parse(readFileSync(new URL('../../test/heart-studies.json', import.meta.url)));
+  await store.addStudies(studies.map((s) => ({ ...s, item_id: sample.find((i) => i.doi === s.doi)?.id || null })));
   const feed = await buildHeartFeed(store, NOW);
   const byId = new Map(sample.map((i) => [i.id, i]));
   const papers = sample.filter((i) => i.kind === 'paper');
@@ -26,6 +29,8 @@ export async function makeFixtures() {
     });
   return {
     'App/Demo/demo-feed.json': JSON.stringify(feed, null, 1) + '\n',
+    // Comes with the app, for as long as the site sends no meetings. No summaries, since those come with the brief.
+    'App/meetings.json': JSON.stringify(feed.meetings.map((m) => ({ ...m, studies: m.studies?.map((s) => ({ ...s, item: null })) || null })), null, 1) + '\n',
     'Tests/ranking-cases.json': JSON.stringify(cases, null, 1) + '\n',
   };
 }

@@ -187,6 +187,36 @@ final class ScreensTests: XCTestCase {
         shot("23-calendar")
     }
 
+    func testLateBreakingResearch() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        tab("Journals")
+        app.buttons["page-meetings"].firstMatch.tap()
+        let past = app.buttons["studies-tct-2026"].firstMatch
+        XCTAssertTrue(past.waitForExistence(timeout: 5))
+        shot("26-meetings-with-research")
+        past.tap()
+        XCTAssertTrue(app.staticTexts["TCT 2026"].waitForExistence(timeout: 5))
+        shot("27-research")
+        app.buttons["Nov 2"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["SIMPLAAFY"].firstMatch.waitForExistence(timeout: 5))
+        let read = app.buttons["Read summary"].firstMatch
+        for _ in 0..<4 where !read.isHittable { app.swipeUp(velocity: .slow) }
+        shot("28-research-summary")
+        read.tap()
+        XCTAssertTrue(app.buttons["save"].waitForExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.tap()
+        app.terminate()
+
+        launch(["-tct"])
+        let notice = app.buttons["studies-notice"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 20))
+        shot("29-meeting-is-on")
+        notice.tap()
+        XCTAssertTrue(app.staticTexts["TCT 2026"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["PROGRESS"].firstMatch.waitForExistence(timeout: 5), "Opens on the current day")
+    }
+
     func testWelcomeThenDark() {
         launch(welcomed: false)
         XCTAssertTrue(app.buttons["Start reading"].waitForExistence(timeout: 20))

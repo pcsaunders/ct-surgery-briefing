@@ -108,6 +108,30 @@ final class BriefTests: XCTestCase {
         XCTAssertNil(feed.meetings)
     }
 
+    func testTheAppBringsItsOwnMeetingsUntilTheSiteSendsThem() throws {
+        var feed = try feed()
+        feed.meetings = nil
+        let m = BriefModel(file: LibraryFile(url: folder.appending(path: "library.json")), demo: feed, now: { [now] in now })
+        XCTAssertGreaterThan(m.meetings.count, 10)
+        XCTAssertEqual(m.past.map(\.id), ["tct-2026"])
+        XCTAssertTrue(m.past[0].lateBreaking.allSatisfy { $0.item == nil })
+    }
+
+    func testLateBreakingResearchIsListedDuringAndAfterAMeeting() throws {
+        let m = try model(), tct = try XCTUnwrap(m.meeting("tct-2026"))
+        XCTAssertEqual(tct.lateBreaking.count, 28)
+        XCTAssertEqual(tct.lateBreaking.count(where: \.isOut), 12)
+        let paper = try XCTUnwrap(tct.lateBreaking.first { $0.trial == "SIMPLAAFY" })
+        XCTAssertEqual(paper.link?.absoluteString, "https://doi.org/10.1001/jama.2026.21361")
+        XCTAssertNotNil(try XCTUnwrap(m.item(try XCTUnwrap(paper.item))).summary)
+        XCTAssertNotNil(Day.timestamp(paper.at))
+        XCTAssertTrue(m.underWay.isEmpty)
+        XCTAssertFalse(m.meetings.contains { $0.id == tct.id }, "Over, so not among the coming meetings")
+        let during = BriefModel(file: LibraryFile(url: folder.appending(path: "library.json")), demo: try feed(), now: { Date(timeIntervalSince1970: 1_793_653_200) })
+        XCTAssertEqual(during.underWay.map(\.id), ["tct-2026"])
+        XCTAssertTrue(during.past.isEmpty)
+    }
+
     func testAReminderOpensItsMeeting() throws {
         let m = try model()
         m.openMeeting("tct-2027")

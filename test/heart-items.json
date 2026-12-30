@@ -1102,5 +1102,39 @@
   "notice": "Due to elevated endotoxin levels on the delivery system",
   "audience": "both",
   "topic": "Other"
+ },
+ {
+  "id": "pm42970643",
+  "kind": "paper",
+  "pmid": "42970643",
+  "doi": "10.1001/jama.2026.21361",
+  "title": "Antithrombotic Therapy After Left Atrial Appendage Occlusion: The SIMPLAAFY Randomized Clinical Trial.",
+  "authors": [
+   "Reddy VY",
+   "Saliba WI",
+   "Waggoner T",
+   "Nair DG"
+  ],
+  "journal": "JAMA",
+  "journal_abbr": "JAMA",
+  "pub_date": "2026-11-02",
+  "entered": "2026-11-02",
+  "pub_types": [
+   "Journal Article"
+  ],
+  "design": "RCT",
+  "excluded": false,
+  "url": "https://pubmed.ncbi.nlm.nih.gov/42970643/",
+  "topic": "Atrial fibrillation",
+  "audience": "both",
+  "base_score": 88,
+  "alert": null,
+  "finding": "After appendage closure, aspirin alone and a reduced-dose anticoagulant were each noninferior to dual antiplatelet therapy for death, stroke, embolism or major bleeding at 6 months (3.3% and 5.1% vs 6.9%).",
+  "limits": "Open-label, and only patients eligible for all three regimens were enrolled.",
+  "for_surgeon": "All closures were transcatheter device implants, so surgical closure was not tested.",
+  "for_cardiologist": "Device-related thrombus at 45 days was 2.7% with aspirin, 0.9% with the anticoagulant and 3.4% with dual therapy, an exploratory comparison.",
+  "ai_score": 88,
+  "n": "1,857 patients",
+  "ai_at": "2026-12-29T09:00:00Z"
  }
 ]

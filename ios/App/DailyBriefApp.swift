@@ -64,7 +64,9 @@ enum Launch {
         if args.contains("-demo"), let url = Bundle.main.url(forResource: "demo-feed", withExtension: "json"), let feed = try? FeedClient.decode(Data(contentsOf: url)) {
             let file = LibraryFile(url: .temporaryDirectory.appending(path: "demo-library.json"))
             if !args.contains("-keep") { try? FileManager.default.removeItem(at: file.url) }
-            return BriefModel(file: file, demo: feed, now: { Date(timeIntervalSince1970: 1_798_545_600) }) // Dec 29, 2026, 12:00 UTC
+            // Dec 29, 2026, 12:00 UTC, or Nov 2, 21:00 UTC, on the third day of TCT 2026.
+            let now = Date(timeIntervalSince1970: args.contains("-tct") ? 1_793_653_200 : 1_798_545_600)
+            return BriefModel(file: file, demo: feed, now: { now })
         }
         #endif
         return BriefModel()

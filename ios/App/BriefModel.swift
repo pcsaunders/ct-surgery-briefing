@@ -145,8 +145,17 @@ final class BriefModel {
     static let soon = 14
 
     func daysLeft(_ day: String) -> Int { Day.left(day, now: now()) }
-    var meetings: [Meeting] { (feed?.meetings ?? []).filter { daysLeft($0.end) >= 0 }.sorted { ($0.start, $0.id) < ($1.start, $1.id) } }
-    func meeting(_ id: String) -> Meeting? { feed?.meetings?.first { $0.id == id } }
+    /// The site's list, or the one this version came with while the site sends none.
+    private var allMeetings: [Meeting] { feed?.meetings ?? Self.bundledMeetings }
+    private static let bundledMeetings: [Meeting] = Bundle.main.url(forResource: "meetings", withExtension: "json")
+        .flatMap { try? JSONDecoder().decode([Meeting].self, from: Data(contentsOf: $0)) } ?? []
+    var meetings: [Meeting] { allMeetings.filter { daysLeft($0.end) >= 0 }.sorted { ($0.start, $0.id) < ($1.start, $1.id) } }
+    func meeting(_ id: String) -> Meeting? { allMeetings.first { $0.id == id } }
+    func isOver(_ meeting: Meeting) -> Bool { daysLeft(meeting.end) < 0 }
+    /// Meetings under way that have late-breaking research to show.
+    var underWay: [Meeting] { meetings.filter { daysLeft($0.start) <= 0 && !$0.lateBreaking.isEmpty } }
+    /// Past meetings whose late-breaking research is still listed, newest first.
+    var past: [Meeting] { allMeetings.filter { isOver($0) && !$0.lateBreaking.isEmpty }.sorted { $0.end > $1.end } }
     func overlaps(_ meeting: Meeting) -> [Meeting] { meetings.filter(meeting.overlaps) }
     func deadlines(_ meeting: Meeting) -> [Meeting.Deadline] { meeting.deadlines.filter { daysLeft($0.date) >= 0 }.sorted { $0.date < $1.date } }
     /// Coming deadlines of the meetings followed, soonest first.

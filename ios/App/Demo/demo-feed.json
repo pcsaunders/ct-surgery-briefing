@@ -3,6 +3,330 @@
  "updated": "2026-12-29T09:07:00Z",
  "meetings": [
   {
+   "id": "tct-2026",
+   "name": "TCT",
+   "full": "Transcatheter Cardiovascular Therapeutics",
+   "start": "2026-10-31",
+   "end": "2026-11-03",
+   "city": "San Diego",
+   "side": "cardiology",
+   "url": "https://tctconference.com/",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": [],
+   "program": "https://tctconference.com/late-breaking-clinical-trials-science",
+   "studies": [
+    {
+     "id": "tct-2026/p4",
+     "trial": "P4",
+     "title": "CT or intravascular ultrasound to guide stenting",
+     "day": "2026-11-01",
+     "at": "2026-11-01T18:45:00Z",
+     "doi": "10.1056/nejmoa2610771",
+     "journal": "New England Journal of Medicine",
+     "out": "2026-11-01T18:45:00Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/transform-ii",
+     "trial": "TRANSFORM II",
+     "title": "Sirolimus-coated balloon or drug-eluting stent in native coronary arteries",
+     "day": "2026-11-01",
+     "at": "2026-11-01T18:45:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/hd-pci",
+     "trial": "HD-PCI",
+     "title": "Higher or lower heparin dose during coronary stenting",
+     "day": "2026-11-01",
+     "at": "2026-11-01T18:45:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/remedy-pilot",
+     "trial": "REMEDY-PILOT",
+     "title": "Coronary sinus reducer for angina without blocked arteries",
+     "day": "2026-11-01",
+     "at": "2026-11-01T18:45:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/veritas",
+     "trial": "VERITAS",
+     "title": "Amulet 360 device for left atrial appendage closure, 1 year",
+     "day": "2026-11-01",
+     "at": "2026-11-01T22:15:00Z",
+     "doi": "10.1016/j.jcin.2026.10.023",
+     "journal": "JACC: Cardiovascular Interventions",
+     "out": "2026-11-01T22:18:55Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/community-tr",
+     "trial": null,
+     "title": "Tricuspid regurgitation in the community, about 181,000 people",
+     "day": "2026-11-01",
+     "at": "2026-11-01T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/travel-iii",
+     "trial": "TRAVEL III",
+     "title": "LuX-Valve Plus tricuspid replacement or medical therapy",
+     "day": "2026-11-01",
+     "at": "2026-11-01T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/tric-i-hf",
+     "trial": "TRIC-I-HF",
+     "title": "Catheter treatment of tricuspid regurgitation in heart failure, by subgroup",
+     "day": "2026-11-01",
+     "at": "2026-11-01T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/early-tavr-cost",
+     "trial": "EARLY TAVR",
+     "title": "Cost of early TAVR for severe aortic stenosis without symptoms",
+     "day": "2026-11-01",
+     "at": "2026-11-01T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/progress",
+     "trial": "PROGRESS",
+     "title": "TAVR or monitoring for moderate aortic stenosis",
+     "day": "2026-11-02",
+     "at": "2026-11-02T17:40:00Z",
+     "doi": "10.1056/nejmoa2607326",
+     "journal": "New England Journal of Medicine",
+     "out": "2026-11-02T17:41:11Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/mitral-burden",
+     "trial": null,
+     "title": "Degenerative mitral valve disease worldwide over 30 years",
+     "day": "2026-11-02",
+     "at": "2026-11-02T17:40:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/clasp-ii-tr",
+     "trial": "CLASP II TR",
+     "title": "PASCAL tricuspid repair or medical therapy",
+     "day": "2026-11-02",
+     "at": "2026-11-02T17:40:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/simplaafy",
+     "trial": "SIMPLAAFY",
+     "title": "Single-drug therapy after left atrial appendage closure",
+     "day": "2026-11-02",
+     "at": "2026-11-02T17:40:00Z",
+     "doi": "10.1001/jama.2026.21361",
+     "journal": "JAMA",
+     "out": "2026-11-02T19:30:18Z",
+     "item": "pm42970643"
+    },
+    {
+     "id": "tct-2026/perisorb",
+     "trial": "PeriSorb",
+     "title": "Bioresorbable scaffold or drug-coated balloon for femoral artery disease",
+     "day": "2026-11-02",
+     "at": "2026-11-02T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/sirona",
+     "trial": "SIRONA",
+     "title": "Sirolimus- or paclitaxel-coated balloon for leg artery disease, 3 years",
+     "day": "2026-11-02",
+     "at": "2026-11-02T22:15:00Z",
+     "doi": "10.1016/j.jcin.2026.10.020",
+     "journal": "JACC: Cardiovascular Interventions",
+     "out": "2026-11-02T23:01:54Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/air-stemi",
+     "trial": "AIR STEMI",
+     "title": "Severity of other blockages and angiography-based testing after a heart attack",
+     "day": "2026-11-02",
+     "at": "2026-11-02T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/lipsia-strategy",
+     "trial": "LIPSIA-STRATEGY",
+     "title": "Fractional flow reserve from angiography or from a pressure wire",
+     "day": "2026-11-02",
+     "at": "2026-11-02T22:15:00Z",
+     "doi": "10.1016/j.jacc.2026.10.064",
+     "journal": "JACC",
+     "out": "2026-11-02T22:15:00Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/nicorandil",
+     "trial": null,
+     "title": "Nicorandil in the coronary artery to prevent no-reflow after a heart attack",
+     "day": "2026-11-02",
+     "at": "2026-11-02T22:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/pioneer-iv",
+     "trial": "PIONEER IV",
+     "title": "Angiography-based flow testing or usual care to guide stenting",
+     "day": "2026-11-03",
+     "at": "2026-11-03T18:45:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/epic17-veronica",
+     "trial": "EPIC17-VERONICA",
+     "title": "Platelet testing to step down treatment after acute coronary syndrome",
+     "day": "2026-11-03",
+     "at": "2026-11-03T18:45:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/spyral-affirm",
+     "trial": "SPYRAL AFFIRM",
+     "title": "Radiofrequency renal denervation in US practice",
+     "day": "2026-11-03",
+     "at": "2026-11-03T18:45:00Z",
+     "doi": "10.1161/circinterventions.126.017422",
+     "journal": "Circulation: Cardiovascular Interventions",
+     "out": "2026-11-03T19:21:05Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/single-closure",
+     "trial": "SINGLE-CLOSURE",
+     "title": "One or two ProGlide devices to close the access site after TAVR",
+     "day": "2026-11-03",
+     "at": "2026-11-03T18:45:00Z",
+     "doi": "10.1016/j.jacc.2026.10.055",
+     "journal": "JACC",
+     "out": "2026-11-03T19:54:48Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/iris-main",
+     "trial": "IRIS-MAIN",
+     "title": "Stents or bypass surgery for left main disease, 10 years",
+     "day": "2026-11-03",
+     "at": "2026-11-03T18:45:00Z",
+     "doi": "10.1016/s0140-6736(26)02104-5",
+     "journal": "The Lancet",
+     "out": "2026-11-03T20:31:48Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/encircle",
+     "trial": "ENCIRCLE",
+     "title": "Catheter mitral valve replacement, 2 years",
+     "day": "2026-11-03",
+     "at": "2026-11-03T20:20:00Z",
+     "doi": "10.1016/j.jacc.2026.10.047",
+     "journal": "JACC",
+     "out": "2026-11-03T20:30:33Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/protembo",
+     "trial": "PROTEMBO",
+     "title": "ProtEmbo device to protect the brain during TAVR",
+     "day": "2026-11-03",
+     "at": "2026-11-03T20:20:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "tct-2026/jena-vad",
+     "trial": "JENA-VAD",
+     "title": "Catheter valve for aortic regurgitation in patients with an LVAD",
+     "day": "2026-11-03",
+     "at": "2026-11-03T20:20:00Z",
+     "doi": "10.1016/j.jacc.2026.10.059",
+     "journal": "JACC",
+     "out": "2026-11-03T20:59:04Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/duotap",
+     "trial": "DUOTAP",
+     "title": "Routine second balloon inflation after balloon-expandable TAVR",
+     "day": "2026-11-03",
+     "at": "2026-11-03T20:20:00Z",
+     "doi": "10.1001/jamacardio.2026.5260",
+     "journal": "JAMA Cardiology",
+     "out": "2026-11-03T22:30:17Z",
+     "item": null
+    },
+    {
+     "id": "tct-2026/tavr-savr-ar",
+     "trial": null,
+     "title": "TAVR or surgery for severe aortic regurgitation, 1 year",
+     "day": "2026-11-03",
+     "at": "2026-11-03T20:20:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    }
+   ]
+  },
+  {
    "id": "sts-2027",
    "name": "STS",
    "full": "Society of Thoracic Surgeons",
@@ -18,6 +342,108 @@
      "label": "Last day to cancel for a refund",
      "date": "2027-01-12",
      "kind": "registration"
+    }
+   ],
+   "program": "https://www.sts.org/sites/default/files/2026-12/STS_2027_Final_Program_v3.pdf",
+   "studies": [
+    {
+     "id": "sts-2027/annular-enlargement",
+     "trial": null,
+     "title": "Annular enlargement during aortic valve replacement",
+     "day": "2027-01-28",
+     "at": "2027-01-28T16:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/liver-disease",
+     "trial": null,
+     "title": "Heart surgery in patients with chronic liver disease, about 36,000 patients",
+     "day": "2027-01-28",
+     "at": "2027-01-28T16:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/reup",
+     "trial": "REUP",
+     "title": "Recovering donor hearts after circulatory death",
+     "day": "2027-01-28",
+     "at": "2027-01-28T16:15:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/endoaortic-clamp",
+     "trial": null,
+     "title": "Balloon or clamp to block the aorta in minimally invasive mitral surgery",
+     "day": "2027-01-28",
+     "at": "2027-01-28T22:30:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/beta-blocker-cabg",
+     "trial": null,
+     "title": "Beta-blockers before bypass surgery",
+     "day": "2027-01-28",
+     "at": "2027-01-28T22:30:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/rapidlink",
+     "trial": "RAPIDLINK",
+     "title": "A device to connect arch branches during aortic arch surgery",
+     "day": "2027-01-28",
+     "at": "2027-01-28T22:30:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/dcd-cardioplegia",
+     "trial": null,
+     "title": "Oxygenated cardioplegia for donor hearts after circulatory death",
+     "day": "2027-01-28",
+     "at": "2027-01-29T00:00:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/sex-genetic-aneurysm",
+     "trial": null,
+     "title": "Sex, inherited risk and severity of thoracic aortic aneurysm",
+     "day": "2027-01-29",
+     "at": "2027-01-29T22:30:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
+    },
+    {
+     "id": "sts-2027/cabg-inflow",
+     "trial": null,
+     "title": "How long bypass grafts stay open when fed from the subclavian or axillary artery",
+     "day": "2027-01-29",
+     "at": "2027-01-30T00:00:00Z",
+     "doi": null,
+     "journal": null,
+     "out": null,
+     "item": null
     }
    ]
   },
@@ -48,7 +474,9 @@
      "date": "2027-02-05",
      "kind": "registration"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "acc-2027",
@@ -67,7 +495,9 @@
      "date": "2027-02-24",
      "kind": "registration"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "ishlt-2027",
@@ -86,7 +516,9 @@
      "date": "2027-02-03",
      "kind": "registration"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "aats-2027",
@@ -110,7 +542,9 @@
      "date": "2027-03-30",
      "kind": "registration"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "scai-2027",
@@ -129,7 +563,9 @@
      "date": "2027-01-12",
      "kind": "submission"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "hrs-2027",
@@ -153,7 +589,9 @@
      "date": "2027-02-16",
      "kind": "submission"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "europcr-2027",
@@ -182,7 +620,9 @@
      "date": "2027-02-10",
      "kind": "registration"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "nyvalves-2027",
@@ -195,7 +635,9 @@
    "url": "https://crf.org/crf/news-and-events/events-calendar",
    "checked": "2026-12-30",
    "note": null,
-   "deadlines": []
+   "deadlines": [],
+   "program": null,
+   "studies": null
   },
   {
    "id": "esc-2027",
@@ -219,7 +661,9 @@
      "date": "2027-05-31",
      "kind": "registration"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "hfsa-2027",
@@ -232,7 +676,9 @@
    "url": "https://hfsa.org/hfsa-annual-scientific-meeting-2027",
    "checked": "2026-12-30",
    "note": null,
-   "deadlines": []
+   "deadlines": [],
+   "program": null,
+   "studies": null
   },
   {
    "id": "elso-2027",
@@ -245,7 +691,9 @@
    "url": "https://elso.org",
    "checked": "2026-12-30",
    "note": null,
-   "deadlines": []
+   "deadlines": [],
+   "program": null,
+   "studies": null
   },
   {
    "id": "eacts-2027",
@@ -258,7 +706,9 @@
    "url": "https://www.eacts.org/41st-eacts-annual-meeting/",
    "checked": "2026-12-30",
    "note": null,
-   "deadlines": []
+   "deadlines": [],
+   "program": null,
+   "studies": null
   },
   {
    "id": "tct-2027",
@@ -271,7 +721,9 @@
    "url": "https://crf.org/crf/news-and-events/events-calendar",
    "checked": "2026-12-30",
    "note": null,
-   "deadlines": []
+   "deadlines": [],
+   "program": null,
+   "studies": null
   },
   {
    "id": "aha-2027",
@@ -290,7 +742,9 @@
      "date": "2027-01-04",
      "kind": "submission"
     }
-   ]
+   ],
+   "program": null,
+   "studies": null
   },
   {
    "id": "mitral-2027",
@@ -303,7 +757,9 @@
    "url": "https://aats.org/all-future-meetings",
    "checked": "2026-12-30",
    "note": null,
-   "deadlines": []
+   "deadlines": [],
+   "program": null,
+   "studies": null
   }
  ],
  "journals": [
@@ -1032,6 +1488,34 @@
    "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?start_search=1&event_id=100260",
    "doi": null,
    "score": 45
+  },
+  {
+   "id": "pm42970643",
+   "kind": "paper",
+   "title": "Antithrombotic Therapy After Left Atrial Appendage Occlusion: The SIMPLAAFY Randomized Clinical Trial.",
+   "authors": [
+    "Reddy VY",
+    "Saliba WI",
+    "Waggoner T",
+    "et al."
+   ],
+   "journal": "JAMA",
+   "shelf": "JAMA",
+   "published": "2026-11-02",
+   "entered": "2026-11-02",
+   "audience": "both",
+   "topic": "Atrial fibrillation",
+   "design": "RCT",
+   "sample": "1,857 patients",
+   "summary": "After appendage closure, aspirin alone and a reduced-dose anticoagulant were each noninferior to dual antiplatelet therapy for death, stroke, embolism or major bleeding at 6 months (3.3% and 5.1% vs 6.9%).",
+   "limits": "Open-label, and only patients eligible for all three regimens were enrolled.",
+   "forSurgeon": "All closures were transcatheter device implants, so surgical closure was not tested.",
+   "forCardiologist": "Device-related thrombus at 45 days was 2.7% with aspirin, 0.9% with the anticoagulant and 3.4% with dual therapy, an exploratory comparison.",
+   "alert": null,
+   "notice": null,
+   "url": "https://pubmed.ncbi.nlm.nih.gov/42970643/",
+   "doi": "10.1001/jama.2026.21361",
+   "score": 88
   }
  ]
 }

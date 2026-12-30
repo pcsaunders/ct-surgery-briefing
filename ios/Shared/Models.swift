@@ -92,12 +92,38 @@ struct Meeting: Codable, Identifiable, Hashable {
     var checked: String
     var note: String?
     var deadlines: [Deadline]
+    /// The society's page or program that lists the late-breaking research.
+    var program: String?
+    var studies: [Study]?
 
-    var link: URL? { URL(string: url).flatMap { $0.scheme == "https" ? $0 : nil } }
+    var link: URL? { Study.web(url) }
+    var programLink: URL? { program.flatMap(Study.web) }
+    var lateBreaking: [Study] { studies ?? [] }
     /// "Jan 28 to 31", or "Sep 30 to Oct 2".
     var dates: String { "\(Day.short(start)) to \(start.prefix(7) == end.prefix(7) ? Day.part(end, "d") : Day.short(end))" }
     func overlaps(_ other: Meeting) -> Bool { id != other.id && start <= other.end && end >= other.start }
     static func overlapLine(_ others: [Meeting]) -> String { "Overlaps " + others.map(\.name).joined(separator: ", ") }
+}
+
+/// One late-breaking study of a meeting, and its paper once a journal has published it.
+struct Study: Codable, Identifiable, Hashable {
+    var id: String
+    /// The trial's name, when it has one.
+    var trial: String?
+    var title: String
+    /// The day at the meeting, and the moment its session starts.
+    var day: String
+    var at: String
+    var doi: String?
+    var journal: String?
+    var out: String?
+    /// The paper in the brief, once it has a summary.
+    var item: String?
+
+    var link: URL? { doi.flatMap { Self.web("https://doi.org/\($0)") } }
+    /// The site already holds a paper back until its session starts.
+    var isOut: Bool { link != nil }
+    static func web(_ text: String) -> URL? { URL(string: text).flatMap { $0.scheme == "https" ? $0 : nil } }
 }
 
 enum Audience: String {

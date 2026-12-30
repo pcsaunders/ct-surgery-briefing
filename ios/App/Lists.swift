@@ -18,6 +18,9 @@ struct PapersView: View {
                 } else {
                     ScrollChips(options: options(topics, recalls), on: { $0 == pick }, label: Self.label) { model.picks[tab] = $0 }
                         .plainRow().padding(.top, 14)
+                    if tab == .team, pick == .today {
+                        ForEach(model.underWay) { meeting in StudiesNotice(meeting: meeting) { model.openMeeting(meeting.id) }.plainRow().padding(.top, 14) }
+                    }
                     if tab == .team, pick == .today, let next = model.due.first, model.daysLeft(next.deadline.date) <= BriefModel.soon {
                         DeadlineNotice(due: next, left: model.daysLeft(next.deadline.date)) { model.openMeeting(next.meeting.id) }.plainRow().padding(.top, 14)
                     }

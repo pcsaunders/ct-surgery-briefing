@@ -87,6 +87,13 @@ struct MeetingList: View {
             LoadingRow()
         } else {
             Heading("Meetings", "Follow a meeting to be reminded two weeks and two days before each deadline")
+            if !model.underWay.isEmpty || !model.past.isEmpty {
+                SubHeading("Late-breaking research")
+                ForEach(model.underWay + model.past) { meeting in
+                    Button { picked = meeting.id } label: { StudiesRow(meeting: meeting) }.buttonStyle(.plain).plainRow()
+                }
+                if due.isEmpty { SubHeading("All meetings") }
+            }
             if !due.isEmpty {
                 SubHeading("Your next deadlines")
                 ForEach(due) { item in
@@ -210,7 +217,7 @@ struct MeetingView: View {
     @State private var adding = false
 
     var body: some View {
-        let following = model.library.meetings.contains(meeting.id), overlaps = model.overlaps(meeting), deadlines = model.deadlines(meeting)
+        let following = model.library.meetings.contains(meeting.id), over = model.isOver(meeting), overlaps = over ? [] : model.overlaps(meeting), deadlines = model.deadlines(meeting)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -220,16 +227,21 @@ struct MeetingView: View {
                     if !overlaps.isEmpty { Text(Meeting.overlapLine(overlaps)).font(.text(16)).foregroundStyle(Ink.red) }
                 }
                 Flow(spacing: 8) {
-                    FollowButton(meeting: meeting)
-                    Button("Add to calendar") { adding = true }.buttonStyle(SquareButton()).accessibilityIdentifier("add-to-calendar")
+                    if !over {
+                        FollowButton(meeting: meeting)
+                        Button("Add to calendar") { adding = true }.buttonStyle(SquareButton()).accessibilityIdentifier("add-to-calendar")
+                    }
                     if let url = meeting.link { Link("Official page", destination: url).buttonStyle(SquareButton()) }
                 }
-                PageSection("Deadlines") {
-                    if deadlines.isEmpty { Text(meeting.deadlines.isEmpty ? "None listed on the official page when it was checked." : "The listed deadlines have passed.").font(.text(16)).foregroundStyle(Ink.soft) }
-                    VStack(spacing: 0) { ForEach(deadlines, id: \.self) { DeadlineRow(label: $0.label, date: $0.date, left: model.daysLeft($0.date)) } }
-                    if let note = meeting.note { Text(note).font(.text(15)).foregroundStyle(Ink.muted) }
+                StudiesSection(meeting: meeting)
+                if !over {
+                    PageSection("Deadlines") {
+                        if deadlines.isEmpty { Text(meeting.deadlines.isEmpty ? "None listed on the official page when it was checked." : "The listed deadlines have passed.").font(.text(16)).foregroundStyle(Ink.soft) }
+                        VStack(spacing: 0) { ForEach(deadlines, id: \.self) { DeadlineRow(label: $0.label, date: $0.date, left: model.daysLeft($0.date)) } }
+                        if let note = meeting.note { Text(note).font(.text(15)).foregroundStyle(Ink.muted) }
+                    }
                 }
-                if following {
+                if following, !over {
                     PageSection("Remind me") {
                         kind("Registration and rates", Meeting.registration)
                         kind("Submissions", Meeting.submission)
@@ -240,7 +252,7 @@ struct MeetingView: View {
                         }
                     }
                 }
-                Text("Dates checked \(Day.label(meeting.checked) ?? meeting.checked). They can change, so confirm on the official page before you book or submit.").font(.text(14)).foregroundStyle(Ink.muted)
+                Text("\(over ? "List" : "Dates") checked \(Day.label(meeting.checked) ?? meeting.checked).\(over ? "" : " They can change, so confirm on the official page before you book or submit.")").font(.text(14)).foregroundStyle(Ink.muted)
             }
             .foregroundStyle(Ink.ink).padding(20).frame(maxWidth: 680, alignment: .leading).frame(maxWidth: .infinity)
         }
@@ -250,6 +262,111 @@ struct MeetingView: View {
 
     private func kind(_ title: String, _ kind: String) -> some View {
         Toggle(isOn: Binding(get: { model.library.deadlineKinds.contains(kind) }, set: { model.setDeadlineKind(kind, on: $0) })) { Text(title).font(.text(16)) }.tint(Ink.topic)
+    }
+}
+
+// MARK: Late-breaking research
+
+/// "4 of 9 have a paper out".
+private func outLine(_ studies: [Study]) -> String { "\(studies.count(where: \.isOut)) of \(studies.count) \(studies.count == 1 ? "has" : "have") a paper out" }
+
+/// On the front page while a meeting is on.
+struct StudiesNotice: View {
+    let meeting: Meeting
+    let open: () -> Void
+    var body: some View {
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(meeting.name) is on: late-breaking research").font(.strong(16))
+                Text(outLine(meeting.lateBreaking)).font(.text(15))
+            }
+            .foregroundStyle(Ink.paper).multilineTextAlignment(.leading).padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Ink.ink).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityIdentifier("studies-notice")
+    }
+}
+
+private struct StudiesRow: View {
+    let meeting: Meeting
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(meeting.name) \(meeting.start.prefix(4))").font(.strong(16)).foregroundStyle(Ink.ink)
+                Text(outLine(meeting.lateBreaking)).font(.text(15)).foregroundStyle(Ink.soft)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(Ink.muted).accessibilityHidden(true)
+        }
+        .multilineTextAlignment(.leading).padding(.vertical, 10).frame(minHeight: 48)
+        .overlay(alignment: .bottom) { Rectangle().fill(Ink.line).frame(height: 1) }
+        .contentShape(Rectangle()).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityIdentifier("studies-\(meeting.id)")
+    }
+}
+
+/// The announced studies, one meeting day at a time: those with a paper first.
+private struct StudiesSection: View {
+    let meeting: Meeting
+    @Environment(BriefModel.self) private var model
+    @State private var chosen: String?
+    @State private var reading: Item?
+
+    var body: some View {
+        let all = meeting.lateBreaking, days = Array(Set(all.map(\.day))).sorted(), over = model.isOver(meeting)
+        let day = chosen ?? days.first { model.daysLeft($0) == 0 } ?? days.first ?? ""
+        let shown = all.filter { $0.day == day }.sorted { ($0.at, $0.id) < ($1.at, $1.id) }, out = shown.filter(\.isOut), waiting = shown.filter { !$0.isOut }
+        PageSection("Late-breaking research") {
+            if all.isEmpty {
+                Text("The studies appear here once the program is out and they have been added. During the meeting, each one is marked when its paper is published.").font(.text(16)).foregroundStyle(Ink.soft)
+            } else {
+                Text(over ? "\(outLine(all)). Papers can follow weeks after a meeting." : "Each study is marked when its paper is published. \(outLine(all)).").font(.text(15)).foregroundStyle(Ink.soft)
+                if days.count > 1 { Chips(options: days, on: { $0 == day }, label: { Day.short($0) }) { chosen = $0 } }
+                if !out.isEmpty { group("Paper out", out) }
+                if !waiting.isEmpty { group("No paper yet", waiting) }
+                if let url = meeting.programLink { Link("Meeting program", destination: url).buttonStyle(SquareButton()) }
+                Text("The app matches papers to studies automatically and can miss one. Headings are ours, not the society's.").font(.text(14)).foregroundStyle(Ink.muted)
+            }
+        }
+        .sheet(item: $reading) { item in
+            NavigationStack {
+                PaperView(item: item).navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { reading = nil } } }
+            }
+        }
+    }
+
+    private func group(_ title: String, _ studies: [Study]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("\(title) (\(studies.count))").font(.label(13)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.muted).padding(.vertical, 8).accessibilityAddTraits(.isHeader)
+            ForEach(studies) { study in
+                Rectangle().fill(Ink.line).frame(height: 1)
+                row(study).padding(.vertical, 12)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ study: Study) -> some View {
+        let item = study.item.flatMap(model.item)
+        return VStack(alignment: .leading, spacing: 4) {
+            if let trial = study.trial { Text(trial).font(.label(13)).tracking(0.5).foregroundStyle(Ink.topic) }
+            Text(study.title).font(.strong(17)).foregroundStyle(Ink.ink)
+            if let journal = study.journal, let out = study.out.flatMap(Day.timestamp) {
+                Text("\(journal), \(out.formatted(.dateTime.month(.abbreviated).day()))").font(.text(14, .subheadline)).foregroundStyle(Ink.muted)
+            } else if let at = Day.timestamp(study.at), at > model.now() {
+                Text("Session starts \(at.formatted(.dateTime.month(.abbreviated).day().hour().minute())), your time").font(.text(14, .subheadline)).foregroundStyle(Ink.muted)
+            }
+            if let summary = item?.summary {
+                (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(summary)).font(.text(15)).foregroundStyle(Ink.soft)
+            }
+            if let url = study.link {
+                Flow(spacing: 8) {
+                    if let item { Button("Read summary") { model.setRead(true, item.id); reading = item }.buttonStyle(SmallButton()) }
+                    Link("Open paper", destination: url).buttonStyle(SmallButton()).accessibilityLabel("Open the paper for \(study.trial ?? study.title)")
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
