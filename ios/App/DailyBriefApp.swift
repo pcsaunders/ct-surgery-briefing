@@ -23,8 +23,12 @@ struct DailyBriefApp: App {
                 .preferredColorScheme(look.scheme)
                 .tint(Ink.ink)
                 .onOpenURL { model.open($0) }
-                .onChange(of: phase, initial: true) { if phase == .active { Task { await model.refresh() } } }
+                .onChange(of: phase, initial: true) {
+                    if phase == .active { Task { await model.refresh() } }
+                    if phase == .background { RecallAlerts.schedule() }
+                }
         }
+        .backgroundTask(.appRefresh(RecallAlerts.task)) { await RecallAlerts.check() }
     }
 }
 
@@ -41,7 +45,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        await MainActor.run { Self.model?.tab = .week }
+        let id = response.notification.request.identifier
+        await MainActor.run {
+            if id.hasPrefix(RecallAlerts.prefix) { Self.model?.openRecall(String(id.dropFirst(RecallAlerts.prefix.count))) }
+            else if let meeting = MeetingReminders.meeting(from: id) { Self.model?.openMeeting(meeting) }
+            else { Self.model?.openFridayReview() }
+        }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner] }
 }
@@ -55,7 +64,9 @@ enum Launch {
         if args.contains("-demo"), let url = Bundle.main.url(forResource: "demo-feed", withExtension: "json"), let feed = try? FeedClient.decode(Data(contentsOf: url)) {
             let file = LibraryFile(url: .temporaryDirectory.appending(path: "demo-library.json"))
             if !args.contains("-keep") { try? FileManager.default.removeItem(at: file.url) }
-            return BriefModel(file: file, demo: feed, now: { Date(timeIntervalSince1970: 1_798_286_400) }) // Dec 26, 2026, 12:00 UTC
+            // Dec 29, 2026, 12:00 UTC, or Nov 2, 21:00 UTC, on the third day of TCT 2026.
+            let now = Date(timeIntervalSince1970: args.contains("-tct") ? 1_793_653_200 : 1_798_545_600)
+            return BriefModel(file: file, demo: feed, now: { now })
         }
         #endif
         return BriefModel()

@@ -34,7 +34,8 @@ struct FeedClient {
     static func decode(_ data: Data) throws -> Feed {
         struct Version: Decodable { var version: Int }
         guard let v = try? JSONDecoder().decode(Version.self, from: data) else { throw FeedError.unavailable }
-        guard v.version == 1 else { throw FeedError.newer }
+        guard v.version >= 2 else { throw FeedError.unavailable } // a copy cached by the surgery-only version
+        guard v.version == 2 else { throw FeedError.newer }
         do { return try JSONDecoder().decode(Feed.self, from: data) } catch { throw FeedError.unavailable }
     }
 }

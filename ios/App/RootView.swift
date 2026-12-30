@@ -10,9 +10,9 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            TodayView().tabItem { Label("Today", systemImage: "list.number") }.tag(Tab.today)
-            WeekView().tabItem { Label("Week", systemImage: "calendar") }.tag(Tab.week)
-            TopicsView().tabItem { Label("Topics", systemImage: "square.grid.2x2") }.tag(Tab.topics)
+            PapersView(tab: .team, audience: .both).tabItem { Label("Heart Team", systemImage: "heart.text.square") }.tag(Tab.team)
+            PapersView(tab: .surgery, audience: .surgery).tabItem { Label("Surgery", systemImage: "cross.case") }.tag(Tab.surgery)
+            PapersView(tab: .cardiology, audience: .cardiology).tabItem { Label("Cardiology", systemImage: "waveform.path.ecg") }.tag(Tab.cardiology)
             JournalsView().tabItem { Label("Journals", systemImage: "book.closed") }.tag(Tab.journals)
             SavedView().tabItem { Label("Saved", systemImage: "bookmark") }.tag(Tab.saved)
         }
@@ -42,7 +42,7 @@ private struct ToastView: View {
             HStack(spacing: 16) {
                 Text(toast.text).font(.semi(15))
                 if let id = toast.undo {
-                    Button("Undo") { model.undoSkip(id) }.font(.label(14)).underline()
+                    Button("Undo") { model.undo(id) }.font(.label(14)).underline()
                 }
             }
             .foregroundStyle(Ink.paper)
@@ -83,6 +83,7 @@ struct Shell<Content: View>: View {
                         Rectangle().fill(Ink.ink).frame(width: 3).ignoresSafeArea(edges: .bottom)
                         Group {
                             if let id = picked ?? first, let item = model.item(id) { PaperView(item: item).id(id) }
+                            else if let id = picked ?? first, let meeting = model.meeting(id) { MeetingView(meeting: meeting).id(id) }
                             else { Text("Pick a paper to read it here.").font(.text(16)).foregroundStyle(Ink.muted) }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,16 +94,17 @@ struct Shell<Content: View>: View {
                     page.toolbar(.hidden, for: .navigationBar)
                         .navigationDestination(item: $picked) { id in
                             if let item = model.item(id) { PaperView(item: item).navigationBarTitleDisplayMode(.inline) }
+                            else if let meeting = model.meeting(id) { MeetingView(meeting: meeting).navigationBarTitleDisplayMode(.inline) }
                         }
                 }
             }
         }
         .background(Ink.paper)
-        .onChange(of: picked) { if let picked { model.setRead(true, picked) } }
+        .onChange(of: picked) { if let picked, model.meeting(picked) == nil { model.setRead(true, picked) } }
         .onChange(of: model.requested, initial: true) {
-            guard tab == .today, let id = model.requested else { return }
+            guard let id = model.requested, tab == (model.meeting(id) == nil ? .team : .journals) else { return }
             model.requested = nil
-            if model.item(id) != nil { picked = id }
+            if model.item(id) != nil || model.meeting(id) != nil { picked = id }
         }
     }
 
@@ -118,6 +120,7 @@ struct Shell<Content: View>: View {
 private struct HeaderBar: View {
     @Environment(BriefModel.self) private var model
     @State private var settings = false
+    @State private var choosing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -129,6 +132,7 @@ private struct HeaderBar: View {
                     Text(model.status).font(.text(13, .caption)).foregroundStyle(model.stale ? Ink.red : Ink.muted)
                 }
                 Spacer(minLength: 8)
+                Button("My brief") { choosing = true }.buttonStyle(SmallButton()).accessibilityHint("Choose topics and journals")
                 Button { settings = true } label: {
                     Image(systemName: "gearshape.fill").font(.system(size: 19)).frame(width: 44, height: 44).contentShape(Rectangle())
                 }
@@ -138,5 +142,6 @@ private struct HeaderBar: View {
             Rectangle().fill(Ink.ink).frame(height: 3)
         }
         .sheet(isPresented: $settings) { SettingsView() }
+        .sheet(isPresented: $choosing) { MyBriefView() }
     }
 }

@@ -16,6 +16,7 @@
     { "path": "/api/heart-refresh?slot=22", "schedule": "0 22 * * *" }
   ],
   "functions": {
+    "api/heart-team.mjs": { "maxDuration": 60 },
     "api/refresh.mjs": { "maxDuration": 300 },
     "api/heart-refresh.mjs": { "maxDuration": 300 }
   }

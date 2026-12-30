@@ -13,8 +13,8 @@ struct PaperView: View {
         let saved = model.library.action(item.id) == .save
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let alert = item.alert {
-                    Text(alert).font(.heading(13, .caption)).tracking(0.7).textCase(.uppercase).foregroundStyle(Ink.red)
+                if item.alert != nil {
+                    Text(item.alertLine).font(.heading(13, .caption)).tracking(0.7).textCase(.uppercase).foregroundStyle(Ink.red)
                         .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Ink.redBack).overlay(alignment: .top) { Rectangle().fill(Ink.red).frame(height: 3) }
                         .padding(.bottom, 16)
@@ -28,7 +28,16 @@ struct PaperView: View {
                         if !saved { model.set(.save, for: item) } else if model.note(item.id).isEmpty { model.removeSaved(item.id) } else { confirming = true }
                     }
                     .buttonStyle(SquareButton(filled: true)).accessibilityIdentifier("save").accessibilityHint(saved ? "Removes it from Saved" : "")
-                    if !saved {
+                    if item.alert != nil {
+                        let dismissed = model.library.dismissed.contains(item.id)
+                        Button(dismissed ? "Restore alert" : "Dismiss alert") {
+                            if dismissed { return model.restoreAlert(item.id) }
+                            model.dismissAlert(item)
+                            if width != .regular { dismiss() }
+                        }
+                        .buttonStyle(SquareButton())
+                    }
+                    if !saved, !(item.isRecall && item.alert != nil) { // skipping would hide a Class I recall everywhere
                         Button("Skip") {
                             model.set(.skip, for: item)
                             if width != .regular { dismiss() }
@@ -37,16 +46,21 @@ struct PaperView: View {
                     }
                     if let url = item.fullTextURL { Link(item.isRecall ? "FDA notice" : "Full paper", destination: url).buttonStyle(SquareButton()) }
                     if !item.isRecall, item.doi != nil, let url = item.sourceURL { Link("PubMed", destination: url).buttonStyle(SquareButton()) }
-                    if let url = item.fullTextURL {
-                        ShareLink(item: url, subject: Text(item.title), message: Text(Self.shareText(item, store: AppInfo.link("StoreURL")))) { Text("Share") }.buttonStyle(SquareButton())
+                    if item.fullTextURL != nil {
+                        ShareLink(item: SharedText.text(item, store: AppInfo.link("StoreURL")), subject: Text(item.title)) { Text("Send to a colleague") }
+                            .buttonStyle(SquareButton()).accessibilityIdentifier("send")
                     }
                 }
                 .padding(.vertical, 18)
 
                 if let why = item.why { Section("Why it matters", why, strong: true) }
-                if let summary = item.summary { Section("Summary", summary) }
+                if let summary = item.summary { Section("Finding", summary, strong: item.why == nil) }
+                if item.forSurgeon != nil || item.forCardiologist != nil { SideLines(item: item, size: 17).textSelection(.enabled).padding(.bottom, 20) }
                 if let limits = item.limits { Section("Limitation", limits) }
-                if let notice = item.notice { Section("FDA wording", notice) }
+                if let notice = item.notice {
+                    Section("FDA wording", notice)
+                    Text("This may be an excerpt. The FDA notice has every device, model and lot number.").font(.text(13, .caption)).foregroundStyle(Ink.muted).padding(.top, 14)
+                }
                 if !item.isRecall {
                     Text(item.summary == nil ? "No summary for this paper yet. The abstract is on PubMed." : "Written by AI from the abstract only, not the full paper. Check the source before acting on it.")
                         .font(.text(13, .caption)).foregroundStyle(Ink.muted).padding(.top, 14)
@@ -68,11 +82,6 @@ struct PaperView: View {
             ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { writing = false } }
         }
         .onAppear { note = model.note(item.id) }
-    }
-
-    static func shareText(_ item: Item, store: URL?) -> String {
-        let paper = "\(item.title) \(item.sourceLine)"
-        return store.map { "\(paper)\n\nFrom \(AppInfo.name): \($0.absoluteString)" } ?? paper
     }
 
     private var notes: some View {

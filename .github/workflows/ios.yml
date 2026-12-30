@@ -2,7 +2,7 @@ name: iOS app
 on:
   pull_request:
     branches: [main]
-    paths: ["ios/**", "lib/rank.mjs", "lib/app-feed.mjs", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "lib/rank.mjs", "lib/heart/**", ".github/workflows/ios.yml"]
 permissions: { contents: read }
 concurrency: { group: "ios-${{ github.head_ref || github.ref_name }}", cancel-in-progress: true }
 jobs:

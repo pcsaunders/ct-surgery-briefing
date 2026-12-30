@@ -6,8 +6,28 @@ on:
 permissions: { contents: read }
 concurrency: { group: testflight }
 jobs:
+  # A quick look at the key and app record first, so a mistake there does not wait for a Mac.
+  account:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ios/scripts/apple.mjs
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
   upload:
-    runs-on: macos-15
+    needs: account
+    # GitHub often runs out of Macs, so ask for three kinds. Each has its own build number, and any one that gets through is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-15-intel, slot: 1 }
+          - { mac: macos-15, slot: 2 }
+          - { mac: macos-26, slot: 3 }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
     defaults: { run: { working-directory: ios } }
@@ -19,9 +39,15 @@ jobs:
           APPLE_KEY: ${{ secrets.APPLE_KEY }}
           APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
-      - run: brew install xcodegen && xcodegen generate
+      - name: Create the Xcode project
+        # Homebrew has no ready-made copy for Intel Macs and spends a long time building one.
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build
-        run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" "$GITHUB_RUN_NUMBER"
+        run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" "$((GITHUB_RUN_NUMBER * 10 + ${{ matrix.slot }}))"
       - name: Sign and upload
         env:
           APPLE_KEY: ${{ secrets.APPLE_KEY }}

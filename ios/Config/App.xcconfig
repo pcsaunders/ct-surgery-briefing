@@ -6,14 +6,14 @@ APP_BUNDLE_ID = com.cardiacdailybrief.app
 DEVELOPMENT_TEAM =
 
 // Working name. HOME_NAME is the short label under the icon.
-APP_NAME = Cardiac Surgery Daily Brief
-HOME_NAME = Daily Brief
+APP_NAME = Heart Team Daily
+HOME_NAME = Heart Team
 
 MARKETING_VERSION = 1.0
 CURRENT_PROJECT_VERSION = 1
 
 // "$()" keeps the slashes from starting a comment.
-FEED_URL = https:/$()/ct-surgery-briefing.vercel.app/api/app
+FEED_URL = https:/$()/ct-surgery-briefing.vercel.app/api/heart-team
 // Settings shows these links only once they are filled in.
 PRIVACY_URL = https:/$()/ct-surgery-briefing.vercel.app/privacy.html
 SUPPORT_URL = https:/$()/ct-surgery-briefing.vercel.app/support.html
