@@ -17,6 +17,8 @@ struct Library: Codable, Equatable {
     /// Meetings followed, and which of their deadlines to be reminded of.
     var meetings: Set<String> = []
     var deadlineKinds: Set<String> = [Meeting.registration, Meeting.submission]
+    /// Alerts taken off the top of the lists. A dismissed recall stays under FDA recalls.
+    var dismissed: Set<String> = []
 
     init() {}
 
@@ -29,6 +31,7 @@ struct Library: Codable, Equatable {
         journalsOff = try c.decodeIfPresent(Set<String>.self, forKey: .journalsOff) ?? []
         meetings = try c.decodeIfPresent(Set<String>.self, forKey: .meetings) ?? []
         deadlineKinds = try c.decodeIfPresent(Set<String>.self, forKey: .deadlineKinds) ?? [Meeting.registration, Meeting.submission]
+        dismissed = try c.decodeIfPresent(Set<String>.self, forKey: .dismissed) ?? []
     }
 
     var saved: [Item] { entries.values.filter { $0.action == .save }.sorted { $0.at > $1.at }.map(\.item) }

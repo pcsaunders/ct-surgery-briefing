@@ -60,6 +60,22 @@ final class ScreensTests: XCTestCase {
         shot("4-saved")
     }
 
+    func testDismissAnAlert() {
+        launch()
+        let crosses = app.buttons.matching(identifier: "dismiss-alert")
+        XCTAssertTrue(crosses.firstMatch.waitForExistence(timeout: 20))
+        shot("24-alerts-with-dismiss")
+        crosses.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Undo"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["all-alerts"].exists, "Two alerts are left, so there is nothing to unfold")
+        shot("25-alert-dismissed")
+        app.terminate()
+
+        launch(["-keep"])
+        XCTAssertTrue(crosses.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["all-alerts"].exists)
+    }
+
     func testEveryTabAndSettings() {
         launch()
         for (i, name) in ["Surgery", "Cardiology", "Journals"].enumerated() {

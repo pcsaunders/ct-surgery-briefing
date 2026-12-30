@@ -42,7 +42,7 @@ private struct ToastView: View {
             HStack(spacing: 16) {
                 Text(toast.text).font(.semi(15))
                 if let id = toast.undo {
-                    Button("Undo") { model.undoSkip(id) }.font(.label(14)).underline()
+                    Button("Undo") { model.undo(id) }.font(.label(14)).underline()
                 }
             }
             .foregroundStyle(Ink.paper)

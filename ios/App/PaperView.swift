@@ -28,7 +28,16 @@ struct PaperView: View {
                         if !saved { model.set(.save, for: item) } else if model.note(item.id).isEmpty { model.removeSaved(item.id) } else { confirming = true }
                     }
                     .buttonStyle(SquareButton(filled: true)).accessibilityIdentifier("save").accessibilityHint(saved ? "Removes it from Saved" : "")
-                    if !saved {
+                    if item.alert != nil {
+                        let dismissed = model.library.dismissed.contains(item.id)
+                        Button(dismissed ? "Restore alert" : "Dismiss alert") {
+                            if dismissed { return model.restoreAlert(item.id) }
+                            model.dismissAlert(item)
+                            if width != .regular { dismiss() }
+                        }
+                        .buttonStyle(SquareButton())
+                    }
+                    if !saved, !(item.isRecall && item.alert != nil) { // skipping would hide a Class I recall everywhere
                         Button("Skip") {
                             model.set(.skip, for: item)
                             if width != .regular { dismiss() }
