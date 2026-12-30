@@ -102,7 +102,7 @@ struct MeetingList: View {
                 }
                 SubHeading("All meetings")
             }
-            Chips(options: [Audience.both, .surgery, .cardiology], on: { $0 == side }, label: { $0 == .both ? "All" : $0 == .surgery ? "Cardiac surgery" : "Cardiology" }) { side = $0 }
+            Chips(options: [Audience.both, .surgery, .cardiology], on: { $0 == side }, label: { $0 == .both ? "All" : $0 == .surgery ? "Cardiac Surgery" : "Cardiology" }) { side = $0 }
                 .plainRow().padding(.vertical, 8)
             if shown.isEmpty { Empty("No meetings are listed right now.") }
             ForEach(shown) { MeetingRow(meeting: $0, overlaps: model.overlaps($0), picked: $picked) }
