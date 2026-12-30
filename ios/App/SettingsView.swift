@@ -78,7 +78,7 @@ struct WelcomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(AppInfo.name).font(.heading(38, .largeTitle)).tracking(-1.3).textCase(.uppercase).foregroundStyle(Ink.ink).accessibilityAddTraits(.isHeader)
-                Text("New cardiac surgery and cardiology papers, ranked every morning. The first list holds the papers that matter to both sides, with a line for each.").font(.text(17)).foregroundStyle(Ink.soft)
+                Text("New Cardiac Surgery and Cardiology papers, ranked every morning. The first list holds the papers that matter to both sides, with a line for each.").font(.text(17)).foregroundStyle(Ink.soft)
                 Rectangle().fill(Ink.ink).frame(height: 3)
                 Text("Topics to rank higher").font(.heading(20, .title3)).tracking(-0.5).textCase(.uppercase).foregroundStyle(Ink.ink)
                 TopicPicker()

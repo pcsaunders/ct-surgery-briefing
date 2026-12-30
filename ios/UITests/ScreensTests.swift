@@ -152,7 +152,7 @@ final class ScreensTests: XCTestCase {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
         tab("Surgery")
-        XCTAssertTrue(app.staticTexts["New papers for the cardiac surgeon"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["New papers in Cardiac Surgery"].waitForExistence(timeout: 20))
         app.buttons["LVAD and shock"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Top-ranked papers of the last 14 days"].waitForExistence(timeout: 5))
         XCTAssertTrue(papers.firstMatch.exists)

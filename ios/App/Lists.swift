@@ -82,8 +82,8 @@ struct PapersView: View {
         case .today:
             switch audience {
             case .both: "Papers that matter to both sides"
-            case .surgery: "New papers for the cardiac surgeon"
-            case .cardiology: "New papers for the cardiologist"
+            case .surgery: "New papers in Cardiac Surgery"
+            case .cardiology: "New papers in Cardiology"
             }
         case .week: "The best of the last seven days"
         case .recalls: "Class I and Class II recalls of heart devices, posted in the last 60 days"
