@@ -1,0 +1,16 @@
+name: Send to beta review
+# Sends one build to Apple for the outside testers. Runs only on a push to testflight-review.
+on:
+  push: { branches: [testflight-review] }
+permissions: { contents: read }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ios/scripts/review.mjs
+        env:
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
