@@ -92,14 +92,15 @@ final class BriefModel {
     /// Shared alerts, recalls among them, show in all three tabs. An alert shows even when its journal is switched off.
     func alerts(_ audience: Audience) -> [Item] {
         let live = (feed?.items ?? [])
-            .filter { $0.alert != nil && audience.includes($0) && library.action($0.id) != .skip && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
+            .filter { $0.alert != nil && audience.includes($0) && library.action($0.id) != .skip && !library.dismissed.contains($0.id) && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
         let s = scores()
         let recalls = live.filter(\.isRecall).sorted { ($0.entered, $0.id) > ($1.entered, $1.id) }
         let papers = live.filter { !$0.isRecall }.sorted { (s[$0.id] ?? 0, $0.id) > (s[$1.id] ?? 0, $1.id) }
         return recalls + papers
     }
     func today(_ audience: Audience) -> [Item] {
-        let shown = Set(alerts(audience).map(\.id))
+        // A dismissed paper alert does not come back as a numbered paper; its topic list still has it.
+        let shown = Set(alerts(audience).map(\.id)).union(library.dismissed)
         return Ranking.today(for: audience, papers.filter { !shown.contains($0.id) }, score: scores(), groups: feed?.groups ?? [:], now: now())
     }
     /// Twelve papers. In the side tabs, at most seven are shared, so that side's own papers keep room.
@@ -138,8 +139,14 @@ final class BriefModel {
         case nil: toast = nil
         }
     }
-    func undoSkip(_ id: String) {
-        if library.action(id) == .skip { library.entries[id] = nil }
+    func dismissAlert(_ item: Item) {
+        library.dismissed.insert(item.id)
+        toast = Toast(text: item.isRecall ? "Dismissed. It stays under FDA recalls." : "Alert dismissed", undo: item.id)
+    }
+    func restoreAlert(_ id: String) { library.dismissed.remove(id) }
+    /// Takes back the skip or the dismissal the toast is about.
+    func undo(_ id: String) {
+        if library.action(id) == .skip { library.entries[id] = nil } else { restoreAlert(id) }
         toast = nil
     }
     func removeSaved(_ id: String) {

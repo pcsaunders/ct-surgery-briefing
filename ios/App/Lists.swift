@@ -20,7 +20,7 @@ struct PapersView: View {
                         .plainRow().padding(.top, 14)
                     if !alerts.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            ForEach(allAlerts ? alerts : Array(alerts.prefix(Self.alertsShown))) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
+                            ForEach(allAlerts ? alerts : Array(alerts.prefix(Self.alertsShown))) { item in AlertRow(item: item, dismiss: { withAnimation { model.dismissAlert(item) } }) { picked.wrappedValue = item.id } }
                             if alerts.count > Self.alertsShown {
                                 Button(allAlerts ? "Show fewer alerts" : "All \(alerts.count) alerts") { allAlerts.toggle() }
                                     .buttonStyle(SquareButton()).accessibilityIdentifier("all-alerts")
@@ -198,22 +198,28 @@ struct LoadingRow: View {
 
 struct AlertRow: View {
     let item: Item
+    let dismiss: () -> Void
     let open: () -> Void
     var body: some View {
-        Button(action: open) {
-            HStack(spacing: 0) {
-                Rectangle().fill(Ink.red).frame(width: 4)
+        HStack(spacing: 0) {
+            Rectangle().fill(Ink.red).frame(width: 4)
+            Button(action: open) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.alertLine).font(.label(11.5)).tracking(0.6).textCase(.uppercase).foregroundStyle(Ink.red).lineLimit(1)
                     Text(item.title).font(.semi(15)).foregroundStyle(Ink.ink).lineLimit(item.isRecall ? 3 : 2).multilineTextAlignment(.leading)
                 }
-                .padding(.horizontal, 12).padding(.vertical, 9)
-                Spacer(minLength: 0)
+                .padding(.leading, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
             }
-            .fixedSize(horizontal: false, vertical: true) // or the list squeezes long titles to one line
-            .background(Ink.redBack).contentShape(Rectangle())
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+            Button(action: dismiss) {
+                Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Ink.soft)
+                    .frame(width: 44).frame(minHeight: 44, maxHeight: .infinity).contentShape(Rectangle())
+            }
+            .accessibilityLabel("Dismiss alert").accessibilityIdentifier("dismiss-alert")
         }
-        .buttonStyle(.plain).accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: false, vertical: true) // or the list squeezes long titles to one line
+        .background(Ink.redBack)
     }
 }
 

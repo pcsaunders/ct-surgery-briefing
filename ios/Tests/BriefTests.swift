@@ -117,8 +117,22 @@ final class BriefTests: XCTestCase {
         let m = try model(), top = try XCTUnwrap(m.today(.both).first)
         m.set(.skip, for: top)
         XCTAssertFalse((m.today(.both) + m.week(.both) + m.topic(top.topic, .both) + m.journal(nil)).contains { $0.id == top.id })
-        m.undoSkip(top.id)
+        m.undo(top.id)
         XCTAssertEqual(m.today(.both).first?.id, top.id)
+    }
+
+    func testADismissedAlertLeavesTheTopButStaysFindable() throws {
+        let m = try model(), alerts = m.alerts(.both), recall = alerts[0], paper = alerts[1]
+        m.dismissAlert(recall)
+        m.dismissAlert(paper)
+        for tab in [Audience.both, .surgery, .cardiology] { XCTAssertFalse(m.alerts(tab).contains { [recall.id, paper.id].contains($0.id) }) }
+        XCTAssertTrue(m.recalls.contains { $0.id == recall.id }, "Still under FDA recalls")
+        XCTAssertFalse(m.today(.both).contains { $0.id == paper.id }, "Does not come back as a numbered paper")
+        XCTAssertTrue(m.topic(paper.topic, .both).contains { $0.id == paper.id })
+        XCTAssertTrue(m.library.weights.isEmpty, "Dismissing does not change the ranking")
+        XCTAssertEqual(try model().alerts(.both).map(\.id), [alerts[2].id], "Kept after a restart")
+        m.undo(recall.id)
+        XCTAssertEqual(m.alerts(.both).map(\.id), [recall.id, alerts[2].id])
     }
 
     func testSavesNotesAndReadMarksSurviveARestart() throws {
