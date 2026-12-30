@@ -11,9 +11,15 @@ const get = async (path) => {
 const id = readFileSync(new URL('../Config/App.xcconfig', import.meta.url), 'utf8').match(/^APP_BUNDLE_ID *= *(\S+)$/m)[1];
 const app = (await get(`apps?filter[bundleId]=${id}`)).data.find((a) => a.attributes.bundleId === id);
 if (!app) { console.log('::error::The app does not exist yet'); process.exit(1); }
-const { data, included = [] } = await get(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=5&include=buildBetaDetail`);
+const { data, included = [] } = await get(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=20&include=buildBetaDetail,betaAppReviewSubmission,preReleaseVersion`);
 if (!data.length) console.log('No builds have arrived yet');
+const of = (b, kind) => included.find((i) => i.id === b.relationships?.[kind]?.data?.id && i.type !== 'buildBetaDetails')?.attributes;
 for (const b of data) {
   const beta = included.find((i) => i.id === b.relationships?.buildBetaDetail?.data?.id)?.attributes;
-  console.log(`Build ${b.attributes.version}: ${b.attributes.processingState}, internal testing: ${beta?.internalBuildState ?? 'unknown'}, uploaded ${b.attributes.uploadedDate}`);
+  console.log(`Build ${b.attributes.version}: ${b.attributes.processingState}, internal: ${beta?.internalBuildState ?? 'unknown'}, external: ${beta?.externalBuildState ?? 'unknown'}, review: ${of(b, 'betaAppReviewSubmission')?.betaReviewState ?? 'none'} ${of(b, 'betaAppReviewSubmission')?.submittedDate ?? ''}, version ${of(b, 'preReleaseVersion')?.version}, uploaded ${b.attributes.uploadedDate}`);
+}
+const groups = await get(`apps/${app.id}/betaGroups?limit=20`);
+for (const g of groups.data) {
+  const builds = (await get(`betaGroups/${g.id}/builds?limit=50`)).data.map((b) => b.attributes.version);
+  console.log(`${g.attributes.isInternalGroup ? 'Internal' : 'External'} group: public link ${g.attributes.publicLinkEnabled ? 'on' : 'off'}, builds ${builds.join(', ') || 'none'}`);
 }
