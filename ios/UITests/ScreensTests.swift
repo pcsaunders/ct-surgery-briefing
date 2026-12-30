@@ -76,6 +76,18 @@ final class ScreensTests: XCTestCase {
         XCTAssertFalse(app.buttons["all-alerts"].exists)
     }
 
+    /// The front page with nothing in the way: no maker of a recalled device belongs in a store listing.
+    func testFrontPageWithEveryAlertDismissed() {
+        launch()
+        let crosses = app.buttons.matching(identifier: "dismiss-alert")
+        XCTAssertTrue(crosses.firstMatch.waitForExistence(timeout: 20))
+        for _ in 0..<3 where crosses.firstMatch.waitForExistence(timeout: 5) { crosses.firstMatch.tap() }
+        XCTAssertTrue(crosses.firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Undo"].firstMatch.waitForNonExistence(timeout: 20))
+        XCTAssertTrue(papers.firstMatch.exists)
+        shot("30-heart-team-no-alerts")
+    }
+
     func testEveryTabAndSettings() {
         launch()
         for (i, name) in ["Surgery", "Cardiology", "Journals"].enumerated() {
