@@ -23,3 +23,8 @@ for (const g of groups.data) {
   const builds = (await get(`betaGroups/${g.id}/builds?limit=50`)).data.map((b) => b.attributes.version);
   console.log(`${g.attributes.isInternalGroup ? 'Internal' : 'External'} group: public link ${g.attributes.publicLinkEnabled ? 'on' : 'off'}, builds ${builds.join(', ') || 'none'}`);
 }
+// Says only whether the text that testers see mentions the old name or cardiology; the text itself is not printed.
+const about = (text) => `${text ? `${text.length} characters` : 'empty'}, old name: ${/daily brief/i.test(text ?? '')}, cardiology: ${/cardiolog/i.test(text ?? '')}, old address: ${/cardiacsurgerydailybrief/i.test(text ?? '')}`;
+for (const t of (await get(`apps/${app.id}/betaAppLocalizations`)).data) console.log(`Test description (${t.attributes.locale}): ${about(t.attributes.description)}`);
+const notes = (await get(`apps/${app.id}/betaAppReviewDetail`)).data;
+console.log(`Notes for the reviewer: ${about(notes.attributes.notes)}`);
