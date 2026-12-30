@@ -1,5 +1,5 @@
-name: App Store name
-# Sets the name on the App Store Connect record. Runs on a push to app-store-name.
+name: TestFlight feedback email
+# Sets the TestFlight feedback email. Runs on a push to app-store-name.
 on:
   push: { branches: [app-store-name] }
 permissions: { contents: read }
@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: node ios/scripts/rename.mjs
+      - run: node ios/scripts/feedback-email.mjs
         env:
           APPLE_KEY: ${{ secrets.APPLE_KEY }}
           APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
