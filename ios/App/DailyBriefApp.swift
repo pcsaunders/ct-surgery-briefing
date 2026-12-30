@@ -47,7 +47,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let id = response.notification.request.identifier
         await MainActor.run {
-            if id.hasPrefix(RecallAlerts.prefix) { Self.model?.openRecall(String(id.dropFirst(RecallAlerts.prefix.count))) } else { Self.model?.openFridayReview() }
+            if id.hasPrefix(RecallAlerts.prefix) { Self.model?.openRecall(String(id.dropFirst(RecallAlerts.prefix.count))) }
+            else if let meeting = MeetingReminders.meeting(from: id) { Self.model?.openMeeting(meeting) }
+            else { Self.model?.openFridayReview() }
         }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner] }

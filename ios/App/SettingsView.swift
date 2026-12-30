@@ -143,13 +143,14 @@ struct SettingsView: View {
                     Text("Alerts: AI picks the papers marked \u{201C}Could change practice\u{201D} from guidelines, randomized trials and meta-analyses. Fixed rules add other alerts, including every FDA Class I recall listed here. No person checks them first.")
                     Text("Summaries: AI reads the abstract, never the full paper, and writes the finding, the main limitation and, for shared papers, a line for the surgeon and a line for the cardiologist. No person checks each one. Every paper links to its source.")
                     Text("Recalls: device recalls from the FDA, shown in the FDA's own wording and shortened when long. The FDA notice has every model and lot number.")
+                    Text("Meetings: dates and deadlines come from each society's own site and can change. The day of the last check is shown with each meeting. Reminders are set on this device.")
                 }
                 .font(.text(15))
                 group("About") {
                     Text(AppInfo.notice)
                     Text("Paper records come from PubMed, courtesy of the U.S. National Library of Medicine, and may not be the most current version there. Recalls come from the FDA.")
                     Text("This app is not affiliated with or endorsed by the National Library of Medicine, the FDA, or any journal or society.")
-                    Text("No account and no tracking. Your saves, notes and ranking stay on this device.")
+                    Text("No account and no tracking. Your saves, notes, ranking and followed meetings stay on this device.")
                     if let url = AppInfo.link("PrivacyURL") { Link("Privacy policy", destination: url).buttonStyle(SquareButton()) }
                     if let url = AppInfo.link("SupportURL") { Link("Support", destination: url).buttonStyle(SquareButton()) }
                     Text("Version \(AppInfo.version). Typefaces: Archivo and Instrument Sans, SIL Open Font License.").font(.text(13, .caption)).foregroundStyle(Ink.muted)

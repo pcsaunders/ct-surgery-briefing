@@ -5,6 +5,7 @@ import { assessHeart, toUpdate } from '../lib/heart/ai.mjs';
 import { buildHeartFeed } from '../lib/heart/feed.mjs';
 import { makeHeartHandlers } from '../lib/heart/handlers.mjs';
 import { runHeartRefresh } from '../lib/heart/refresh.mjs';
+import { MEETINGS, meetingsFrom } from '../lib/heart/meetings.mjs';
 import { audienceOf, journalOf, pickFor, pickToday, toHeart, topicOf, worthReading } from '../lib/heart/rules.mjs';
 import { heartMemory } from './heart-store.mjs';
 
@@ -52,6 +53,20 @@ test('the side tabs mix in shared papers but keep room for their own', () => {
   const got = pickFor(list, 'surgery', NOW);
   assert.deepEqual([got.length, got.filter((i) => i.audience === 'both').length, got.filter((i) => i.audience === 'surgery').length], [8, 5, 3]);
   assert.ok(pickFor(list, 'both', NOW).every((i) => i.audience === 'both'));
+});
+
+test('every meeting is complete, in order, and leaves the feed a week after it ends', () => {
+  const day = /^20\d\d-\d\d-\d\d$/;
+  assert.equal(new Set(MEETINGS.map((m) => m.id)).size, MEETINGS.length);
+  for (const m of MEETINGS) {
+    assert.ok(day.test(m.start) && day.test(m.end) && day.test(m.checked) && m.start <= m.end, m.id);
+    assert.ok(Date.parse(m.end) - Date.parse(m.start) < 7 * 86400000 && m.url.startsWith('https://') && ['both', 'surgery', 'cardiology'].includes(m.side), m.id);
+    assert.equal(new Set(m.deadlines.map((d) => d.label)).size, m.deadlines.length, m.id);
+    for (const d of m.deadlines) assert.ok(day.test(d.date) && Number.isFinite(Date.parse(d.date)) && d.date < m.start, `${m.id} ${d.label}`);
+  }
+  assert.equal(meetingsFrom(NOW).length, MEETINGS.length);
+  assert.ok(meetingsFrom(Date.parse('2027-02-03')).some((m) => m.id === 'sts-2027'));
+  assert.ok(!meetingsFrom(Date.parse('2027-02-10')).some((m) => m.id === 'sts-2027'));
 });
 
 test('journal names match with a place name or dots, and nothing else does', () => {

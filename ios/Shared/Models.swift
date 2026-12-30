@@ -55,6 +55,8 @@ struct Feed: Codable {
     var updated: String?
     var journals: [Journal]
     var items: [Item]
+    /// Missing from a copy cached before the meetings list existed.
+    var meetings: [Meeting]?
 
     var updatedDate: Date? { updated.flatMap(Day.timestamp) }
     /// Which side each journal belongs to, by the short name that papers carry.
@@ -66,6 +68,36 @@ struct Journal: Codable, Identifiable, Hashable {
     var id: String
     var name: String
     var group: String
+}
+
+/// A society meeting. The list comes with the feed, so a date can change without a new app.
+struct Meeting: Codable, Identifiable, Hashable {
+    struct Deadline: Codable, Hashable {
+        var label: String
+        var date: String
+        var kind: String
+    }
+    static let registration = "registration", submission = "submission"
+
+    var id: String
+    var name: String
+    var full: String
+    var start: String
+    var end: String
+    var city: String
+    /// "both", "surgery" or "cardiology".
+    var side: String
+    var url: String
+    /// The day someone last compared this with the official page.
+    var checked: String
+    var note: String?
+    var deadlines: [Deadline]
+
+    var link: URL? { URL(string: url).flatMap { $0.scheme == "https" ? $0 : nil } }
+    /// "Jan 28 to 31", or "Sep 30 to Oct 2".
+    var dates: String { "\(Day.short(start)) to \(start.prefix(7) == end.prefix(7) ? Day.part(end, "d") : Day.short(end))" }
+    func overlaps(_ other: Meeting) -> Bool { id != other.id && start <= other.end && end >= other.start }
+    static func overlapLine(_ others: [Meeting]) -> String { "Overlaps " + others.map(\.name).joined(separator: ", ") }
 }
 
 enum Audience: String {
@@ -112,6 +144,27 @@ enum Day {
     static func age(_ day: String, now: Date) -> Int {
         guard let d = date(day) else { return .max / 1_000_000 }
         return max(0, Int((now.timeIntervalSince(d) / seconds).rounded(.down)))
+    }
+
+    /// The start of that calendar day where the reader is. Deadlines and meetings are days, not moments.
+    static func local(_ day: String, _ calendar: Calendar = .current) -> Date? {
+        let n = day.split(separator: "-").compactMap { Int($0) }
+        return n.count == 3 ? calendar.date(from: DateComponents(year: n[0], month: n[1], day: n[2])) : nil
+    }
+    /// Days from today to that day: 0 is today, below 0 is past.
+    static func left(_ day: String, now: Date, _ calendar: Calendar = .current) -> Int {
+        guard let d = local(day, calendar) else { return -1 }
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: d).day ?? -1
+    }
+    /// "Jan 8".
+    static func short(_ day: String) -> String { "\(part(day, "MMM")) \(part(day, "d"))" }
+    static func part(_ day: String, _ format: String) -> String {
+        guard let d = date(day) else { return "" }
+        let f = DateFormatter()
+        f.locale = parser.locale
+        f.timeZone = parser.timeZone
+        f.dateFormat = format
+        return f.string(from: d)
     }
 
     static func label(_ day: String) -> String? { text(day, .init(locale: Locale(identifier: "en_US")).month(.abbreviated).day().year()) }

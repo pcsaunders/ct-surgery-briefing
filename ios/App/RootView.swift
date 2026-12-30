@@ -83,6 +83,7 @@ struct Shell<Content: View>: View {
                         Rectangle().fill(Ink.ink).frame(width: 3).ignoresSafeArea(edges: .bottom)
                         Group {
                             if let id = picked ?? first, let item = model.item(id) { PaperView(item: item).id(id) }
+                            else if let id = picked ?? first, let meeting = model.meeting(id) { MeetingView(meeting: meeting).id(id) }
                             else { Text("Pick a paper to read it here.").font(.text(16)).foregroundStyle(Ink.muted) }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,16 +94,17 @@ struct Shell<Content: View>: View {
                     page.toolbar(.hidden, for: .navigationBar)
                         .navigationDestination(item: $picked) { id in
                             if let item = model.item(id) { PaperView(item: item).navigationBarTitleDisplayMode(.inline) }
+                            else if let meeting = model.meeting(id) { MeetingView(meeting: meeting).navigationBarTitleDisplayMode(.inline) }
                         }
                 }
             }
         }
         .background(Ink.paper)
-        .onChange(of: picked) { if let picked { model.setRead(true, picked) } }
+        .onChange(of: picked) { if let picked, model.meeting(picked) == nil { model.setRead(true, picked) } }
         .onChange(of: model.requested, initial: true) {
-            guard tab == .team, let id = model.requested else { return }
+            guard let id = model.requested, tab == (model.meeting(id) == nil ? .team : .journals) else { return }
             model.requested = nil
-            if model.item(id) != nil { picked = id }
+            if model.item(id) != nil || model.meeting(id) != nil { picked = id }
         }
     }
 

@@ -1,6 +1,311 @@
 {
  "version": 2,
  "updated": "2026-12-29T09:07:00Z",
+ "meetings": [
+  {
+   "id": "sts-2027",
+   "name": "STS",
+   "full": "Society of Thoracic Surgeons",
+   "start": "2027-01-28",
+   "end": "2027-01-31",
+   "city": "San Diego",
+   "side": "surgery",
+   "url": "https://sts.org/annual-meeting-faq",
+   "checked": "2026-12-30",
+   "note": "Submissions are closed.",
+   "deadlines": [
+    {
+     "label": "Last day to cancel for a refund",
+     "date": "2027-01-12",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "crt-2027",
+   "name": "CRT",
+   "full": "Cardiovascular Research Technologies",
+   "start": "2027-03-06",
+   "end": "2027-03-09",
+   "city": "Washington, DC",
+   "side": "cardiology",
+   "url": "https://crtmeeting.org/",
+   "checked": "2026-12-30",
+   "note": "Abstracts are closed.",
+   "deadlines": [
+    {
+     "label": "Innovation submissions close",
+     "date": "2027-01-08",
+     "kind": "submission"
+    },
+    {
+     "label": "Late-breaking trials close",
+     "date": "2027-01-15",
+     "kind": "submission"
+    },
+    {
+     "label": "Advance rate ends",
+     "date": "2027-02-05",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "acc-2027",
+   "name": "ACC",
+   "full": "American College of Cardiology, with the World Congress of Cardiology",
+   "start": "2027-04-10",
+   "end": "2027-04-12",
+   "city": "Houston",
+   "side": "cardiology",
+   "url": "https://accscientificsession.acc.org/Registration-and-Hotels/Registration-Rates-and-Dates",
+   "checked": "2026-12-30",
+   "note": "Late-breaking trial submissions are closed.",
+   "deadlines": [
+    {
+     "label": "Advance rate ends",
+     "date": "2027-02-24",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "ishlt-2027",
+   "name": "ISHLT",
+   "full": "International Society for Heart and Lung Transplantation",
+   "start": "2027-04-14",
+   "end": "2027-04-17",
+   "city": "Sydney",
+   "side": "both",
+   "url": "https://ishlt.org/annual-meeting/registration",
+   "checked": "2026-12-30",
+   "note": "Abstracts are closed.",
+   "deadlines": [
+    {
+     "label": "Early rate ends",
+     "date": "2027-02-03",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "aats-2027",
+   "name": "AATS",
+   "full": "American Association for Thoracic Surgery",
+   "start": "2027-05-01",
+   "end": "2027-05-04",
+   "city": "Los Angeles",
+   "side": "surgery",
+   "url": "https://events.aats.org/am27/frequently-asked-questions-am27",
+   "checked": "2026-12-30",
+   "note": "Submissions are closed.",
+   "deadlines": [
+    {
+     "label": "Early rate ends",
+     "date": "2027-02-16",
+     "kind": "registration"
+    },
+    {
+     "label": "Advance rate ends",
+     "date": "2027-03-30",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "scai-2027",
+   "name": "SCAI",
+   "full": "Society for Cardiovascular Angiography and Interventions",
+   "start": "2027-05-02",
+   "end": "2027-05-04",
+   "city": "Fort Lauderdale",
+   "side": "cardiology",
+   "url": "https://scai.org/scai2027",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": [
+    {
+     "label": "Abstracts and cases close",
+     "date": "2027-01-12",
+     "kind": "submission"
+    }
+   ]
+  },
+  {
+   "id": "hrs-2027",
+   "name": "Heart Rhythm",
+   "full": "Heart Rhythm Society",
+   "start": "2027-05-13",
+   "end": "2027-05-16",
+   "city": "San Francisco",
+   "side": "cardiology",
+   "url": "https://heartrhythm.com/registration",
+   "checked": "2026-12-30",
+   "note": "Late-breaking submissions open January 11.",
+   "deadlines": [
+    {
+     "label": "Early rate ends",
+     "date": "2027-02-11",
+     "kind": "registration"
+    },
+    {
+     "label": "Late-breaking trials close",
+     "date": "2027-02-16",
+     "kind": "submission"
+    }
+   ]
+  },
+  {
+   "id": "europcr-2027",
+   "name": "EuroPCR",
+   "full": "Interventional cardiology",
+   "start": "2027-05-18",
+   "end": "2027-05-21",
+   "city": "Paris",
+   "side": "cardiology",
+   "url": "https://pcronline.com/Courses/EuroPCR/call-for-submissions/Call-for-Science",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": [
+    {
+     "label": "Abstracts close",
+     "date": "2027-01-11",
+     "kind": "submission"
+    },
+    {
+     "label": "Late-breaking trials close",
+     "date": "2027-01-25",
+     "kind": "submission"
+    },
+    {
+     "label": "Early rate ends",
+     "date": "2027-02-10",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "nyvalves-2027",
+   "name": "New York Valves",
+   "full": "The Structural Heart Summit",
+   "start": "2027-06-23",
+   "end": "2027-06-25",
+   "city": "New York",
+   "side": "both",
+   "url": "https://crf.org/crf/news-and-events/events-calendar",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": []
+  },
+  {
+   "id": "esc-2027",
+   "name": "ESC Congress",
+   "full": "European Society of Cardiology",
+   "start": "2027-08-27",
+   "end": "2027-08-30",
+   "city": "Milan",
+   "side": "cardiology",
+   "url": "https://escardio.org/events/congresses/esc-congress",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": [
+    {
+     "label": "Abstracts close",
+     "date": "2027-03-01",
+     "kind": "submission"
+    },
+    {
+     "label": "Early rate ends",
+     "date": "2027-05-31",
+     "kind": "registration"
+    }
+   ]
+  },
+  {
+   "id": "hfsa-2027",
+   "name": "HFSA",
+   "full": "Heart Failure Society of America",
+   "start": "2027-09-24",
+   "end": "2027-09-27",
+   "city": "Charlotte",
+   "side": "both",
+   "url": "https://hfsa.org/hfsa-annual-scientific-meeting-2027",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": []
+  },
+  {
+   "id": "elso-2027",
+   "name": "ELSO",
+   "full": "Extracorporeal Life Support Organization",
+   "start": "2027-09-25",
+   "end": "2027-09-28",
+   "city": "Denver",
+   "side": "both",
+   "url": "https://elso.org",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": []
+  },
+  {
+   "id": "eacts-2027",
+   "name": "EACTS",
+   "full": "European Association for Cardio-Thoracic Surgery",
+   "start": "2027-10-06",
+   "end": "2027-10-09",
+   "city": "Berlin",
+   "side": "surgery",
+   "url": "https://www.eacts.org/41st-eacts-annual-meeting/",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": []
+  },
+  {
+   "id": "tct-2027",
+   "name": "TCT",
+   "full": "Transcatheter Cardiovascular Therapeutics",
+   "start": "2027-10-18",
+   "end": "2027-10-21",
+   "city": "San Francisco",
+   "side": "cardiology",
+   "url": "https://crf.org/crf/news-and-events/events-calendar",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": []
+  },
+  {
+   "id": "aha-2027",
+   "name": "AHA",
+   "full": "American Heart Association Scientific Sessions",
+   "start": "2027-11-05",
+   "end": "2027-11-08",
+   "city": "Boston",
+   "side": "cardiology",
+   "url": "https://professional.heart.org/en/meetings/scientific-sessions",
+   "checked": "2026-12-30",
+   "note": "Abstract dates are not posted yet.",
+   "deadlines": [
+    {
+     "label": "Session ideas close",
+     "date": "2027-01-04",
+     "kind": "submission"
+    }
+   ]
+  },
+  {
+   "id": "mitral-2027",
+   "name": "Mitral Conclave",
+   "full": "American Association for Thoracic Surgery",
+   "start": "2027-12-16",
+   "end": "2027-12-17",
+   "city": "New York",
+   "side": "both",
+   "url": "https://aats.org/all-future-meetings",
+   "checked": "2026-12-30",
+   "note": null,
+   "deadlines": []
+  }
+ ],
  "journals": [
   {
    "id": "Annals",

@@ -145,6 +145,32 @@ final class ScreensTests: XCTestCase {
         shot("19-recall-alerts")
     }
 
+    func testFollowAMeeting() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        tab("Journals")
+        app.buttons["page-meetings"].firstMatch.tap()
+        let follow = app.buttons["Follow EuroPCR"].firstMatch
+        XCTAssertTrue(app.buttons["Follow STS"].firstMatch.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !(follow.exists && follow.isHittable) { app.swipeUp(velocity: .slow) }
+        follow.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(app.buttons["Following EuroPCR"].firstMatch.waitForExistence(timeout: 5))
+        for _ in 0..<3 { app.swipeDown() }
+        shot("20-meetings")
+        app.buttons["Heart Team"].firstMatch.tap()
+        let notice = app.buttons["deadline-notice"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        shot("21-deadline-notice")
+        notice.tap()
+        XCTAssertTrue(app.staticTexts["EuroPCR 2027"].waitForExistence(timeout: 5))
+        shot("22-meeting")
+        app.buttons["add-to-calendar"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 3)
+        shot("23-calendar")
+    }
+
     func testWelcomeThenDark() {
         launch(welcomed: false)
         XCTAssertTrue(app.buttons["Start reading"].waitForExistence(timeout: 20))

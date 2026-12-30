@@ -68,6 +68,54 @@ final class BriefTests: XCTestCase {
         XCTAssertTrue(RecallAlerts.new(in: feed, seen: [], now: entered).isEmpty)
     }
 
+    func testFollowedMeetingsListTheirDeadlinesInOrder() throws {
+        let m = try model()
+        XCTAssertGreaterThan(m.meetings.count, 10)
+        XCTAssertTrue(m.due.isEmpty)
+        m.toggleMeeting("europcr-2027")
+        m.toggleMeeting("sts-2027")
+        XCTAssertEqual(m.due.map(\.deadline.date), ["2027-01-11", "2027-01-12", "2027-01-25", "2027-02-10"])
+        m.setDeadlineKind(Meeting.submission, on: false)
+        XCTAssertEqual(m.due.map(\.meeting.name), ["STS", "EuroPCR"])
+        XCTAssertEqual(try model().library.meetings, ["europcr-2027", "sts-2027"], "Following survives a restart")
+        XCTAssertEqual(m.overlaps(try XCTUnwrap(m.meeting("aats-2027"))).map(\.name), ["SCAI"])
+        XCTAssertEqual(m.meeting("sts-2027")?.dates, "Jan 28 to 31")
+    }
+
+    func testRemindersComeTwoWeeksAndTwoDaysBefore() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let meetings = try XCTUnwrap(try feed().meetings), both: Set = [Meeting.registration, Meeting.submission]
+        let plans = MeetingReminders.plan(meetings, following: ["europcr-2027"], kinds: both, now: now, calendar: calendar)
+        let days = plans.map { plan in [Calendar.Component.month, .day, .hour].map { calendar.component($0, from: plan.at) } }
+        XCTAssertEqual(days, [[1, 9, 9], [1, 11, 9], [1, 23, 9], [1, 27, 9], [2, 8, 9]], "January 11 is under two weeks away, so only its second reminder is left")
+        XCTAssertEqual(plans[0].body, "Abstracts close: Jan 11, in two days. Confirm on the official page.")
+        XCTAssertEqual(MeetingReminders.meeting(from: plans[0].id), "europcr-2027")
+        XCTAssertNil(MeetingReminders.meeting(from: Reminder.id))
+        XCTAssertTrue(MeetingReminders.plan(meetings, following: [], kinds: both, now: now).isEmpty)
+        XCTAssertLessThanOrEqual(MeetingReminders.plan(meetings, following: Set(meetings.map(\.id)), kinds: both, now: now).count, MeetingReminders.most)
+    }
+
+    func testDaysLeftCountsCalendarDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let late = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 11, hour: 23, minute: 30)))
+        XCTAssertEqual([Day.left("2027-01-11", now: late, calendar), Day.left("2027-01-12", now: late, calendar), Day.left("2027-01-10", now: late, calendar)], [0, 1, -1])
+    }
+
+    func testAFeedWithoutMeetingsStillOpens() throws {
+        let feed = try FeedClient.decode(Data(#"{"version":2,"journals":[],"items":[]}"#.utf8))
+        XCTAssertNil(feed.meetings)
+    }
+
+    func testAReminderOpensItsMeeting() throws {
+        let m = try model()
+        m.openMeeting("tct-2027")
+        XCTAssertEqual(m.tab, .journals)
+        XCTAssertTrue(m.showsMeetings)
+        XCTAssertEqual(m.requested, "tct-2027")
+    }
+
     func testATappedRecallOpensIt() throws {
         let m = try model(), id = try XCTUnwrap(m.recalls.first).id
         m.tab = .saved
@@ -102,7 +150,8 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(library.saved.first?.why, "It matters.")
         XCTAssertEqual(library.notes["pm1"], "Keep")
         XCTAssertEqual(library.topics, ["Aortic valve", "Mitral and tricuspid", "LVAD and shock", "Coronary"])
-        XCTAssertTrue(library.journalsOff.isEmpty)
+        XCTAssertTrue(library.journalsOff.isEmpty && library.meetings.isEmpty)
+        XCTAssertEqual(library.deadlineKinds.count, 2)
     }
 
     func testTheFridayReminderOpensTheWeek() throws {

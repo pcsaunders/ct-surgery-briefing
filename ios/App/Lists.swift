@@ -18,6 +18,9 @@ struct PapersView: View {
                 } else {
                     ScrollChips(options: options(topics, recalls), on: { $0 == pick }, label: Self.label) { model.picks[tab] = $0 }
                         .plainRow().padding(.top, 14)
+                    if tab == .team, pick == .today, let next = model.due.first, model.daysLeft(next.deadline.date) <= BriefModel.soon {
+                        DeadlineNotice(due: next, left: model.daysLeft(next.deadline.date)) { model.openMeeting(next.meeting.id) }.plainRow().padding(.top, 14)
+                    }
                     if !alerts.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(allAlerts ? alerts : Array(alerts.prefix(Self.alertsShown))) { item in AlertRow(item: item) { picked.wrappedValue = item.id } }
@@ -94,8 +97,20 @@ struct JournalsView: View {
     var body: some View {
         let on = model.journalsOn, shelf = on.contains { $0.id == picked } ? picked : "All"
         let items = model.journal(shelf == "All" ? nil : shelf)
+        Group {
+            if model.showsMeetings {
+                Shell(tab: .journals, first: model.meetings.first?.id) { picked in PaperList { PageSwitch(); MeetingList(picked: picked) } }
+            } else {
+                journals(on, shelf, items)
+            }
+        }
+        .sheet(isPresented: $choosing) { MyBriefView(journalsFirst: true) }
+    }
+
+    private func journals(_ on: [Journal], _ shelf: String, _ items: [Item]) -> some View {
         Shell(tab: .journals, first: items.first?.id) { paper in
             PaperList {
+                PageSwitch()
                 Heading("Journals", "New papers from the last 30 days")
                 Button("Choose journals (\(on.count) of \(model.journals.count) on)") { choosing = true }.buttonStyle(SquareButton())
                     .plainRow().padding(.bottom, 12)
@@ -105,7 +120,6 @@ struct JournalsView: View {
                 ForEach(items) { PaperRow(item: $0, picked: paper) }
             }
         }
-        .sheet(isPresented: $choosing) { MyBriefView(journalsFirst: true) }
     }
 }
 

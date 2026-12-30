@@ -14,6 +14,9 @@ struct Library: Codable, Equatable {
     var topics: Set<String> = []
     /// Journals switched off, so one added to the brief later starts switched on.
     var journalsOff: Set<String> = []
+    /// Meetings followed, and which of their deadlines to be reminded of.
+    var meetings: Set<String> = []
+    var deadlineKinds: Set<String> = [Meeting.registration, Meeting.submission]
 
     init() {}
 
@@ -24,6 +27,8 @@ struct Library: Codable, Equatable {
         read = try c.decodeIfPresent(Set<String>.self, forKey: .read) ?? []
         topics = Set((try c.decodeIfPresent(Set<String>.self, forKey: .topics) ?? []).flatMap(Topics.updated))
         journalsOff = try c.decodeIfPresent(Set<String>.self, forKey: .journalsOff) ?? []
+        meetings = try c.decodeIfPresent(Set<String>.self, forKey: .meetings) ?? []
+        deadlineKinds = try c.decodeIfPresent(Set<String>.self, forKey: .deadlineKinds) ?? [Meeting.registration, Meeting.submission]
     }
 
     var saved: [Item] { entries.values.filter { $0.action == .save }.sorted { $0.at > $1.at }.map(\.item) }

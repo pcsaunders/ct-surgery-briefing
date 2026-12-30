@@ -17,14 +17,18 @@ final class BriefModel {
     var tab = Tab.team
     /// What each paper tab shows; today's list unless something else was picked.
     var picks: [Tab: Pick] = [:]
-    /// A paper asked for from outside: a widget tap.
+    /// The Journals tab shows journals or meetings.
+    var showsMeetings = false
+    /// A paper or meeting asked for from outside: a widget or notification tap.
     var requested: String?
+    private(set) var remindersBlocked = false
 
     @ObservationIgnored let now: () -> Date
     @ObservationIgnored private let client: FeedClient
     @ObservationIgnored private let file: LibraryFile
     @ObservationIgnored private let demo: Feed?
     @ObservationIgnored private var lastFetch: Date?
+    @ObservationIgnored private var reminderWork: Task<Void, Never>?
 
     init(client: FeedClient = FeedClient(), file: LibraryFile = LibraryFile(), demo: Feed? = nil, now: @escaping () -> Date = { .now }) {
         self.client = client
@@ -47,6 +51,7 @@ final class BriefModel {
             lastFetch = now()
             problem = nil
             if let feed { RecallAlerts.markSeen(feed) } // on screen now, so no notification is needed
+            if !library.meetings.isEmpty { syncReminders() } // a deadline may have moved
         } catch is CancellationError {
         } catch let error as URLError {
             if error.code != .cancelled { problem = error.code == .notConnectedToInternet ? "You are offline" : "Could not reach the brief" }
@@ -127,6 +132,50 @@ final class BriefModel {
     var saved: [Item] { library.saved }
 
     func item(_ id: String) -> Item? { feed?.items.first { $0.id == id } ?? library.entries[id]?.item }
+
+    // MARK: Meetings
+
+    struct Due: Identifiable {
+        var meeting: Meeting
+        var deadline: Meeting.Deadline
+        var id: String { "\(meeting.id) \(deadline.label)" }
+    }
+    /// A deadline this many days away or fewer is shown in red and on the front page.
+    static let soon = 14
+
+    func daysLeft(_ day: String) -> Int { Day.left(day, now: now()) }
+    var meetings: [Meeting] { (feed?.meetings ?? []).filter { daysLeft($0.end) >= 0 }.sorted { ($0.start, $0.id) < ($1.start, $1.id) } }
+    func meeting(_ id: String) -> Meeting? { feed?.meetings?.first { $0.id == id } }
+    func overlaps(_ meeting: Meeting) -> [Meeting] { meetings.filter(meeting.overlaps) }
+    func deadlines(_ meeting: Meeting) -> [Meeting.Deadline] { meeting.deadlines.filter { daysLeft($0.date) >= 0 }.sorted { $0.date < $1.date } }
+    /// Coming deadlines of the meetings followed, soonest first.
+    var due: [Due] {
+        meetings.filter { library.meetings.contains($0.id) }
+            .flatMap { meeting in deadlines(meeting).filter { library.deadlineKinds.contains($0.kind) }.map { Due(meeting: meeting, deadline: $0) } }
+            .sorted { ($0.deadline.date, $0.id) < ($1.deadline.date, $1.id) }
+    }
+    func toggleMeeting(_ id: String) {
+        library.meetings.formSymmetricDifference([id])
+        syncReminders(ask: library.meetings.contains(id))
+    }
+    func setDeadlineKind(_ kind: String, on: Bool) {
+        if on { library.deadlineKinds.insert(kind) } else { library.deadlineKinds.remove(kind) }
+        syncReminders()
+    }
+    /// One change at a time, so an older plan never lands after a newer one.
+    private func syncReminders(ask: Bool = false) {
+        let before = reminderWork
+        reminderWork = Task {
+            await before?.value
+            if ask { remindersBlocked = !(await Reminder.allowed()) }
+            await MeetingReminders.sync(MeetingReminders.plan(meetings, following: library.meetings, kinds: library.deadlineKinds, now: now()))
+        }
+    }
+    func openMeeting(_ id: String) {
+        tab = .journals
+        showsMeetings = true
+        requested = id
+    }
 
     // MARK: Actions
 
