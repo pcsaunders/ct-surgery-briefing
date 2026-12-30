@@ -5,7 +5,7 @@ import { assessHeart, toUpdate } from '../lib/heart/ai.mjs';
 import { buildHeartFeed } from '../lib/heart/feed.mjs';
 import { makeHeartHandlers } from '../lib/heart/handlers.mjs';
 import { runHeartRefresh } from '../lib/heart/refresh.mjs';
-import { audienceOf, journalOf, pickToday, toHeart, topicOf, worthReading } from '../lib/heart/rules.mjs';
+import { audienceOf, journalOf, pickFor, pickToday, toHeart, topicOf, worthReading } from '../lib/heart/rules.mjs';
 import { heartMemory } from './heart-store.mjs';
 
 const NOW = Date.parse('2026-12-29T12:00:00Z');
@@ -23,6 +23,35 @@ test('papers are sorted by subject, not by journal', () => {
   assert.equal(topicOf('Transcatheter Tricuspid Valve Replacement'), 'Mitral and tricuspid');
   assert.equal(topicOf('Outcomes after TAVI'), 'Aortic valve');
   assert.equal(topicOf('Left atrial appendage closure'), 'Atrial fibrillation');
+});
+
+test('pulmonary hypertension has its own topic', () => {
+  for (const t of ['Sotatercept reduces post-capillary pulmonary vascular resistance in pulmonary arterial hypertension.', 'Real world experience of inhaled treprostinil for pulmonary hypertension associated with interstitial lung disease.',
+    'Pulmonary thromboendarterectomy with moderate hypothermia']) assert.equal(topicOf(t), 'Pulmonary hypertension', t);
+  assert.equal(topicOf('Resistant hypertension and blood pressure targets'), 'Prevention');
+  assert.equal(topicOf('Reduced-dose thrombolysis for acute pulmonary embolism'), 'Pulmonary embolism');
+});
+
+test('general thoracic papers stay out, and heart papers with similar words stay in', () => {
+  const kept = (title) => worthReading(toHeart(paper(1, { title, journal_abbr: 'Ann Thorac Surg' })));
+  for (const t of ['Patterns of Recurrence Risk After Sublobar Resection in Spread Through Air Spaces Positive Lung Adenocarcinoma', 'The Canon of Thoracic Surgery: A guide to Foundational Evidence for Trainees.',
+    'Clinical Performance of a Tumor-Informed Whole Genome-Based ctDNA Assay for Predicting Recurrence in Early-Stage Resectable Disease']) assert.ok(!kept(t), t);
+  for (const t of ['Long-term risk of dementia after open thoracic aortic surgery', 'The American Association for Thoracic Surgery/The Society of Thoracic Surgeons expert consensus on aortic stenosis',
+    'Inhaled treprostinil for pulmonary hypertension associated with interstitial lung disease']) assert.ok(kept(t), t);
+});
+
+test('an unread paper on an unrecognized subject waits for AI, and a stored thoracic paper leaves the feed', async () => {
+  const row = (id, more) => ({ ...toHeart(paper(id)), finding: 'F', ...more });
+  const store = heartMemory([row(1), row(2, { topic: 'Other', ai_at: null }), row(3, { topic: 'Other', ai_at: '2026-12-29' }), row(4, { title: 'Lung adenocarcinoma margins', ai_at: '2026-12-29' })]);
+  assert.deepEqual((await buildHeartFeed(store, NOW)).items.map((i) => i.id).sort(), ['pm1', 'pm3']);
+});
+
+test('the side tabs mix in shared papers but keep room for their own', () => {
+  const row = (i, audience, score) => ({ id: `pm${i}`, audience, topic: `T${i}`, journal_abbr: 'JTCVS Open', entered: '2026-12-29', score });
+  const list = [...Array.from({ length: 9 }, (_, i) => row(i, 'both', 90 - i)), ...Array.from({ length: 4 }, (_, i) => row(i + 10, 'surgery', 50 - i)), row(20, 'cardiology', 95)];
+  const got = pickFor(list, 'surgery', NOW);
+  assert.deepEqual([got.length, got.filter((i) => i.audience === 'both').length, got.filter((i) => i.audience === 'surgery').length], [8, 5, 3]);
+  assert.ok(pickFor(list, 'both', NOW).every((i) => i.audience === 'both'));
 });
 
 test('journal names match with a place name or dots, and nothing else does', () => {
