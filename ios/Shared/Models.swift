@@ -68,11 +68,15 @@ struct Journal: Codable, Identifiable, Hashable {
     var group: String
 }
 
-enum Audience: String { case both, surgery, cardiology }
+enum Audience: String {
+    case both, surgery, cardiology
+    /// The shared tab holds shared papers. The other two hold that side's own papers and the shared ones.
+    func includes(_ item: Item) -> Bool { item.audience == rawValue || item.audience == Audience.both.rawValue }
+}
 
 enum Topics {
     static let choices = ["Aortic valve", "Mitral and tricuspid", "Coronary", "Aorta", "LVAD and shock", "Heart failure and transplant", "Atrial fibrillation",
-                          "EP and devices", "Endocarditis", "Prevention", "Pulmonary embolism", "Imaging", "Perioperative and ICU"]
+                          "EP and devices", "Endocarditis", "Prevention", "Pulmonary embolism", "Pulmonary hypertension", "Imaging", "Perioperative and ICU"]
     /// "Other" is a leftover group, so it is not offered as an interest.
     static let all = choices + ["Other"]
     private static let short = ["Heart failure and transplant": "Heart failure", "Perioperative and ICU": "ICU",

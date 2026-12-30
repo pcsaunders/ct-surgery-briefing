@@ -46,6 +46,7 @@ final class BriefModel {
             feed = try await client.fetch()
             lastFetch = now()
             problem = nil
+            if let feed { RecallAlerts.markSeen(feed) } // on screen now, so no notification is needed
         } catch is CancellationError {
         } catch let error as URLError {
             if error.code != .cancelled { problem = error.code == .notConnectedToInternet ? "You are offline" : "Could not reach the brief" }
@@ -76,7 +77,7 @@ final class BriefModel {
 
     private func isOn(_ item: Item) -> Bool { item.shelf.map { !library.journalsOff.contains($0) } ?? true }
     private var papers: [Item] { (feed?.items ?? []).filter { !$0.isRecall && library.action($0.id) != .skip && isOn($0) } }
-    private func papers(_ audience: Audience) -> [Item] { papers.filter { $0.audience == audience.rawValue } }
+    private func papers(_ audience: Audience) -> [Item] { papers.filter(audience.includes) }
 
     private func scores() -> [String: Double] {
         let weights = library.weights, topics = library.topics
@@ -88,10 +89,10 @@ final class BriefModel {
     }
 
     /// Class I recalls first, newest on top, then papers by score. The list opens with the first two.
-    /// Recalls belong to the shared tab. An alert shows even when its journal is switched off.
+    /// Shared alerts, recalls among them, show in all three tabs. An alert shows even when its journal is switched off.
     func alerts(_ audience: Audience) -> [Item] {
         let live = (feed?.items ?? [])
-            .filter { $0.alert != nil && $0.audience == audience.rawValue && library.action($0.id) != .skip && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
+            .filter { $0.alert != nil && audience.includes($0) && library.action($0.id) != .skip && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
         let s = scores()
         let recalls = live.filter(\.isRecall).sorted { ($0.entered, $0.id) > ($1.entered, $1.id) }
         let papers = live.filter { !$0.isRecall }.sorted { (s[$0.id] ?? 0, $0.id) > (s[$1.id] ?? 0, $1.id) }
@@ -99,9 +100,17 @@ final class BriefModel {
     }
     func today(_ audience: Audience) -> [Item] {
         let shown = Set(alerts(audience).map(\.id))
-        return Ranking.today(papers(audience).filter { !shown.contains($0.id) }, score: scores(), groups: feed?.groups ?? [:], now: now())
+        return Ranking.today(for: audience, papers.filter { !shown.contains($0.id) }, score: scores(), groups: feed?.groups ?? [:], now: now())
     }
-    func week(_ audience: Audience) -> [Item] { Array(ranked(papers(audience), days: 7).prefix(12)) }
+    /// Twelve papers. In the side tabs, at most seven are shared, so that side's own papers keep room.
+    func week(_ audience: Audience) -> [Item] {
+        var room = audience == .both ? Int.max : 7
+        return Array(ranked(papers(audience), days: 7).filter { item in
+            guard item.audience == Audience.both.rawValue else { return true }
+            room -= 1
+            return room >= 0
+        }.prefix(12))
+    }
     func topic(_ topic: String, _ audience: Audience) -> [Item] { Array(ranked(papers(audience).filter { $0.topic == topic }, days: 14).prefix(20)) }
     func topics(_ audience: Audience) -> [String] {
         let present = Set(ranked(papers(audience), days: 14).map(\.topic))
@@ -161,6 +170,13 @@ final class BriefModel {
     func openFridayReview() {
         tab = .team
         picks[.team] = .week
+    }
+
+    /// A tapped recall notification. The background check may have found a list newer than the one on screen.
+    func openRecall(_ id: String) {
+        if item(id) == nil, demo == nil, let newer = client.cached() { feed = newer }
+        tab = .team
+        requested = id
     }
 
     private func store() {

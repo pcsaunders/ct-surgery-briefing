@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildHeartFeed } from '../../lib/heart/feed.mjs';
-import { pickToday } from '../../lib/heart/rules.mjs';
+import { pickFor } from '../../lib/heart/rules.mjs';
 import { finalScore, learn } from '../../lib/rank.mjs';
 import { heartMemory } from '../../test/heart-store.mjs';
 
@@ -22,7 +22,7 @@ export async function makeFixtures() {
       const weights = learn(acts.map(([item_id, action]) => ({ item_id, action })), byId);
       const scored = papers.map((i) => ({ ...i, score: finalScore(i, weights) }));
       return { actions: Object.fromEntries(acts), scores: Object.fromEntries(scored.map((i) => [i.id, i.score])),
-        today: Object.fromEntries(['both', 'surgery', 'cardiology'].map((a) => [a, pickToday(scored.filter((i) => i.audience === a), NOW).map((i) => i.id)])) };
+        today: Object.fromEntries(['both', 'surgery', 'cardiology'].map((a) => [a, pickFor(scored, a, NOW).map((i) => i.id)])) };
     });
   return {
     'App/Demo/demo-feed.json': JSON.stringify(feed, null, 1) + '\n',

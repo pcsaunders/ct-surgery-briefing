@@ -9,7 +9,7 @@ struct PapersView: View {
     private static let alertsShown = 2
 
     var body: some View {
-        let topics = model.topics(audience), recalls = audience == .both ? model.recalls : [], pick = current(topics, recalls)
+        let topics = model.topics(audience), recalls = model.recalls, pick = current(topics, recalls)
         let items = list(pick, recalls), alerts = pick == .today ? model.alerts(audience) : []
         Shell(tab: tab, first: items.first?.id) { picked in
             PaperList {
@@ -30,7 +30,7 @@ struct PapersView: View {
                     }
                     Heading(title(pick), lead(pick, items.count))
                     if items.isEmpty { Empty(pick == .today ? "No new paper ranked high enough today. This week has the best of the last seven days." : "Nothing here from the journals you have on.") }
-                    ForEach(Array(items.enumerated()), id: \.element.id) { i, item in PaperRow(item: item, rank: pick == .recalls ? nil : i + 1, picked: picked) }
+                    ForEach(Array(items.enumerated()), id: \.element.id) { i, item in PaperRow(item: item, rank: pick == .recalls ? nil : i + 1, picked: picked, side: audience) }
                 }
             }
         }
@@ -231,11 +231,13 @@ struct PaperRow: View {
     var rank: Int?
     @Binding var picked: String?
     var note = ""
+    /// In the Surgery and Cardiology tabs a shared paper shows that reader's line only. The open paper has both.
+    var side = Audience.both
     @Environment(BriefModel.self) private var model
     @Environment(\.shownPaper) private var shownPaper
 
-    init(item: Item, rank: Int? = nil, picked: Binding<String?>, note: String = "") {
-        self.item = item; self.rank = rank; _picked = picked; self.note = note
+    init(item: Item, rank: Int? = nil, picked: Binding<String?>, note: String = "", side: Audience = .both) {
+        self.item = item; self.rank = rank; _picked = picked; self.note = note; self.side = side
     }
 
     var body: some View {
@@ -253,7 +255,7 @@ struct PaperRow: View {
                         Text(item.title).font(.strong(18)).foregroundStyle(read ? Ink.muted : Ink.ink).lineSpacing(1)
                         if let summary = item.summary, item.forSurgeon != nil {
                             (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(summary)).font(.text(15)).foregroundStyle(Ink.soft)
-                            SideLines(item: item, size: 15).padding(.vertical, 4)
+                            SideLines(item: item, size: 15, side: side).padding(.vertical, 4)
                         } else if let why = item.why ?? item.summary {
                             (Text("AI: ").font(.semi(15)).foregroundStyle(Ink.muted) + Text(why)).font(.text(15)).foregroundStyle(Ink.soft).lineLimit(4)
                         } else if let notice = item.notice {
@@ -348,10 +350,11 @@ struct Chip<Option>: View {
 struct SideLines: View {
     let item: Item
     let size: CGFloat
+    var side = Audience.both
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let text = item.forSurgeon { line("For the surgeon", text, Ink.red) }
-            if let text = item.forCardiologist { line("For the cardiologist", text, Ink.topic) }
+            if side != .cardiology, let text = item.forSurgeon { line("For the surgeon", text, Ink.red) }
+            if side != .surgery, let text = item.forCardiologist { line("For the cardiologist", text, Ink.topic) }
         }
     }
     private func line(_ title: String, _ text: String, _ color: Color) -> some View {

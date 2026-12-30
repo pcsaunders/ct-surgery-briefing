@@ -36,7 +36,7 @@ enum Ranking {
     }
 
     static func today(_ items: [Item], score: [String: Double], groups: [String: String], now: Date, min least: Int = 5, max most: Int = 8, floor: Double = 38, perTopic: Int = 3,
-                      perGroup: Int = 5) -> [Item] {
+                      perGroup: Int = 5, perShared: Int = .max) -> [Item] {
         func pick(_ window: Int) -> [Item] {
             var ranked: [(item: Item, rank: Double)] = []
             for item in items {
@@ -53,6 +53,9 @@ enum Ranking {
                 // Surgery journals publish most of the shared papers, so neither side may fill the list.
                 let topic = "t:\(item.topic)", group = "g:\(item.shelf.flatMap { groups[$0] } ?? "General")"
                 guard used[topic, default: 0] < perTopic, group == "g:General" || used[group, default: 0] < perGroup else { continue }
+                let shared = item.audience == Audience.both.rawValue
+                guard !shared || used["shared", default: 0] < perShared else { continue }
+                if shared { used["shared", default: 0] += 1 }
                 used[topic, default: 0] += 1
                 used[group, default: 0] += 1
                 picked.append(item)
@@ -61,5 +64,11 @@ enum Ranking {
         }
         let fresh = pick(3)
         return fresh.count >= least ? fresh : pick(7)
+    }
+
+    /// What a tab opens with. Surgery and Cardiology mix in shared papers, but in at most five of the eight places, so that side's own papers keep room.
+    static func today(for audience: Audience, _ items: [Item], score: [String: Double], groups: [String: String], now: Date) -> [Item] {
+        let list = items.filter { audience.includes($0) }
+        return audience == .both ? today(list, score: score, groups: groups, now: now) : today(list, score: score, groups: groups, now: now, perGroup: .max, perShared: 5)
     }
 }

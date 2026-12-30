@@ -42,6 +42,8 @@ targets:
         UIAppFonts: &fonts [Archivo-Bold.ttf, Archivo-ExtraBold.ttf, InstrumentSans-Regular.ttf, InstrumentSans-SemiBold.ttf, InstrumentSans-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).recalls]
+        UIBackgroundModes: [fetch]
         CFBundleURLTypes: [{ CFBundleURLName: $(APP_BUNDLE_ID), CFBundleURLSchemes: [dailybrief] }]
   DailyBriefWidget:
     type: app-extension

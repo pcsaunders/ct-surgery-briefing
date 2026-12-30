@@ -103,7 +103,9 @@ struct SettingsView: View {
     @AppStorage("look") private var look = Look.auto
     @AppStorage("friday") private var friday = false
     @AppStorage("fridayMinutes") private var minutes = 450
+    @AppStorage(RecallAlerts.key) private var recallAlerts = false
     @State private var blocked = false
+    @State private var recallsBlocked = false
 
     var body: some View {
         ScrollView {
@@ -116,9 +118,16 @@ struct SettingsView: View {
                 group("Friday reminder") {
                     Toggle(isOn: $friday) { Text("Remind me to read on Fridays").font(.text(16)) }.tint(Ink.topic)
                     if friday { DatePicker(selection: time, displayedComponents: .hourAndMinute) { Text("Time").font(.text(16)) } }
-                    if blocked {
-                        Text("Notifications are off for this app. Turn them on in iOS Settings to get the reminder.").font(.text(14)).foregroundStyle(Ink.red)
-                        Button("Open iOS Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(SquareButton())
+                    if blocked { fixInSettings("Notifications are off for this app. Turn them on in iOS Settings to get the reminder.") }
+                }
+                group("Recall alerts") {
+                    Toggle(isOn: $recallAlerts) { Text("Alert me to FDA Class I recalls").font(.text(16)) }.tint(Ink.topic)
+                    Text("A notification when a new Class I recall, the most serious type, appears for the heart devices this app follows. Nothing else is sent.").font(.text(15)).foregroundStyle(Ink.soft)
+                    Text("This device checks a few times a day, when iOS allows it. An alert can come late, and checks stop if you swipe the app closed until you open it again. Do not rely on it as your only notice.").font(.text(14)).foregroundStyle(Ink.muted)
+                    if recallsBlocked {
+                        fixInSettings("Notifications are off for this app. Turn them on in iOS Settings to get recall alerts.")
+                    } else if recallAlerts, UIApplication.shared.backgroundRefreshStatus != .available {
+                        fixInSettings("Background App Refresh is off, so the app cannot check for recalls while it is closed.")
                     }
                 }
                 group("Look") { Chips(options: Look.allCases, on: { $0 == look }, label: \.rawValue) { look = $0 } }
@@ -130,7 +139,7 @@ struct SettingsView: View {
                 }
                 group("How it works") {
                     Text("Papers: new studies with an abstract from the journals listed under My brief, and the strongest heart papers from the rest of PubMed. Congenital, pediatric and general thoracic papers are left out.")
-                    Text("Ranking: for a paper with a summary, AI scores the abstract, and that score is about two thirds of its rank. Study design, journal and topic make up the rest. Papers without a summary are ranked on those alone. AI also sorts papers by topic, study type and reader: both sides, surgery or cardiology. Neither side's journals fill more than five of the eight places on the Heart Team list. Newer papers rise. The topics and journals you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Ranking: for a paper with a summary, AI scores the abstract, and that score is about two thirds of its rank. Study design, journal and topic make up the rest. Papers without a summary are ranked on those alone. AI also sorts papers by topic, study type and reader: both sides, surgery or cardiology. Neither side's journals fill more than five of the eight places on the Heart Team list. The Surgery and Cardiology tabs also show shared papers, in at most five of their eight places. Newer papers rise. The topics and journals you pick, and what you save or skip, then adjust the order on this device.")
                     Text("Alerts: AI picks the papers marked \u{201C}Could change practice\u{201D} from guidelines, randomized trials and meta-analyses. Fixed rules add other alerts, including every FDA Class I recall listed here. No person checks them first.")
                     Text("Summaries: AI reads the abstract, never the full paper, and writes the finding, the main limitation and, for shared papers, a line for the surgeon and a line for the cardiologist. No person checks each one. Every paper links to its source.")
                     Text("Recalls: device recalls from the FDA, shown in the FDA's own wording and shortened when long. The FDA notice has every model and lot number.")
@@ -152,6 +161,18 @@ struct SettingsView: View {
         .background(Ink.paper).preferredColorScheme(look.scheme)
         .onChange(of: friday) { update() }
         .onChange(of: minutes) { update() }
+        .onChange(of: recallAlerts) {
+            guard recallAlerts else { return RecallAlerts.turnOff() }
+            Task {
+                recallsBlocked = !(await RecallAlerts.turnOn(model.feed))
+                if recallsBlocked { recallAlerts = false }
+            }
+        }
+    }
+
+    @ViewBuilder private func fixInSettings(_ text: String) -> some View {
+        Text(text).font(.text(14)).foregroundStyle(Ink.red)
+        Button("Open iOS Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(SquareButton())
     }
 
     private var time: Binding<Date> {

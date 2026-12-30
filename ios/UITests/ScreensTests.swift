@@ -120,6 +120,31 @@ final class ScreensTests: XCTestCase {
         shot("10-reminder")
     }
 
+    func testSurgeryTabHasLVADPapers() {
+        launch()
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
+        tab("Surgery")
+        XCTAssertTrue(app.staticTexts["New papers for the cardiac surgeon"].waitForExistence(timeout: 20))
+        app.buttons["LVAD and shock"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Top-ranked papers of the last 14 days"].waitForExistence(timeout: 5))
+        XCTAssertTrue(papers.firstMatch.exists)
+        shot("18-surgery-lvad")
+    }
+
+    func testRecallAlertsTurnOn() {
+        launch()
+        app.buttons["Settings"].firstMatch.tap()
+        let toggle = app.switches["Alert me to FDA Class I recalls"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 20))
+        if toggle.value as? String == "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
+        Thread.sleep(forTimeInterval: 2) // a refused alert switches itself back off
+        XCTAssertEqual(toggle.value as? String, "1")
+        shot("19-recall-alerts")
+    }
+
     func testWelcomeThenDark() {
         launch(welcomed: false)
         XCTAssertTrue(app.buttons["Start reading"].waitForExistence(timeout: 20))

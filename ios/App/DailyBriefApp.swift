@@ -23,8 +23,12 @@ struct DailyBriefApp: App {
                 .preferredColorScheme(look.scheme)
                 .tint(Ink.ink)
                 .onOpenURL { model.open($0) }
-                .onChange(of: phase, initial: true) { if phase == .active { Task { await model.refresh() } } }
+                .onChange(of: phase, initial: true) {
+                    if phase == .active { Task { await model.refresh() } }
+                    if phase == .background { RecallAlerts.schedule() }
+                }
         }
+        .backgroundTask(.appRefresh(RecallAlerts.task)) { await RecallAlerts.check() }
     }
 }
 
@@ -41,7 +45,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        await MainActor.run { Self.model?.openFridayReview() }
+        let id = response.notification.request.identifier
+        await MainActor.run {
+            if id.hasPrefix(RecallAlerts.prefix) { Self.model?.openRecall(String(id.dropFirst(RecallAlerts.prefix.count))) } else { Self.model?.openFridayReview() }
+        }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner] }
 }

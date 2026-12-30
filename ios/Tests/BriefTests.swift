@@ -30,7 +30,7 @@ final class BriefTests: XCTestCase {
             for (id, expected) in c.scores { XCTAssertEqual(try XCTUnwrap(scores[id]), expected, accuracy: 0.011, id) }
             XCTAssertEqual(c.today.count, 3)
             for (audience, expected) in c.today {
-                XCTAssertEqual(Ranking.today(papers.filter { $0.audience == audience }, score: scores, groups: feed.groups, now: now).map(\.id), expected, audience)
+                XCTAssertEqual(Ranking.today(for: try XCTUnwrap(Audience(rawValue: audience)), papers, score: scores, groups: feed.groups, now: now).map(\.id), expected, audience)
             }
         }
     }
@@ -41,12 +41,39 @@ final class BriefTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(m.week(.both).firstIndex { $0.topic == "LVAD and shock" }), try XCTUnwrap(before))
     }
 
-    func testEachPaperIsInOneTabAndSharedPapersHaveALineForEachSide() throws {
-        let m = try model(), lists = [Audience.both, .surgery, .cardiology].map { Set(m.week($0).map(\.id)) }
-        XCTAssertTrue(lists.allSatisfy { !$0.isEmpty })
-        XCTAssertEqual(lists[0].union(lists[1]).union(lists[2]).count, lists.map(\.count).reduce(0, +))
-        XCTAssertTrue(m.week(.both).allSatisfy { $0.forSurgeon != nil && $0.forCardiologist != nil })
-        XCTAssertTrue((m.week(.surgery) + m.week(.cardiology)).allSatisfy { $0.forSurgeon == nil })
+    func testSideTabsAddSharedPapersAndKeepRoomForTheirOwn() throws {
+        let m = try model()
+        XCTAssertTrue(m.week(.both).allSatisfy { $0.audience == "both" && $0.forSurgeon != nil && $0.forCardiologist != nil })
+        for (side, other) in [(Audience.surgery, "cardiology"), (.cardiology, "surgery")] {
+            for (list, most) in [(m.today(side), 5), (m.week(side), 7)] {
+                XCTAssertFalse(list.contains { $0.audience == other })
+                let shared = list.count { $0.audience == "both" }
+                XCTAssertTrue(shared > 0 && shared <= most && shared < list.count, "\(side) \(shared) of \(list.count)")
+            }
+        }
+        XCTAssertFalse(m.topic("LVAD and shock", .surgery).isEmpty, "A surgeon finds LVAD papers without leaving the Surgery tab")
+        XCTAssertTrue(m.topics(.cardiology).contains("Aortic valve"))
+    }
+
+    func testOnlyANewClassOneRecallAlerts() throws {
+        var feed = try feed()
+        let one = try XCTUnwrap(RecallAlerts.classOne(feed).first), entered = try XCTUnwrap(Day.date(one.entered))
+        XCTAssertEqual(RecallAlerts.classOne(feed).count, 1, "The Class II recall raises none")
+        XCTAssertEqual(RecallAlerts.new(in: feed, seen: [], now: entered).map(\.id), [one.id])
+        XCTAssertTrue(RecallAlerts.new(in: feed, seen: [one.id], now: entered).isEmpty)
+        XCTAssertTrue(RecallAlerts.new(in: feed, seen: [], now: entered + 31 * Day.seconds).isEmpty, "Old recalls are not news")
+        let note = RecallAlerts.content(one)
+        XCTAssertFalse(note.body.isEmpty || note.body.hasPrefix("Class I"))
+        feed.items.removeAll(where: \.isRecall)
+        XCTAssertTrue(RecallAlerts.new(in: feed, seen: [], now: entered).isEmpty)
+    }
+
+    func testATappedRecallOpensIt() throws {
+        let m = try model(), id = try XCTUnwrap(m.recalls.first).id
+        m.tab = .saved
+        m.openRecall(id)
+        XCTAssertEqual(m.tab, .team)
+        XCTAssertEqual(m.requested, id)
     }
 
     func testAJournalSwitchedOffLeavesTheListsButNotSavedOrAlerts() throws {
@@ -118,7 +145,8 @@ final class BriefTests: XCTestCase {
         XCTAssertTrue(m.recalls.allSatisfy { $0.notice != nil })
         let alerts = m.alerts(.both)
         XCTAssertEqual(alerts.map(\.isRecall), [true, false, false], "The recall leads, although it is the oldest")
-        XCTAssertTrue(m.alerts(.cardiology).allSatisfy { !$0.isRecall })
+        XCTAssertTrue(try XCTUnwrap(m.alerts(.cardiology).first).isRecall, "Recalls lead every tab")
+        XCTAssertTrue(try XCTUnwrap(m.alerts(.surgery).first).isRecall)
         XCTAssertEqual(alerts[0].alertLine, "Alert · FDA Class I recall, the most serious type")
         XCTAssertEqual(alerts[1].alertLine, "AI alert · Could change practice")
         let scores = alerts.dropFirst().map(\.score)
