@@ -28,6 +28,11 @@ final class ScreensTests: XCTestCase {
         }
     }
     private func tab(_ name: String) { app.buttons[name].firstMatch.tap() }
+    /// Scrolls the list itself. On iPad a swipe on the app lands on the page beside the list.
+    private func scrollList() {
+        let at = { [app = app!] y in app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: y)) }
+        at(0.75).press(forDuration: 0.05, thenDragTo: at(0.35))
+    }
     private var papers: XCUIElementQuery { app.buttons.matching(identifier: "paper") }
 
     func testReadSaveNoteAndFindAgain() {
@@ -186,7 +191,7 @@ final class ScreensTests: XCTestCase {
         if allow.waitForExistence(timeout: 5) { allow.tap() }
         // The deadlines now appear above the list and can push the followed meeting below the screen, where the list drops it.
         let following = app.buttons["Following EuroPCR"].firstMatch
-        for _ in 0..<3 where !following.waitForExistence(timeout: 5) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<3 where !following.waitForExistence(timeout: 5) { scrollList() }
         XCTAssertTrue(following.exists)
         for _ in 0..<3 { app.swipeDown() }
         shot("20-meetings")
