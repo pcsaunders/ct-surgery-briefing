@@ -25,9 +25,13 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild build-for-testing -quiet -project DailyBrief.xcodeproj -scheme DailyBrief -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO ARCHS=arm64
+      - name: Release build
+        working-directory: ios
+        run: scripts/archive.sh "$RUNNER_TEMP/app.xcarchive" 1
+      - name: Test on iPhone
+        run: ios/scripts/test-on.sh iPhone "Pro Max"
       - name: Test on iPad
         if: always() && steps.build.outcome == 'success'
-        env: { ONLY: "-only-testing:DailyBriefUITests/ScreensTests/testFollowAMeeting" }
         run: ios/scripts/test-on.sh iPad 13-inch
       - uses: actions/upload-artifact@v4
         if: always()

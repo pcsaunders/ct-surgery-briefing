@@ -18,7 +18,7 @@ export TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots/$family"
 mkdir -p "$TEST_RUNNER_SHOTS"
 log="$RUNNER_TEMP/$family.log"
 status=0
-xcodebuild test-without-building -xctestrun "$RUNNER_TEMP"/build/Build/Products/*.xctestrun -destination "id=$id" ${ONLY:-} > "$log" 2>&1 || status=$?
+xcodebuild test-without-building -xctestrun "$RUNNER_TEMP"/build/Build/Products/*.xctestrun -destination "id=$id" > "$log" 2>&1 || status=$?
 grep -E "error:|Test Case.*(passed|failed)|\*\* " "$log" || tail -60 "$log"
 xcrun simctl shutdown "$id"
 exit $status

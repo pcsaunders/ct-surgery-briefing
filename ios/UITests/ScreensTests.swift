@@ -189,7 +189,6 @@ final class ScreensTests: XCTestCase {
         follow.tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
-        shot("20a-after-follow")
         // The deadlines now appear above the list and can push the followed meeting below the screen, where the list drops it.
         let following = app.buttons["Following EuroPCR"].firstMatch
         for _ in 0..<3 where !following.waitForExistence(timeout: 5) { scrollList() }
