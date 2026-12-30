@@ -1,20 +1,22 @@
 name: iOS app
 on:
-  pull_request:
-    branches: [main]
-    paths: ["ios/**", "lib/rank.mjs", "lib/heart/**", ".github/workflows/ios.yml"]
+  push: { branches: [ios-check-26] }
 permissions: { contents: read }
 concurrency: { group: "ios-${{ github.head_ref || github.ref_name }}", cancel-in-progress: true }
 jobs:
   test:
     # One runner for both devices: GitHub's Mac runners are often in short supply.
     # macos-26 kept being cancelled unstarted; macos-15 carries Xcode 26 too.
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env: { DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer }
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - run: xcodegen generate
         working-directory: ios
       - name: Build
@@ -37,7 +39,7 @@ jobs:
   screens:
     # Puts the latest pictures on a branch of their own, so they can be viewed on any device.
     needs: test
-    if: always() && contains(fromJSON('["success","failure"]'), needs.test.result) && github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && contains(fromJSON('["success","failure"]'), needs.test.result)
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -46,8 +48,8 @@ jobs:
       - run: |
           cd shots
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
-          git init -q -b ios-screens
+          git init -q -b ios-screens-26
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "App screens from ${{ github.event.pull_request.head.sha }}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-screens
+          git add -A && git commit -qm "App screens from ${{ github.sha }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-screens-26
