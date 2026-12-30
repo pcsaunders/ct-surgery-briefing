@@ -270,7 +270,7 @@ struct PaperRow: View {
                 Rectangle().fill(Ink.line).frame(height: 1)
                 HStack(alignment: .top, spacing: 0) {
                     if let rank {
-                        Text("\(rank)").font(.heading(30)).tracking(-1.2).foregroundStyle(Ink.red).frame(width: 44, alignment: .leading).offset(y: -4)
+                        Text("\(rank)").font(.heading(30)).tracking(-1.2).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(Ink.red).frame(width: 44, alignment: .leading).offset(y: -4)
                             .accessibilityLabel("Number \(rank)")
                     }
                     VStack(alignment: .leading, spacing: 5) {
