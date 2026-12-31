@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Heart Team, Surgery or Cardiology: today's list, the week, or one topic.
+/// Heart Team, or one side under Specialty: today's list, the week, or one topic.
 struct PapersView: View {
     let tab: Tab
     let audience: Audience
@@ -16,7 +16,8 @@ struct PapersView: View {
                 if model.feed == nil {
                     LoadingRow()
                 } else {
-                    ScrollChips(options: options(topics, recalls), on: { $0 == pick }, label: Self.label) { model.picks[tab] = $0 }
+                    if tab == .specialty { SideSwitch() }
+                    ScrollChips(options: options(topics, recalls), on: { $0 == pick }, label: Self.label) { model.picks[audience] = $0 }
                         .plainRow().padding(.top, 14)
                     if tab == .team, pick == .today {
                         ForEach(model.underWay) { meeting in StudiesNotice(meeting: meeting) { model.openMeeting(meeting.id) }.plainRow().padding(.top, 14) }
@@ -50,7 +51,7 @@ struct PapersView: View {
     }
     /// A topic can empty out while it is picked, for example when a journal is switched off.
     private func current(_ topics: [String], _ recalls: [Item]) -> Pick {
-        switch model.picks[tab] ?? .today {
+        switch model.picks[audience] ?? .today {
         case .topic(let name) where !topics.contains(name): .today
         case .recalls where recalls.isEmpty: .today
         case let pick: pick
@@ -74,7 +75,7 @@ struct PapersView: View {
     }
     private func title(_ pick: Pick) -> String {
         guard pick == .today else { return Self.label(pick) }
-        return switch audience { case .both: "Heart Team"; case .surgery: "Surgery"; case .cardiology: "Cardiology" }
+        return switch audience { case .both: "Heart Team"; case .surgery: "Cardiac Surgery"; case .cardiology: "Cardiology" }
     }
     private func lead(_ pick: Pick, _ count: Int) -> String? {
         switch pick {
@@ -92,6 +93,27 @@ struct PapersView: View {
     }
 }
 
+/// Cardiac Surgery or Cardiology, at the top of the Specialty tab. The app remembers the side.
+private struct SideSwitch: View {
+    @Environment(BriefModel.self) private var model
+    var body: some View {
+        HStack(spacing: 0) {
+            side("Cardiac Surgery", .surgery)
+            side("Cardiology", .cardiology)
+        }
+        .overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1.5))
+        .plainRow().padding(.top, 14)
+    }
+    private func side(_ title: String, _ side: Audience) -> some View {
+        let on = model.library.side == side
+        return Button { model.show(side) } label: {
+            Text(title).font(.label(14, .subheadline)).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(on ? Ink.paper : Ink.ink).background(on ? Ink.ink : Ink.paper).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []).accessibilityIdentifier("side-\(side.rawValue)")
+    }
+}
+
 struct JournalsView: View {
     @Environment(BriefModel.self) private var model
     @State private var picked = "All"
@@ -100,20 +122,8 @@ struct JournalsView: View {
     var body: some View {
         let on = model.journalsOn, shelf = on.contains { $0.id == picked } ? picked : "All"
         let items = model.journal(shelf == "All" ? nil : shelf)
-        Group {
-            if model.showsMeetings {
-                Shell(tab: .journals, first: model.meetings.first?.id) { picked in PaperList { PageSwitch(); MeetingList(picked: picked) } }
-            } else {
-                journals(on, shelf, items)
-            }
-        }
-        .sheet(isPresented: $choosing) { MyBriefView(journalsFirst: true) }
-    }
-
-    private func journals(_ on: [Journal], _ shelf: String, _ items: [Item]) -> some View {
         Shell(tab: .journals, first: items.first?.id) { paper in
             PaperList {
-                PageSwitch()
                 Heading("Journals", "New papers from the last 30 days")
                 Button("Choose journals (\(on.count) of \(model.journals.count) on)") { choosing = true }.buttonStyle(SquareButton())
                     .plainRow().padding(.bottom, 12)
@@ -123,6 +133,7 @@ struct JournalsView: View {
                 ForEach(items) { PaperRow(item: $0, picked: paper) }
             }
         }
+        .sheet(isPresented: $choosing) { MyBriefView(journalsFirst: true) }
     }
 }
 
@@ -254,7 +265,7 @@ struct PaperRow: View {
     var rank: Int?
     @Binding var picked: String?
     var note = ""
-    /// In the Surgery and Cardiology tabs a shared paper shows that reader's line only. The open paper has both.
+    /// Under Specialty a shared paper shows that reader's line only. The open paper has both.
     var side = Audience.both
     @Environment(BriefModel.self) private var model
     @Environment(\.shownPaper) private var shownPaper

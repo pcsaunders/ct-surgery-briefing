@@ -51,7 +51,7 @@ final class BriefTests: XCTestCase {
                 XCTAssertTrue(shared > 0 && shared <= most && shared < list.count, "\(side) \(shared) of \(list.count)")
             }
         }
-        XCTAssertFalse(m.topic("LVAD and shock", .surgery).isEmpty, "A surgeon finds LVAD papers without leaving the Surgery tab")
+        XCTAssertFalse(m.topic("LVAD and shock", .surgery).isEmpty, "A surgeon finds LVAD papers without leaving Cardiac Surgery")
         XCTAssertTrue(m.topics(.cardiology).contains("Aortic valve"))
     }
 
@@ -135,8 +135,7 @@ final class BriefTests: XCTestCase {
     func testAReminderOpensItsMeeting() throws {
         let m = try model()
         m.openMeeting("tct-2027")
-        XCTAssertEqual(m.tab, .journals)
-        XCTAssertTrue(m.showsMeetings)
+        XCTAssertEqual(m.tab, .meetings)
         XCTAssertEqual(m.requested, "tct-2027")
     }
 
@@ -176,6 +175,7 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(library.topics, ["Aortic valve", "Mitral and tricuspid", "LVAD and shock", "Coronary"])
         XCTAssertTrue(library.journalsOff.isEmpty && library.meetings.isEmpty)
         XCTAssertEqual(library.deadlineKinds.count, 2)
+        XCTAssertEqual(library.side, .surgery)
     }
 
     func testTheFridayReminderOpensTheWeek() throws {
@@ -183,7 +183,7 @@ final class BriefTests: XCTestCase {
         m.tab = .saved
         m.openFridayReview()
         XCTAssertEqual(m.tab, .team)
-        XCTAssertEqual(m.picks[.team], .week)
+        XCTAssertEqual(m.picks[.both], .week)
     }
 
     func testSkipHidesAndUndoRestores() throws {
@@ -265,7 +265,11 @@ final class BriefTests: XCTestCase {
     func testLinksOpenTheRightPlace() throws {
         let m = try model()
         m.open(URL(string: "dailybrief://cardiology")!)
-        XCTAssertEqual(m.tab, .cardiology)
+        XCTAssertEqual(m.tab, .specialty)
+        XCTAssertEqual(m.library.side, .cardiology)
+        XCTAssertEqual(try model().library.side, .cardiology, "The side survives a restart")
+        m.open(URL(string: "dailybrief://meetings")!)
+        XCTAssertEqual(m.tab, .meetings)
         m.open(URL(string: "dailybrief://paper/pm43236748")!)
         XCTAssertEqual(m.tab, .team)
         XCTAssertEqual(m.requested, "pm43236748")

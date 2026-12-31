@@ -126,9 +126,9 @@ struct Study: Codable, Identifiable, Hashable {
     static func web(_ text: String) -> URL? { URL(string: text).flatMap { $0.scheme == "https" ? $0 : nil } }
 }
 
-enum Audience: String {
+enum Audience: String, Codable {
     case both, surgery, cardiology
-    /// The shared tab holds shared papers. The other two hold that side's own papers and the shared ones.
+    /// The Heart Team list holds shared papers. The two Specialty lists hold that side's own papers and the shared ones.
     func includes(_ item: Item) -> Bool { item.audience == rawValue || item.audience == Audience.both.rawValue }
 }
 
