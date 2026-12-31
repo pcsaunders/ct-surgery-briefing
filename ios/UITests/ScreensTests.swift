@@ -95,11 +95,20 @@ final class ScreensTests: XCTestCase {
 
     func testEveryTabAndSettings() {
         launch()
-        for (i, name) in ["Surgery", "Cardiology", "Journals"].enumerated() {
-            tab(name)
-            XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 5), name)
-            shot("\(i + 5)-\(name.lowercased())")
-        }
+        tab("Specialty")
+        XCTAssertTrue(app.staticTexts["New papers in Cardiac Surgery"].waitForExistence(timeout: 20))
+        XCTAssertTrue(papers.firstMatch.exists)
+        shot("5-surgery")
+        app.buttons["side-cardiology"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["New papers in Cardiology"].waitForExistence(timeout: 5))
+        XCTAssertTrue(papers.firstMatch.exists)
+        shot("6-cardiology")
+        tab("Journals")
+        XCTAssertTrue(app.staticTexts["New papers from the last 30 days"].waitForExistence(timeout: 5))
+        XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 5))
+        shot("7-journals")
+        tab("Specialty")
+        XCTAssertTrue(app.staticTexts["New papers in Cardiology"].waitForExistence(timeout: 5), "Specialty keeps the side")
         app.buttons["Settings"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
         shot("8-settings")
@@ -153,10 +162,10 @@ final class ScreensTests: XCTestCase {
         shot("10-reminder")
     }
 
-    func testSurgeryTabHasLVADPapers() {
+    func testCardiacSurgeryHasLVADPapers() {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
-        tab("Surgery")
+        tab("Specialty")
         XCTAssertTrue(app.staticTexts["New papers in Cardiac Surgery"].waitForExistence(timeout: 20))
         app.buttons["LVAD and shock"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Top-ranked papers of the last 14 days"].waitForExistence(timeout: 5))
@@ -181,8 +190,7 @@ final class ScreensTests: XCTestCase {
     func testFollowAMeeting() {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
-        tab("Journals")
-        app.buttons["page-meetings"].firstMatch.tap()
+        tab("Meetings")
         let follow = app.buttons["Follow EuroPCR"].firstMatch
         XCTAssertTrue(app.buttons["Follow STS"].firstMatch.waitForExistence(timeout: 5))
         for _ in 0..<5 where !(follow.exists && follow.isHittable) { app.swipeUp(velocity: .slow) }
@@ -210,8 +218,7 @@ final class ScreensTests: XCTestCase {
     func testLateBreakingResearch() {
         launch()
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
-        tab("Journals")
-        app.buttons["page-meetings"].firstMatch.tap()
+        tab("Meetings")
         let past = app.buttons["studies-tct-2026"].firstMatch
         XCTAssertTrue(past.waitForExistence(timeout: 5))
         shot("26-meetings-with-research")
@@ -263,10 +270,12 @@ final class ScreensTests: XCTestCase {
 
         launch(size: "Largest")
         XCTAssertTrue(papers.firstMatch.waitForExistence(timeout: 20))
-        tab("Journals")
-        app.buttons["page-meetings"].firstMatch.tap()
+        tab("Meetings")
         XCTAssertTrue(app.buttons["studies-aha-2026"].firstMatch.waitForExistence(timeout: 5))
         shot("35-meetings-largest")
+        tab("Specialty")
+        XCTAssertTrue(app.buttons["side-cardiology"].firstMatch.waitForExistence(timeout: 5))
+        shot("36-specialty-largest")
     }
 
     func testWelcomeThenDark() {

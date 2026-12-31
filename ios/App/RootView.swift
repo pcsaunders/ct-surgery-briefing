@@ -11,9 +11,10 @@ struct RootView: View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
             PapersView(tab: .team, audience: .both).tabItem { Label("Heart Team", systemImage: "heart.text.square") }.tag(Tab.team)
-            PapersView(tab: .surgery, audience: .surgery).tabItem { Label("Surgery", systemImage: "cross.case") }.tag(Tab.surgery)
-            PapersView(tab: .cardiology, audience: .cardiology).tabItem { Label("Cardiology", systemImage: "waveform.path.ecg") }.tag(Tab.cardiology)
+            // A new list for each side, so neither its scroll position nor an open paper carries over.
+            PapersView(tab: .specialty, audience: model.library.side).id(model.library.side).tabItem { Label("Specialty", systemImage: "stethoscope") }.tag(Tab.specialty)
             JournalsView().tabItem { Label("Journals", systemImage: "book.closed") }.tag(Tab.journals)
+            MeetingsView().tabItem { Label("Meetings", systemImage: "calendar") }.tag(Tab.meetings)
             SavedView().tabItem { Label("Saved", systemImage: "bookmark") }.tag(Tab.saved)
         }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, 64) }
@@ -102,7 +103,7 @@ struct Shell<Content: View>: View {
         .background(Ink.paper)
         .onChange(of: picked) { if let picked, model.meeting(picked) == nil { model.setRead(true, picked) } }
         .onChange(of: model.requested, initial: true) {
-            guard let id = model.requested, tab == (model.meeting(id) == nil ? .team : .journals) else { return }
+            guard let id = model.requested, tab == (model.meeting(id) == nil ? .team : .meetings) else { return }
             model.requested = nil
             if model.item(id) != nil || model.meeting(id) != nil { picked = id }
         }
