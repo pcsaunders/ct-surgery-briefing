@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { credentials, token } from './apple.mjs';
 
+const BUILD = '103';
 const KEYWORDS = 'TAVR,LVAD,ECMO,CABG,TEER,mitral,valve,EP,transplant,journal,papers,research,meetings,recall,surgeon';
 const PROMO = 'New Cardiac Surgery and Cardiology papers, ranked every day. One line for the surgeon, one for the cardiologist. Plus meeting deadlines and late-breaking research.';
 const DESCRIPTION = `New papers for the whole heart team, ranked every day.
@@ -80,8 +81,10 @@ await part('free', async () => {
 });
 await part('United States only', async () => {
   if (await api(`apps/${app.id}/appAvailabilityV2`).catch(() => null)) return console.log('countries were already set');
-  await api('v2/appAvailabilities', 'POST', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: ref('apps', app.id), territoryAvailabilities: { data: [{ type: 'territoryAvailabilities', id: '${us}' }] } } },
-    included: [{ type: 'territoryAvailabilities', id: '${us}', attributes: { available: true }, relationships: { territory: ref('territories', 'USA') } }] });
+  // Apple wants every country listed, with the others switched off.
+  const all = (await api('territories?limit=200')).map((t) => t.id), key = (t) => '${' + t + '}';
+  await api('v2/appAvailabilities', 'POST', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: ref('apps', app.id), territoryAvailabilities: { data: all.map((t) => ({ type: 'territoryAvailabilities', id: key(t) })) } } },
+    included: all.map((t) => ({ type: 'territoryAvailabilities', id: key(t), attributes: { available: t === 'USA' }, relationships: { territory: ref('territories', t) } })) });
 });
 for (const [folder, display] of [['iPhone', 'APP_IPHONE_67'], ['iPad', 'APP_IPAD_PRO_3GEN_129']]) await part(`screenshots ${folder}`, async () => {
   const dir = new URL(`../listing/${folder}/`, import.meta.url), names = readdirSync(dir).sort();
@@ -100,5 +103,10 @@ for (const [folder, display] of [['iPhone', 'APP_IPHONE_67'], ['iPad', 'APP_IPAD
     }
     await patch('appScreenshots', shot.id, { uploaded: true, sourceFileChecksum: createHash('md5').update(file).digest('hex') });
   }
+});
+await part(`build ${BUILD}`, async () => {
+  const build = (await api(`builds?filter[app]=${app.id}&filter[version]=${BUILD}`)).find((b) => b.attributes.version === BUILD);
+  if (build?.attributes.processingState !== 'VALID') throw new Error(`not ready: ${build?.attributes.processingState ?? 'not there'}`);
+  await api(`appStoreVersions/${version.id}/relationships/build`, 'PATCH', ref('builds', build.id));
 });
 if (failed) process.exitCode = 1;

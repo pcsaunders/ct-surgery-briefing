@@ -30,4 +30,6 @@ for (const v of await api(`apps/${app.id}/appStoreVersions`)) {
 }
 show('prices', (await api(`apps/${app.id}/appPriceSchedule`))?.id && (await api(`appPriceSchedules/${app.id}/manualPrices?include=appPricePoint`))?.length);
 show('availability', (await api(`apps/${app.id}/appAvailabilityV2`))?.attributes);
+show('countries', (await api(`v2/appAvailabilities/${app.id}/territoryAvailabilities?limit=200&include=territory`))?.filter((t) => t.attributes.available).map((t) => t.relationships.territory?.data?.id ?? 'one'));
+for (const b of (await api(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=4`)) ?? []) show('uploaded build', [b.attributes.version, b.attributes.processingState]);
 for (const s of (await api(`reviewSubmissions?filter[app]=${app.id}`)) ?? []) show('submission', s.attributes);
