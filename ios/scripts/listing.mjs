@@ -70,6 +70,8 @@ await part('release by hand', () => patch('appStoreVersions', version.id, { rele
 await part('third-party content', () => patch('apps', app.id, { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' }));
 await part('reviewer note', async () => {
   const old = await api(`appStoreVersions/${version.id}/appStoreReviewDetail`).catch(() => null);
+  // Apple takes no change to the note until the contact details are there.
+  if (old && !old.attributes.contactEmail) return console.log('the note waits for the contact details');
   if (old) await patch('appStoreReviewDetails', old.id, { notes: NOTE, demoAccountRequired: false });
   else await api('appStoreReviewDetails', 'POST', { data: { type: 'appStoreReviewDetails', attributes: { notes: NOTE, demoAccountRequired: false }, relationships: { appStoreVersion: ref('appStoreVersions', version.id) } } });
 });
