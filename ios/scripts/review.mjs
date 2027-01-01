@@ -2,13 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { credentials, token } from './apple.mjs';
 
-const VERSION = '93';
+const VERSION = '103';
 const WHATS_NEW = `New in this build:
-- Meetings, under Journals: dates and deadlines of the major cardiology and cardiac surgery meetings, with reminders for the ones you follow, and late-breaking research with links as papers come out
-- Dismiss an alert with its X
-- Optional notifications for FDA Class I recalls, in Settings
-- The Surgery and Cardiology tabs also show papers both sides share
-- A pulmonary hypertension topic
+- Meetings has its own tab
+- Cardiac Surgery and Cardiology are now together under Specialty. Switch sides at the top; the app remembers your side
+- Late-breaking research from AHA 2026 and ESC 2026, next to TCT
+- Text size, in Settings
 
 Please tell us:
 1. Are the top papers the right ones? What is missing, or ranked too high?
