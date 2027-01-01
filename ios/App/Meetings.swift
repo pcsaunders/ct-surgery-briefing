@@ -55,24 +55,10 @@ enum MeetingReminders {
 
 // MARK: Lists
 
-/// Journals or Meetings, at the top of the Journals tab.
-struct PageSwitch: View {
+struct MeetingsView: View {
     @Environment(BriefModel.self) private var model
     var body: some View {
-        HStack(spacing: 0) {
-            side("Journals", false)
-            side("Meetings", true)
-        }
-        .overlay(Rectangle().strokeBorder(Ink.ink, lineWidth: 1.5))
-        .plainRow().padding(.top, 14)
-    }
-    private func side(_ title: String, _ meetings: Bool) -> some View {
-        let on = model.showsMeetings == meetings
-        return Button { model.showsMeetings = meetings } label: {
-            Text(title).font(.label(14, .subheadline)).frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(on ? Ink.paper : Ink.ink).background(on ? Ink.ink : Ink.paper).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []).accessibilityIdentifier(meetings ? "page-meetings" : "page-journals")
+        Shell(tab: .meetings, first: model.meetings.first?.id) { picked in PaperList { MeetingList(picked: picked) } }
     }
 }
 
@@ -102,7 +88,7 @@ struct MeetingList: View {
                 }
                 SubHeading("All meetings")
             }
-            Chips(options: [Audience.both, .surgery, .cardiology], on: { $0 == side }, label: { $0 == .both ? "All" : $0 == .surgery ? "Surgery" : "Cardiology" }) { side = $0 }
+            Chips(options: [Audience.both, .surgery, .cardiology], on: { $0 == side }, label: { $0 == .both ? "All" : $0 == .surgery ? "Cardiac Surgery" : "Cardiology" }) { side = $0 }
                 .plainRow().padding(.vertical, 8)
             if shown.isEmpty { Empty("No meetings are listed right now.") }
             ForEach(shown) { MeetingRow(meeting: $0, overlaps: model.overlaps($0), picked: $picked) }
@@ -332,6 +318,7 @@ private struct StudiesSection: View {
                 PaperView(item: item).navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { reading = nil } } }
             }
+            .readerTextSize()
         }
     }
 

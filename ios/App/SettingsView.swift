@@ -35,7 +35,7 @@ struct MyBriefView: View {
             }
             .foregroundStyle(Ink.ink).padding(20)
         }
-        .background(Ink.paper).preferredColorScheme(look.scheme)
+        .background(Ink.paper).preferredColorScheme(look.scheme).readerTextSize()
     }
 
     private var topics: some View {
@@ -78,7 +78,7 @@ struct WelcomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(AppInfo.name).font(.heading(38, .largeTitle)).tracking(-1.3).textCase(.uppercase).foregroundStyle(Ink.ink).accessibilityAddTraits(.isHeader)
-                Text("New cardiac surgery and cardiology papers, ranked every morning. The first list holds the papers that matter to both sides, with a line for each.").font(.text(17)).foregroundStyle(Ink.soft)
+                Text("New Cardiac Surgery and Cardiology papers, ranked every morning. The first list holds the papers that matter to both sides, with a line for each.").font(.text(17)).foregroundStyle(Ink.soft)
                 Rectangle().fill(Ink.ink).frame(height: 3)
                 Text("Topics to rank higher").font(.heading(20, .title3)).tracking(-0.5).textCase(.uppercase).foregroundStyle(Ink.ink)
                 TopicPicker()
@@ -92,7 +92,7 @@ struct WelcomeView: View {
         .safeAreaInset(edge: .bottom) {
             Button(action: done) { Text("Start reading").frame(maxWidth: .infinity) }.buttonStyle(SquareButton(filled: true)).padding(20).background(Ink.paper)
         }
-        .background(Ink.paper)
+        .background(Ink.paper).readerTextSize()
     }
 }
 
@@ -101,6 +101,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @AppStorage("look") private var look = Look.auto
+    @AppStorage("textSize") private var size = TextSize.auto
     @AppStorage("friday") private var friday = false
     @AppStorage("fridayMinutes") private var minutes = 450
     @AppStorage(RecallAlerts.key) private var recallAlerts = false
@@ -130,6 +131,10 @@ struct SettingsView: View {
                         fixInSettings("Background App Refresh is off, so the app cannot check for recalls while it is closed.")
                     }
                 }
+                group("Text size") {
+                    Chips(options: TextSize.allCases, on: { $0 == size }, label: \.rawValue) { size = $0 }
+                    Text("Auto follows the text size set on this device.").font(.text(14)).foregroundStyle(Ink.muted)
+                }
                 group("Look") { Chips(options: Look.allCases, on: { $0 == look }, label: \.rawValue) { look = $0 } }
                 if model.library.skippedCount > 0 {
                     group("Skipped papers") {
@@ -139,7 +144,7 @@ struct SettingsView: View {
                 }
                 group("How it works") {
                     Text("Papers: new studies with an abstract from the journals listed under My brief, and the strongest heart papers from the rest of PubMed. Congenital, pediatric and general thoracic papers are left out.")
-                    Text("Ranking: for a paper with a summary, AI scores the abstract, and that score is about two thirds of its rank. Study design, journal and topic make up the rest. Papers without a summary are ranked on those alone. AI also sorts papers by topic, study type and reader: both sides, surgery or cardiology. Neither side's journals fill more than five of the eight places on the Heart Team list. The Surgery and Cardiology tabs also show shared papers, in at most five of their eight places. Newer papers rise. The topics and journals you pick, and what you save or skip, then adjust the order on this device.")
+                    Text("Ranking: for a paper with a summary, AI scores the abstract, and that score is about two thirds of its rank. Study design, journal and topic make up the rest. Papers without a summary are ranked on those alone. AI also sorts papers by topic, study type and reader: both sides, surgery or cardiology. Neither side's journals fill more than five of the eight places on the Heart Team list. The two lists under Specialty also show shared papers, in at most five of their eight places. Newer papers rise. The topics and journals you pick, and what you save or skip, then adjust the order on this device.")
                     Text("Alerts: AI picks the papers marked \u{201C}Could change practice\u{201D} from guidelines, randomized trials and meta-analyses. Fixed rules add other alerts, including every FDA Class I recall listed here. No person checks them first.")
                     Text("Summaries: AI reads the abstract, never the full paper, and writes the finding, the main limitation and, for shared papers, a line for the surgeon and a line for the cardiologist. No person checks each one. Every paper links to its source.")
                     Text("Recalls: device recalls from the FDA, shown in the FDA's own wording and shortened when long. The FDA notice has every model and lot number.")
@@ -159,7 +164,7 @@ struct SettingsView: View {
             }
             .foregroundStyle(Ink.ink).padding(20)
         }
-        .background(Ink.paper).preferredColorScheme(look.scheme)
+        .background(Ink.paper).preferredColorScheme(look.scheme).readerTextSize()
         .onChange(of: friday) { update() }
         .onChange(of: minutes) { update() }
         .onChange(of: recallAlerts) {

@@ -19,6 +19,8 @@ struct Library: Codable, Equatable {
     var deadlineKinds: Set<String> = [Meeting.registration, Meeting.submission]
     /// Alerts taken off the top of the lists. A dismissed recall stays under FDA recalls.
     var dismissed: Set<String> = []
+    /// The side last shown under Specialty: surgery or cardiology.
+    var side = Audience.surgery
 
     init() {}
 
@@ -32,6 +34,7 @@ struct Library: Codable, Equatable {
         meetings = try c.decodeIfPresent(Set<String>.self, forKey: .meetings) ?? []
         deadlineKinds = try c.decodeIfPresent(Set<String>.self, forKey: .deadlineKinds) ?? [Meeting.registration, Meeting.submission]
         dismissed = try c.decodeIfPresent(Set<String>.self, forKey: .dismissed) ?? []
+        side = (try? c.decodeIfPresent(Audience.self, forKey: .side)) ?? .surgery
     }
 
     var saved: [Item] { entries.values.filter { $0.action == .save }.sorted { $0.at > $1.at }.map(\.item) }
