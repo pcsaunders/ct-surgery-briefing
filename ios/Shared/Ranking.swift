@@ -66,7 +66,7 @@ enum Ranking {
         return fresh.count >= least ? fresh : pick(7)
     }
 
-    /// What a tab opens with. Surgery and Cardiology mix in shared papers, but in at most five of the eight places, so that side's own papers keep room.
+    /// What a list opens with. Cardiac Surgery and Cardiology mix in shared papers, but in at most five of the eight places, so that side's own papers keep room.
     static func today(for audience: Audience, _ items: [Item], score: [String: Double], groups: [String: String], now: Date) -> [Item] {
         let list = items.filter { audience.includes($0) }
         return audience == .both ? today(list, score: score, groups: groups, now: now) : today(list, score: score, groups: groups, now: now, perGroup: .max, perShared: 5)

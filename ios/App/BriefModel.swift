@@ -1,8 +1,8 @@
 import SwiftUI
 
-enum Tab: String { case team, surgery, cardiology, journals, saved }
+enum Tab: String { case team, specialty, journals, meetings, saved }
 
-/// What one of the three paper tabs shows.
+/// What a paper list shows.
 enum Pick: Hashable { case today, week, recalls, topic(String) }
 
 @MainActor @Observable
@@ -15,10 +15,8 @@ final class BriefModel {
     private(set) var problem: String?
     var toast: Toast?
     var tab = Tab.team
-    /// What each paper tab shows; today's list unless something else was picked.
-    var picks: [Tab: Pick] = [:]
-    /// The Journals tab shows journals or meetings.
-    var showsMeetings = false
+    /// What each paper list shows; today's unless something else was picked.
+    var picks: [Audience: Pick] = [:]
     /// A paper or meeting asked for from outside: a widget or notification tap.
     var requested: String?
     private(set) var remindersBlocked = false
@@ -94,7 +92,7 @@ final class BriefModel {
     }
 
     /// Class I recalls first, newest on top, then papers by score. The list opens with the first two.
-    /// Shared alerts, recalls among them, show in all three tabs. An alert shows even when its journal is switched off.
+    /// Shared alerts, recalls among them, show in all three lists. An alert shows even when its journal is switched off.
     func alerts(_ audience: Audience) -> [Item] {
         let live = (feed?.items ?? [])
             .filter { $0.alert != nil && audience.includes($0) && library.action($0.id) != .skip && !library.dismissed.contains($0.id) && Day.age($0.entered, now: now()) <= ($0.isRecall ? 60 : 14) }
@@ -108,7 +106,7 @@ final class BriefModel {
         let shown = Set(alerts(audience).map(\.id)).union(library.dismissed)
         return Ranking.today(for: audience, papers.filter { !shown.contains($0.id) }, score: scores(), groups: feed?.groups ?? [:], now: now())
     }
-    /// Twelve papers. In the side tabs, at most seven are shared, so that side's own papers keep room.
+    /// Twelve papers. In the Specialty lists, at most seven are shared, so that side's own papers keep room.
     func week(_ audience: Audience) -> [Item] {
         var room = audience == .both ? Int.max : 7
         return Array(ranked(papers(audience), days: 7).filter { item in
@@ -182,8 +180,7 @@ final class BriefModel {
         }
     }
     func openMeeting(_ id: String) {
-        tab = .journals
-        showsMeetings = true
+        tab = .meetings
         requested = id
     }
 
@@ -219,6 +216,7 @@ final class BriefModel {
     }
     func isRead(_ id: String) -> Bool { library.read.contains(id) }
     func setRead(_ read: Bool, _ id: String) { if read { library.read.insert(id) } else { library.read.remove(id) } }
+    func show(_ side: Audience) { library.side = side }
     func toggleTopic(_ topic: String) { library.topics.formSymmetricDifference([topic]) }
     func setJournals(_ ids: [String], on: Bool) { if on { library.journalsOff.subtract(ids) } else { library.journalsOff.formUnion(ids) } }
     func clearSkipped() { library.entries = library.entries.filter { $0.value.action != .skip } }
@@ -227,14 +225,15 @@ final class BriefModel {
         guard url.scheme == "dailybrief" else { return }
         switch url.host() {
         case "paper": tab = .team; requested = url.lastPathComponent
-        case let host?: tab = Tab(rawValue: host) ?? .team
+        case let host?:
+            if let side = Audience(rawValue: host), side != .both { tab = .specialty; show(side) } else { tab = Tab(rawValue: host) ?? .team }
         case nil: break
         }
     }
 
     func openFridayReview() {
         tab = .team
-        picks[.team] = .week
+        picks[.both] = .week
     }
 
     /// A tapped recall notification. The background check may have found a list newer than the one on screen.

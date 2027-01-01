@@ -21,6 +21,7 @@ struct DailyBriefApp: App {
             RootView()
                 .environment(model)
                 .preferredColorScheme(look.scheme)
+                .readerTextSize()
                 .tint(Ink.ink)
                 .onOpenURL { model.open($0) }
                 .onChange(of: phase, initial: true) {
@@ -35,6 +36,31 @@ struct DailyBriefApp: App {
 enum Look: String, CaseIterable {
     case auto = "Auto", light = "Light", dark = "Dark"
     var scheme: ColorScheme? { self == .auto ? nil : self == .light ? .light : .dark }
+}
+
+/// The reader's own text size for this app. Auto follows the size set on the iPhone or iPad.
+enum TextSize: String, CaseIterable {
+    case auto = "Auto", small = "Small", standard = "Standard", large = "Large", largest = "Largest"
+    var type: DynamicTypeSize? {
+        switch self {
+        case .auto: nil
+        case .small: .small
+        case .standard: .large // what Apple calls the default
+        case .large: .xxLarge
+        case .largest: .accessibility1
+        }
+    }
+}
+
+private struct ReaderTextSize: ViewModifier {
+    @AppStorage("textSize") private var size = TextSize.auto
+    func body(content: Content) -> some View {
+        content.transformEnvironment(\.dynamicTypeSize) { if let type = size.type { $0 = type } }
+    }
+}
+extension View {
+    /// Needed on every sheet too, since a sheet starts again from the device's size.
+    func readerTextSize() -> some View { modifier(ReaderTextSize()) }
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
