@@ -1,6 +1,6 @@
 // Collects what testers sent with their screenshots, encrypted, because this repository's runs are public. Leaves out names and addresses.
 import { createCipheriv, publicEncrypt, randomBytes } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { credentials, token } from './apple.mjs';
 const PUBLIC = `-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtVZLZU8/Gjycki+x4Oog
@@ -20,11 +20,11 @@ const app = (await api(`apps?filter[bundleId]=${id}`)).find((a) => a.attributes.
 const all = [];
 for (const f of await api(`apps/${app.id}/betaFeedbackScreenshotSubmissions?limit=50`)) {
   const { createdDate, comment, deviceModel, osVersion, screenshots } = f.attributes, pictures = [];
-  for (const s of screenshots ?? []) pictures.push(Buffer.from(await (await fetch(s.url)).arrayBuffer()).toString('base64'));
+  for (const s of screenshots ?? []) pictures.push(s.url);
   const build = await api(`betaFeedbackScreenshotSubmissions/${f.id}/build`);
   all.push({ createdDate, comment, deviceModel, osVersion, build: build?.attributes?.version, pictures });
 }
 const key = randomBytes(32), iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv);
 const body = Buffer.concat([c.update(JSON.stringify(all)), c.final()]);
-writeFileSync('feedback.json', JSON.stringify({ key: publicEncrypt(PUBLIC, key).toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), body: body.toString('base64') }));
+console.log('ENC ' + JSON.stringify({ key: publicEncrypt(PUBLIC, key).toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), body: body.toString('base64') }));
 console.log(`${all.length} notes collected`);

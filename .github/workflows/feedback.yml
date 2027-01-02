@@ -1,5 +1,5 @@
 name: Tester feedback
-# Runs on a push to app-store-feedback. The file it leaves is encrypted.
+# Runs on a push to app-store-feedback. What it prints is encrypted.
 on:
   push: { branches: [app-store-feedback] }
 permissions: { contents: read }
@@ -14,5 +14,3 @@ jobs:
           APPLE_KEY: ${{ secrets.APPLE_KEY }}
           APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
-      - uses: actions/upload-artifact@v4
-        with: { name: feedback, path: feedback.json, retention-days: 1 }
