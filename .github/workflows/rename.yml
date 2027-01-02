@@ -9,11 +9,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: node ios/scripts/listing.mjs
-        env:
-          APPLE_KEY: ${{ secrets.APPLE_KEY }}
-          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
-          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
       - if: always()
         run: node ios/scripts/listing-check.mjs
         env:
