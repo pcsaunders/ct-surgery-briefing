@@ -1,7 +1,7 @@
 // Puts version 1.0 in a review submission. Apple then says what is missing. Sends it only when SEND is true.
 import { readFileSync } from 'node:fs';
 import { credentials, token } from './apple.mjs';
-const SEND = true;
+const SEND = false;
 const auth = { authorization: `Bearer ${token(credentials(process.env))}`, 'content-type': 'application/json' };
 async function api(path, method = 'GET', body) {
   const res = await fetch(`https://api.appstoreconnect.apple.com/v1/${path}`, { method, headers: auth, body: body && JSON.stringify(body) });
